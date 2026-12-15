@@ -221,7 +221,7 @@ function showCreate() {
   $('#app').hidden = true; $('#create').hidden = false;
   $('#create').innerHTML = `<div class="cbox"><h1>余烬之旅</h1><p>一款文字放置 RPG。选一个职业，起个名字，开始挂机。</p>
   <label for="nm">角色名</label><input id="nm" maxlength="12" placeholder="例如：灰烬旅人" autocomplete="off">
-  <div class="cls">${Object.entries(CLASSES).map(([k, c]) => `<button class="clsb" data-c="${k}"><svg viewBox="-30 -30 60 75" aria-hidden="true">${heroFor(k)}</svg><b>${c.n}</b><small>${TYPEN[c.type]} · ${c.armor}</small><p>${c.trait}</p></button>`).join('')}</div>
+  <div class="cls">${Object.entries(CLASSES).map(([k, c]) => `<button class="clsb" data-c="${k}"><b>${c.n}</b><small>${TYPEN[c.type]} · ${c.armor}</small><p>${c.trait}</p></button>`).join('')}</div>
   <p class="note">职业建好后不能更换。存档自动保存在浏览器里，用 Claude 账号打开时还会同步到云端。</p></div>`;
   $('#create').onclick = e => {
     const b = e.target.closest('[data-c]'); if (!b) return;
@@ -230,7 +230,6 @@ function showCreate() {
     saveLocal('new'); saveCloud(); showGame(); render();
   };
 }
-function heroFor(c) { const s0 = S; S = { cls: c }; const h = heroSvg(); S = s0; return h; }
 function showGame() { $('#create').hidden = true; $('#app').hidden = false; checkBanner(); }
 
 // ----- 主循环 -----
