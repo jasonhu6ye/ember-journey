@@ -20,14 +20,14 @@ function navHtml() {
       <span class="nm">${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && SKILLS[k].g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
   };
   const pg = (p, n) => `<button class="pg${PAGE === p ? ' on' : ''}" data-a="page" data-v="${p}">${n}</button>`;
-  return `<div class="grp">${pg('fight', '战斗')}${pg('maps', '地图')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('set', '存档与设置')}</div>
+  return `<div class="grp">${pg('fight', '主页')}${pg('maps', '地图')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('set', '存档与设置')}</div>
   <h3>战斗技能</h3><div class="grp sks">${COMBAT.map(sk).join('')}</div>
   <h3>生活技能</h3><div class="grp sks">${LIFE.map(sk).join('')}</div>`;
 }
 
 function render() {
   if (!S) return;
-  const tb = $('#tabbar'); if (tb) tb.innerHTML = [['fight', '战斗'], ['skills', '技能'], ['bag', '背包'], ['gear', '装备'], ['more', '更多']].map(([p, n]) => `<button class="${PAGE === p || (p === 'fight' && PAGE === 'maps') || (p === 'skills' && (SKILLS[PAGE] || PAGE === 'combat')) || (p === 'more' && ['shop', 'ach', 'set'].includes(PAGE)) ? 'on' : ''}" data-a="page" data-v="${p}">${n}</button>`).join('');
+  const tb = $('#tabbar'); if (tb) tb.innerHTML = [['fight', '主页'], ['skills', '技能'], ['bag', '背包'], ['gear', '装备'], ['more', '更多']].map(([p, n]) => `<button class="${PAGE === p || (p === 'fight' && PAGE === 'maps') || (p === 'skills' && (SKILLS[PAGE] || PAGE === 'combat')) || (p === 'more' && ['shop', 'ach', 'set'].includes(PAGE)) ? 'on' : ''}" data-a="page" data-v="${p}">${n}</button>`).join('');
   renderedV = S._v; lastRender = Date.now();
   $('#nav').innerHTML = navHtml();
   const P = PAGES[PAGE] || PAGES.fight;
@@ -70,7 +70,8 @@ PAGES.fight = () => {
     <div class="arb">${bossOk ? `<button class="btn sm hot" data-a="boss" data-v="${a.map}">挑战首领</button>` : ''}<button class="btn sm" data-a="page" data-v="maps">换地图</button><button class="btn sm ghost" data-a="stop">停止</button></div>
   </div>
   <div class="card logc"><div class="ch"><h2>战斗记录</h2></div><div id="log2">${logHtml()}</div></div>`
-  : `<div class="card idle"><h2>还没开始战斗</h2><p>选一张地图和要打的怪物，角色就会一直挂机打下去。</p><div class="row"><button class="btn hot" data-a="page" data-v="maps">选择地图</button></div></div>`;
+  : S.act && S.act.type === 'do' ? workPanel(S.act)
+  : `<div class="card idle"><h2>现在空闲</h2><p>选一张地图和要打的怪物，角色就会一直挂机打下去。也可以去「技能」练采矿、采集这些生活技能。</p><div class="row"><button class="btn hot" data-a="page" data-v="maps">选择地图</button><button class="btn" data-a="page" data-v="skills">生活技能</button></div></div>`;
   return `<section class="fight">${arena}
   <div class="card"><div class="ch"><h2>补给</h2><span class="tag">生命低于 ${S.set.eat}% 自动进食</span></div>
     <div class="chips">${Object.keys(S.inv).filter(k => (ITEMS[k].k === 'food' || ITEMS[k].k === 'pot') && S.inv[k] > 0).map(k => `<span class="chip">${mi(k)}${k} <b data-cnt="${k}">${fmt(S.inv[k])}</b></span>`).join('') || '<span class="note">背包里没有食物。去烹饪做一些吧。</span>'}</div>
@@ -95,13 +96,33 @@ PAGES.maps = () => {
   </div></section>`;
 };
 
+
+// 主页上的生活活动面板
+function workPanel(d) {
+  const k = d.sk, r = d.r != null ? RECIPES[d.r] : null, out = r ? r.out : d.id;
+  const mats = r ? Object.entries(r.mats).map(([m, c]) => `<span>${mi(m)}${m}×${c} <small>有 <b data-cnt="${m}">${fmt(S.inv[m] || 0)}</b></small></span>`).join('') + (r.bottle ? `<span>${mi('药瓶')}药瓶×1 <small>有 <b data-cnt="药瓶">${fmt(S.inv['药瓶'] || 0)}</b></small></span>` : '') : '';
+  return `<div class="card arena">
+    <div class="arh"><span>${skIcon(k)}正在${SKILLS[k].n}</span><small>每次 ${actTime(k).toFixed(2)} 秒</small></div>
+    <div class="fc wk" id="fcA"><div class="fxl" id="fxA"></div>
+      <div class="iw"><span class="ib">${iconOf(out)}</span><div><b>${out}</b><p class="note">背包里有 ${ITEMS[out].k === 'eq' ? S.bag.filter(e => e.id === out).length + ' 件' : `<b data-cnt="${out}">${fmt(S.inv[out] || 0)}</b>`}</p></div></div>
+      <div class="bar big act" id="actp"><i></i><em id="actT"></em></div>
+      ${mats ? `<p class="mats">${mats}</p>` : ''}
+      <div class="atkl"><span>${SKILLS[k].n} <b data-lv="${k}">${lv(k)}</b> 级</span>${bar('xp', pct(k), `data-xp="${k}"`)}<em data-xpt="${k}"></em></div>
+    </div>
+    <div class="ses"><span>本次获得 <b id="aN">0</b></span><span>经验 <b id="aX">0</b></span><span>每小时 <b id="aH">—</b> 个</span><span>${r ? '材料还够 <b id="aL">—</b> 次' : '工具 <b>' + (toolTier(k) < 0 ? '无' : METALS[toolTier(k)] + SKILLS[k].tool) + '</b>'}</span></div>
+    <div class="arb"><button class="btn sm" data-a="page" data-v="${k}">换${SKILLS[k].n}目标</button><button class="btn sm" data-a="page" data-v="maps">去战斗</button><button class="btn sm ghost" data-a="stop">停止</button></div>
+  </div>
+  <div class="card logc"><div class="ch"><h2>记录</h2></div><div id="log2">${logHtml()}</div></div>`;
+}
+
 // 战斗反馈：飘字和受击抖动
-const FXTXT = { hit: v => '−' + v, skill: (v, n) => n + ' −' + v, crit: v => '暴击 −' + v, dot: v => '−' + v, hurt: v => '−' + v, block: v => '护盾 ' + v, heal: v => '+' + v, mana: v => '+' + v + ' 魔力', kill: v => '击败 +' + v + ' 金币', dead: () => '倒下了', tag: (v, n) => n };
+const FXTXT = { gain: (v, n) => '+' + v + ' ' + n, hit: v => '−' + v, skill: (v, n) => n + ' −' + v, crit: v => '暴击 −' + v, dot: v => '−' + v, hurt: v => '−' + v, block: v => '护盾 ' + v, heal: v => '+' + v, mana: v => '+' + v + ' 魔力', kill: v => '击败 +' + v + ' 金币', dead: () => '倒下了', tag: (v, n) => n };
 ON.fx = (side, kind, v, n) => {
   if (PAGE !== 'fight' || document.hidden) return;
-  const box = $(side === 'm' ? '#fxM' : '#fxP'), card = $(side === 'm' ? '#fcM' : '#fcP');
+  const box = $(side === 'm' ? '#fxM' : side === 'a' ? '#fxA' : '#fxP'), card = $(side === 'm' ? '#fcM' : side === 'a' ? '#fcA' : '#fcP');
   if (!box) return;
   const t = kind === 'miss' ? (side === 'm' ? '未命中' : n || '闪避') : FXTXT[kind](v, n);
+  if (side === 'a') { card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); }
   while (box.childElementCount > 5) box.firstElementChild.remove();
   const s = document.createElement('span');
   s.className = 'fl ' + kind; s.textContent = t; s.style.left = (25 + Math.random() * 50) + '%';
@@ -255,7 +276,14 @@ function live() {
     }
   }
   setBar($('#hAct'), S.act && S.act.type === 'do' ? S.act.p / actTime(S.act.sk) * 100 : 0);
-  if (S.act && S.act.type === 'do') setBar($('#actp'), S.act.p / actTime(S.act.sk) * 100);
+  if (S.act && S.act.type === 'do') {
+    const T = actTime(S.act.sk); setBar($('#actp'), S.act.p / T * 100); txt('#actT', `${Math.max(0, T - S.act.p).toFixed(1)} 秒`);
+    if ($('#aN')) {
+      const hr = (Date.now() - AS.t0) / 3600000; txt('#aN', '+' + fmt(AS.n)); txt('#aX', '+' + fmt(AS.xp)); txt('#aH', hr > 1 / 120 && AS.n ? fmt(AS.n / hr) : '—');
+      const r = S.act.r != null ? RECIPES[S.act.r] : null;
+      if (r) txt('#aL', fmt(Math.min(...Object.entries(r.mats).map(([m, c]) => Math.floor((S.inv[m] || 0) / c)), r.bottle ? S.inv['药瓶'] || 0 : 1e9)));
+    }
+  }
   document.querySelectorAll('[data-plot]').forEach(e => { const p = S.farm.plots[e.dataset.plot]; if (!p) return; const tot = ITEMS[p.seed].grow * 60000, el = Date.now() - p.t; setBar(e, el / tot * 100); txt(e.nextElementSibling, el >= tot ? '可以收获了' : `还要 ${Math.ceil((tot - el) / 60000)} 分钟`); if (el >= tot && !e.parentNode.classList.contains('ready')) bump(); });
 }
 function logHtml() {

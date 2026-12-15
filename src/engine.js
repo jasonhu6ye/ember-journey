@@ -3,6 +3,7 @@ const SAVE_VER = 1;
 let S = null;            // 存档状态
 let F = null;            // 战斗临时状态（不存档）
 let QUIET = false;       // 离线模拟时不写日志
+let AS = { n: 0, xp: 0, t0: Date.now() }; // 本次生活活动统计（不存档）
 let OFF = null;          // 离线统计
 const LOG = [];
 const ON = { log: null, ui: null, toast: null };
@@ -441,6 +442,7 @@ function startAct(a) {
   const why = canDo(a);
   if (why) { toast(why); return false; }
   S.act = Object.assign({ type: 'do', p: 0 }, a);
+  AS = { n: 0, xp: 0, t0: Date.now() };
   bump(); return true;
 }
 function startFight(map, target, boss) {
@@ -470,7 +472,7 @@ function perform(a) {
     let n = Math.random() < Math.floor(L / 10) * 0.02 ? 2 : 1;
     if (craftB && Math.random() < craftB / 100) n *= 2;
     give(a.id, n); S.st.made[a.id] = (S.st.made[a.id] || 0) + n;
-    addXp(a.sk, 5 + 3 * g.lv);
+    addXp(a.sk, 5 + 3 * g.lv); AS.n += n; AS.xp += 5 + 3 * g.lv; fx('a', 'gain', n, a.id);
     if (a.sk === 'mine' && Math.random() < 0.02) { const t = rnd(0, ITEMS[a.id].t); give(GEMS[t] + '原石'); log(`你挖到了一块${GEMS[t]}原石！`, 'up'); }
     if (a.sk === 'gath' && ITEMS[a.id + '种子'] && Math.random() < 0.02) { give(a.id + '种子'); log(`你找到了一颗${a.id}种子。`, 'up'); }
     checkFlow();
@@ -481,14 +483,14 @@ function perform(a) {
   for (const m in r.mats) { take(m, r.mats[m]); matN += r.mats[m]; }
   if (r.bottle) take('药瓶');
   const isCraft = CRAFTSK.includes(a.sk);
-  addXp(a.sk, (5 + 3 * r.lv) * (isCraft ? Math.max(2, matN * 2) : 1));
-  if (a.sk === 'cook' && Math.random() < Math.max(0, 0.30 - (L - r.lv) * 0.02)) { log(`${r.out}烤焦了。`, 'miss'); return; }
+  addXp(a.sk, (5 + 3 * r.lv) * (isCraft ? Math.max(2, matN * 2) : 1)); AS.xp += (5 + 3 * r.lv) * (isCraft ? Math.max(2, matN * 2) : 1);
+  if (a.sk === 'cook' && Math.random() < Math.max(0, 0.30 - (L - r.lv) * 0.02)) { log(`${r.out}烤焦了。`, 'miss'); fx('a', 'miss', 0, '烤焦了'); return; }
   if (it.k === 'eq') {
     const over = Math.min(15, L - r.lv);
     const p = [0, 15 + over * 2, 3 + over, 0.5 + over * 0.2];
     let q = 0, x = Math.random() * 100;
     if (x < p[3]) q = 3; else if (x < p[3] + p[2]) q = 2; else if (x < p[3] + p[2] + p[1]) q = 1;
-    giveEq(r.out, q);
+    giveEq(r.out, q); AS.n++; fx('a', 'gain', 1, (q ? QUAL[q].n + ' ' : '') + r.out);
     if (q > S.st.bestCraftQ) S.st.bestCraftQ = q;
     if (['head', 'body', 'legs', 'hands', 'feet'].includes(it.slot)) S.st.firstArmor = true;
     log(`你做出了${q ? QUAL[q].n + '品质的' : ''}${r.out}。`, q >= 2 ? 'up' : '');
@@ -497,7 +499,7 @@ function perform(a) {
     let n = r.n;
     if (a.sk === 'ref' && Math.random() < Math.floor(L / 10) * 0.05) n++;
     if (craftB && Math.random() < craftB / 100) n *= 2;
-    give(r.out, n);
+    give(r.out, n); AS.n += n; fx('a', 'gain', n, r.out);
   }
   S.st.made[r.out] = (S.st.made[r.out] || 0) + 1;
   checkFlow();
