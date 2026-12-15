@@ -84,14 +84,14 @@ PAGES.more = () => `<section><h1>更多</h1><div class="grid">${[['shop', '商�
 // ----- 战斗技能页 -----
 PAGES.combat = () => {
   const C = CLASSES[S.cls], st = stats(), L = charLv();
-  const row = (k, d) => `<tr class="${isLocked(k) ? 'lk' : ''}"><td><b>${SKILLS[k].n}</b></td><td data-lv="${k}">${lv(k)}</td><td>${bar('xp', pct(k), `data-xp="${k}"`)}<small data-xpt="${k}"></small></td><td>${d}</td></tr>`;
+  const row = (k, d) => `<div class="srow${isLocked(k) ? ' lk' : ''}"><b>${SKILLS[k].n}</b><span class="lvn"><b data-lv="${k}">${lv(k)}</b> 级</span><small data-xpt="${k}"></small>${bar('xp', pct(k), `data-xp="${k}"`)}<p>${d}</p></div>`;
   const mine = CSKILLS.filter(c => c.c === S.cls), dl = lv(C.dmg);
   return `<section><h1>战斗技能</h1>
-  <div class="card"><table class="stack"><thead><tr><th>技能</th><th>等级</th><th>经验</th><th>当前效果</th></tr></thead><tbody>
+  <div class="card srows">
   ${row('hp', `最大生命 ${st.maxHp}`)}${row('mp', `最大魔力 ${st.maxMp}，每 3 秒回复 ${st.regenMp.toFixed(1)}`)}
   ${row('def', `防御评分 ${fmt(st.defR)}，减伤 ${Math.min(60, st.dr).toFixed(1)}%`)}${row('spd', `攻击间隔 ${st.iv.toFixed(2)} 秒`)}
   ${row('acc', `攻击评分 ${fmt(st.accR)}`)}${['mel', 'rng', 'mag'].map(k => row(k, k === C.dmg ? `最大伤害 ${st.maxHit.toFixed(1)}，强度 ${st.pow.toFixed(1)}` : '本职业不使用')).join('')}
-  </tbody></table></div>
+  </div>
   <div class="card"><div class="ch"><h2>职业技能</h2><span class="tag">最多装备 3 个，按顺序自动释放</span></div>
   <div class="cs">${mine.map(c => { const on = S.set.skills.indexOf(c.n); return `<div class="csk${c.lv > dl ? ' lk' : ''}${on >= 0 ? ' on' : ''}"><b>${c.n}</b><small>${TYPEN[C.type]} ${c.lv} 级解锁 · ${c.mp} 魔力 · 冷却 ${c.cd} 秒</small><p>${c.d}</p>
     ${c.lv > dl ? '' : `<button class="btn sm${on >= 0 ? ' on' : ''}" data-a="cskill" data-v="${c.n}">${on >= 0 ? '第 ' + (on + 1) + ' 位 · 卸下' : '装备'}</button>`}</div>`; }).join('')}</div></div>
@@ -138,8 +138,8 @@ function farmPage() {
     return `<div class="plot${ready ? ' ready' : ''}"><b>第 ${i + 1} 块地 · ${sd.crop}</b>${bar('grow', 0, `data-plot="${i}"`)}<small data-plott="${i}"></small>${ready ? `<button class="btn hot" data-a="harvest" data-v="${i}">收获</button>` : ''}</div>`;
   }).join('')}</div>
   ${n < 5 ? `<div class="card"><p>开垦第 ${n + 3} 块地：需要农耕 ${(n + 1) * 8} 级，${fmt(PLOTP[n])} 金币。</p><button class="btn" data-a="plot">开垦</button></div>` : ''}
-  <div class="card"><h2>作物表</h2><table class="stack"><thead><tr><th>种子</th><th>等级</th><th>生长</th><th>产量</th><th>经验</th></tr></thead><tbody>
-  ${Object.values(ITEMS).filter(i => i.k === 'seed').sort((a, b) => a.lv - b.lv).map(s => `<tr class="${lv('farm') < s.lv ? 'lk' : ''}"><td>${s.crop}</td><td>${s.lv}</td><td>${s.grow} 分钟</td><td>${s.yld.join('–')}</td><td>${s.fx}</td></tr>`).join('')}</tbody></table></div></section>`;
+  <div class="card"><h2>作物表</h2><div class="list">
+  ${Object.values(ITEMS).filter(i => i.k === 'seed').sort((a, b) => a.lv - b.lv).map(s => `<div class="it mon${lv('farm') < s.lv ? ' lk' : ''}"><div><b>${s.crop}</b> <small>${s.lv} 级</small><p>生长 ${s.grow} 分钟 · 每块 ${s.yld.join('–')} 个 · ${s.fx} 经验</p></div></div>`).join('')}</div></div></section>`;
 }
 
 // ----- 背包 -----
