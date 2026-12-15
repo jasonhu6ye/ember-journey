@@ -1,6 +1,6 @@
 import re
 parts=[]
-for f in ['data.js','engine.js','ui.js','save.js']:
+for f in ['data.js','icons.js','engine.js','ui.js','save.js']:
     s=open("src/"+f).read()
     s=re.sub(r"^if \(typeof module.*$","",s,flags=re.M)
     parts.append(s)

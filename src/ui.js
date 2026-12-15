@@ -1,11 +1,14 @@
 // ===== 界面 =====
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let PAGE = 'fight', renderedV = -1, pressing = false, lastRender = 0;
+let VIEW = null, PAGE = 'fight', renderedV = -1, pressing = false, lastRender = 0;
 const LIFE = ['mine', 'gath', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook', 'enh'];
 const COMBAT = ['hp', 'mp', 'def', 'spd', 'acc', 'mel', 'rng', 'mag'];
 const LOCKMSG = { cook: '打倒 5 只怪后解锁', mine: '角色 3 级解锁', gath: '角色 3 级解锁', ref: '完成采矿采集目标后解锁', smith: '完成采矿采集目标后解锁', sew: '完成采矿采集目标后解锁', craft: '完成采矿采集目标后解锁', farm: '角色 5 级解锁', enh: '即将开放' };
 
+document.body.insertAdjacentHTML('afterbegin', iconDefs());
+const iw = (id, inner, sk) => `<div class="iw"><span class="ib">${sk ? skIcon(id) : iconOf(id)}</span><div>${inner}</div></div>`;
+const mi = id => `<i class="mi">${iconOf(id)}</i>`;
 function pct(k) { const x = S.sk[k] || 0, L = lvOf(x); if (L >= MAXLV) return 100; return (x - XP[L]) / (XP[L + 1] - XP[L]) * 100; }
 function bar(cls, w, extra = '') { return `<div class="bar ${cls}" ${extra}><i style="width:${w}%"></i></div>`; }
 const isLocked = k => SKILLS[k].locked || (SKILLS[k].g === 'l' && !S.unl[k]) || (['mel', 'rng', 'mag'].includes(k) && CLASSES[S.cls].dmg !== k);
@@ -14,7 +17,7 @@ function navHtml() {
   const sk = k => {
     const lk = isLocked(k), on = PAGE === k || (PAGE === 'combat' && SKILLS[k].g === 'c');
     return `<button class="sk${lk ? ' lk' : ''}${on ? ' on' : ''}" data-a="page" data-v="${SKILLS[k].g === 'c' ? 'combat' : k}" ${lk && SKILLS[k].g === 'l' ? 'data-lock="1"' : ''}>
-      <span class="nm">${SKILLS[k].n}</span><b data-lv="${k}">${lk && SKILLS[k].g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
+      <span class="nm">${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && SKILLS[k].g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
   };
   const pg = (p, n) => `<button class="pg${PAGE === p ? ' on' : ''}" data-a="page" data-v="${p}">${n}</button>`;
   return `<div class="grp">${pg('fight', '战斗')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('set', '存档与设置')}</div>
@@ -28,6 +31,7 @@ function render() {
   renderedV = S._v; lastRender = Date.now();
   $('#nav').innerHTML = navHtml();
   const P = PAGES[PAGE] || PAGES.fight;
+  document.body.dataset.pg = PAGE;
   const main = $('#main'), y = main.scrollTop;
   const fl = S.flow < FLOW.length ? `<div class="goal"><b>当前目标</b><span>${FLOW[S.flow].goal}</span></div>` : '';
   main.innerHTML = fl + P();
@@ -39,37 +43,63 @@ function render() {
 // ----- 战斗页（纯文字） -----
 const PAGES = {};
 PAGES.fight = () => {
-  const a = S.act && S.act.type === 'fight' ? S.act : null, cur = a ? a.map : (S.lastMap || 0);
+  const a = S.act && S.act.type === 'fight' ? S.act : null, cur = VIEW != null ? VIEW : a ? a.map : (S.lastMap || 0);
   const kills = S.mapKills[cur] || 0, mons = MONS.filter(m => m.m === cur);
   const st = stats();
   const tabs = MAPS.map((m, i) => `<button class="tab${cur === i ? ' on' : ''}" data-a="map" data-v="${i}" ${i >= S.maps ? 'disabled' : ''}>${m.n}<small>${i >= S.maps ? '未解锁' : m.rec + ' 级'}</small></button>`).join('');
-  return `<section class="fight">
-  <div class="tabs" role="tablist">${tabs}</div>
-  ${a ? `<div class="duel">
-    <div class="pane"><div class="who2"><b>${esc(S.name)}</b><span>${CLASSES[S.cls].n} · ${TYPEN[st.type]}</span></div>
-      <div class="ln"><span>生命</span>${bar('hp', 100, 'id="php"')}<em id="phpT"></em></div>
-      <div class="ln"><span>魔力</span>${bar('mp', 100, 'id="pmp"')}<em id="pmpT"></em></div>
-      <div class="ln"><span>出手</span>${bar('atk', 0, 'id="patk"')}<em>${st.iv.toFixed(1)} 秒</em></div></div>
-    <div class="vs">对</div>
-    <div class="pane"><div class="who2"><b id="mobN">寻找怪物…</b><span id="mobS"></span></div>
-      <div class="ln"><span>生命</span>${bar('hp', 0, 'id="mhp"')}<em id="mhpT"></em></div>
-      <div class="ln"><span>出手</span>${bar('atk', 0, 'id="matk"')}<em id="matkT"></em></div>
-      <p class="note" id="buffs"></p></div>
+  const where = a ? `${MAPS[a.map].n} · ${a.boss ? '首领战' : a.target ? '只打' + a.target : '随机怪物'}` : '';
+  const arena = a ? `<div class="card arena">
+    <div class="arh"><span>${where}</span><button class="btn sm ghost" data-a="stop">停止战斗</button></div>
+    <div class="duel2">
+      <div class="fc me" id="fcP"><div class="fxl" id="fxP"></div>
+        <div class="fn"><b>${esc(S.name)}</b><small>${CLASSES[S.cls].n} · <span class="t-${st.type}">${TYPEN[st.type]}</span></small></div>
+        <div class="bar big hp" id="php"><i></i><em id="phpT"></em></div>
+        <div class="bar big mp" id="pmp"><i></i><em id="pmpT"></em></div>
+        <div class="atkl"><span>出手</span><div class="bar atk" id="patk"><i></i></div><em>${st.iv.toFixed(1)} 秒</em></div>
+      </div>
+      <div class="fc mob" id="fcM"><div class="fxl" id="fxM"></div>
+        <div class="fn"><b id="mobN">寻找怪物…</b><small id="mobS"></small></div>
+        <div class="bar big hp" id="mhp"><i></i><em id="mhpT"></em></div>
+        <p class="minfo" id="mInfo"></p>
+        <div class="atkl"><span>出手</span><div class="bar atk" id="matk"><i></i></div><em id="matkT"></em></div>
+      </div>
+    </div>
+    <p class="buffs" id="buffs"></p>
+    <div class="ses"><span>本次击杀 <b id="sK">0</b></span><span>金币 <b id="sG">0</b></span><span>经验 <b id="sX">0</b></span><span>每小时 <b id="sH">—</b> 只</span></div>
   </div>
-  <div class="card logc" id="logm"><div class="ch"><h2>战斗日志</h2><button class="btn sm ghost" data-a="stop">停止战斗</button></div><div id="log2">${logHtml()}</div></div>`
-  : `<div class="card"><p>现在没有在战斗。点下面的「随机打本图怪物」或某只怪物的「只打它」开始挂机。</p></div>`}
-  <div class="card"><div class="ch"><h2>${MAPS[cur].n} <small>推荐 ${MAPS[cur].rec} 级</small></h2>
-    ${a && a.boss ? '<span class="tag boss">首领战中</span>' : kills >= 30 || (S.st.boss[cur] || 0) > 0 ? `<button class="btn hot" data-a="boss" data-v="${cur}">挑战首领</button>` : `<span class="tag">再打 ${30 - kills} 只怪出现首领</span>`}</div>
+  <div class="card logc"><div class="ch"><h2>战斗记录</h2></div><div id="log2">${logHtml()}</div></div>`
+  : `<div class="card idle"><h2>还没开始战斗</h2><p>在下面选一张地图，点「随机打本图怪物」，或者点某只怪物的「只打它」，角色就会一直挂机打下去。</p></div>`;
+  return `<section class="fight">${arena}
+  <div class="card"><div class="tabs" role="tablist">${tabs}</div>
+    <div class="ch"><h2>${MAPS[cur].n} <small>推荐 ${MAPS[cur].rec} 级 · 已打 ${fmt(kills)} 只</small></h2>
+    ${a && a.boss ? '<span class="tag boss">首领战中</span>' : kills >= 30 || (S.st.boss[cur] || 0) > 0 ? `<button class="btn sm hot" data-a="boss" data-v="${cur}">挑战首领</button>` : `<span class="tag">再打 ${30 - kills} 只出现首领</span>`}</div>
     <div class="list">${mons.map(m => { const A = (m.lv + 8) * (m.lv + 64), on = a && a.map === cur && a.target === m.n;
       return `<div class="it mon ${m.r}${on ? ' on' : ''}"><div><b>${m.n}</b> <small>${m.lv} 级 · <span class="t-${m.type}">${TYPEN[m.type]}</span>${m.r === 'e' ? ' · 精英' : m.r === 'b' ? ' · 首领' : ''}</small>
-        <p>生命 ${m.hp} · 最大伤害 ${m.max} · 你命中它 ${Math.round(hitChance(stats().accR, A) * 100)}% · 它命中你 ${Math.round(hitChance(A, st.defR) * 100)}%</p></div>
+        <p>生命 ${m.hp} · 伤害 1–${m.max} · 命中它 ${Math.round(hitChance(st.accR, A) * 100)}% · 被命中 ${Math.round(hitChance(A, st.defR) * 100)}%</p></div>
         ${m.r === 'b' ? '' : `<button class="btn sm${on ? ' on' : ''}" data-a="target" data-v="${cur}|${m.n}">${on ? '正在打' : '只打它'}</button>`}</div>`; }).join('')}</div>
-    <div class="row"><button class="btn${a && a.map === cur && !a.target && !a.boss ? ' on' : ''}" data-a="target" data-v="${cur}|">随机打本图怪物</button></div>
+    <div class="row"><button class="btn${a && a.map === cur && !a.target && !a.boss ? ' on' : ''}" data-a="target" data-v="${cur}|">${a && a.map === cur && !a.target && !a.boss ? '正在随机打本图怪物' : '随机打本图怪物'}</button></div>
     <p class="note">克制：近战克远程，远程克魔法，魔法克近战（伤害 ×1.15 / ×0.85）。你是${TYPEN[st.type]}。</p>
   </div>
   <div class="card"><div class="ch"><h2>补给</h2><span class="tag">生命低于 ${S.set.eat}% 自动进食</span></div>
-    <div class="chips">${Object.keys(S.inv).filter(k => ITEMS[k].k === 'food' || ITEMS[k].k === 'pot').map(k => `<span class="chip">${k} <b data-cnt="${k}">${fmt(S.inv[k])}</b></span>`).join('') || '<span class="note">背包里没有食物。去烹饪做一些吧。</span>'}</div>
+    <div class="chips">${Object.keys(S.inv).filter(k => (ITEMS[k].k === 'food' || ITEMS[k].k === 'pot') && S.inv[k] > 0).map(k => `<span class="chip">${mi(k)}${k} <b data-cnt="${k}">${fmt(S.inv[k])}</b></span>`).join('') || '<span class="note">背包里没有食物。去烹饪做一些吧。</span>'}</div>
   </div></section>`;
+};
+
+// 战斗反馈：飘字和受击抖动
+const FXTXT = { hit: v => '−' + v, skill: (v, n) => n + ' −' + v, crit: v => '暴击 −' + v, dot: v => '−' + v, hurt: v => '−' + v, block: v => '护盾 ' + v, heal: v => '+' + v, mana: v => '+' + v + ' 魔力', kill: v => '击败 +' + v + ' 金币', dead: () => '倒下了', tag: (v, n) => n };
+ON.fx = (side, kind, v, n) => {
+  if (PAGE !== 'fight' || document.hidden) return;
+  const box = $(side === 'm' ? '#fxM' : '#fxP'), card = $(side === 'm' ? '#fcM' : '#fcP');
+  if (!box) return;
+  const t = kind === 'miss' ? (side === 'm' ? '未命中' : n || '闪避') : FXTXT[kind](v, n);
+  while (box.childElementCount > 5) box.firstElementChild.remove();
+  const s = document.createElement('span');
+  s.className = 'fl ' + kind; s.textContent = t; s.style.left = (25 + Math.random() * 50) + '%';
+  box.appendChild(s); setTimeout(() => s.remove(), 1100);
+  if (['hit', 'skill', 'crit', 'hurt'].includes(kind)) {
+    card.classList.remove('shk', 'big'); void card.offsetWidth; card.classList.add('shk'); if (kind === 'crit') card.classList.add('big');
+  }
+  if (kind === 'heal') { card.classList.remove('glow'); void card.offsetWidth; card.classList.add('glow'); }
 };
 
 // 手机用：技能总览 和 更多
@@ -77,14 +107,14 @@ PAGES.skills = () => `<section><h1>技能</h1><h3>战斗技能</h3><div class="g
   <h3>生活技能</h3><div class="grid">${LIFE.map(k => skCard(k)).join('')}</div></section>`;
 function skCard(k) {
   const lk = isLocked(k), g = SKILLS[k].g;
-  return `<button class="skc${lk ? ' lk' : ''}" data-a="page" data-v="${g === 'c' ? 'combat' : k}"><span>${SKILLS[k].n}</span><b data-lv="${k}">${lk && g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
+  return `<button class="skc${lk ? ' lk' : ''}" data-a="page" data-v="${g === 'c' ? 'combat' : k}"><span>${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
 }
 PAGES.more = () => `<section><h1>更多</h1><div class="grid">${[['shop', '商店'], ['ach', '成就'], ['set', '存档与设置'], ['combat', '战斗技能与职业']].map(([p, n]) => `<button class="skc" data-a="page" data-v="${p}"><span>${n}</span></button>`).join('')}</div></section>`;
 
 // ----- 战斗技能页 -----
 PAGES.combat = () => {
   const C = CLASSES[S.cls], st = stats(), L = charLv();
-  const row = (k, d) => `<div class="srow${isLocked(k) ? ' lk' : ''}"><b>${SKILLS[k].n}</b><span class="lvn"><b data-lv="${k}">${lv(k)}</b> 级</span><small data-xpt="${k}"></small>${bar('xp', pct(k), `data-xp="${k}"`)}<p>${d}</p></div>`;
+  const row = (k, d) => `<div class="srow${isLocked(k) ? ' lk' : ''}"><b>${skIcon(k)}${SKILLS[k].n}</b><span class="lvn"><b data-lv="${k}">${lv(k)}</b> 级</span><small data-xpt="${k}"></small>${bar('xp', pct(k), `data-xp="${k}"`)}<p>${d}</p></div>`;
   const mine = CSKILLS.filter(c => c.c === S.cls), dl = lv(C.dmg);
   return `<section><h1>战斗技能</h1>
   <div class="card srows">
@@ -114,15 +144,15 @@ function lifePage(k) {
   list.sort((a, b) => a.lv - b.lv);
   const T = actTime(k);
   const desc = it => it && it.k === 'eq' ? eqDesc({ id: it.id, q: 0 }) : it && it.k === 'food' ? `回复 ${it.heal} 生命${it.bd ? '，' + it.bd : ''}` : it && it.k === 'pot' ? it.d : '';
-  return `<section><h1>${SKILLS[k].n} <small>${L} 级</small></h1>
+  return `<section><h1>${skIcon(k)}${SKILLS[k].n} <small>${L} 级</small></h1>
   <div class="card now"><div class="ch"><h2>${cur ? '正在' + SKILLS[k].n + '：' + (cur.r != null ? RECIPES[cur.r].out : cur.id) : '空闲'}</h2>${cur ? '<button class="btn ghost" data-a="stop">停止</button>' : ''}</div>
     ${bar('act', 0, 'id="actp"')}
     <p class="note">每次 ${T.toFixed(2)} 秒 · 工具：${tt < 0 ? '没有（商店 50 金币买铜' + SKILLS[k].tool + '）' : METALS[tt] + SKILLS[k].tool}${k === 'cook' ? ' · 烧焦率 30% − 超出等级 × 2%' : ''}${CRAFTSK.includes(k) ? ' · 经验 = 基础 × 材料件数 × 2' : ''}</p></div>
   <div class="list">${list.map(x => {
     const lk = L < x.lv, why = lk ? '' : canDo(x.a);
-    const mats = x.r ? Object.entries(x.r.mats).map(([m, c]) => `<span class="${has(m, c) ? '' : 'miss'}">${m}×${c}<small> 有 <b data-cnt="${m}">${fmt(S.inv[m] || 0)}</b></small></span>`).join('') + (x.r.bottle ? `<span class="${has('药瓶') ? '' : 'miss'}">药瓶×1</span>` : '') : '';
-    return `<div class="it${lk ? ' lk' : ''}${x.active ? ' on' : ''}"><div><b>${x.n}</b> <small>${x.lv} 级 · ${fmt(x.xp)} 经验 · 有 <b data-cnt="${x.n}">${fmt(S.inv[x.n] || 0)}</b></small>
-      ${desc(x.it) ? `<p>${desc(x.it)}</p>` : ''}${mats ? `<p class="mats">${mats}</p>` : ''}</div>
+    const mats = x.r ? Object.entries(x.r.mats).map(([m, c]) => `<span class="${has(m, c) ? '' : 'miss'}">${mi(m)}${m}×${c}<small> 有 <b data-cnt="${m}">${fmt(S.inv[m] || 0)}</b></small></span>`).join('') + (x.r.bottle ? `<span class="${has('药瓶') ? '' : 'miss'}">${mi('药瓶')}药瓶×1</span>` : '') : '';
+    return `<div class="it${lk ? ' lk' : ''}${x.active ? ' on' : ''}">${iw(x.n, `<b>${x.n}</b> <small>${x.lv} 级 · ${fmt(x.xp)} 经验 · 有 <b data-cnt="${x.n}">${fmt(S.inv[x.n] || 0)}</b></small>
+      ${desc(x.it) ? `<p>${desc(x.it)}</p>` : ''}${mats ? `<p class="mats">${mats}</p>` : ''}`)}
       <button class="btn${x.active ? ' on' : ''}" data-a="do" data-v='${JSON.stringify(x.a)}' ${lk ? 'disabled' : ''}>${lk ? x.lv + ' 级' : x.active ? '进行中' : why ? why : '开始'}</button></div>`;
   }).join('')}</div></section>`;
 }
@@ -130,16 +160,16 @@ LIFE.forEach(k => (PAGES[k] = () => lifePage(k)));
 function farmPage() {
   const seeds = Object.keys(S.inv).filter(k => ITEMS[k].k === 'seed');
   const n = S.farm.bought;
-  return `<section><h1>农耕 <small>${lv('farm')} 级</small></h1>
+  return `<section><h1>${skIcon('farm')}农耕 <small>${lv('farm')} 级</small></h1>
   <p class="note">作物按真实时间生长，关掉页面也会长。农耕每级产量 +1%。</p>
   <div class="plots">${S.farm.plots.map((p, i) => {
-    if (!p) return `<div class="plot empty"><b>第 ${i + 1} 块地 · 空</b>${seeds.length ? `<div class="chips">${seeds.map(s => `<button class="btn sm" data-a="plant" data-v="${i}|${s}" ${lv('farm') < ITEMS[s].lv ? 'disabled' : ''}>种${ITEMS[s].crop}（${S.inv[s]}）</button>`).join('')}</div>` : '<small>没有种子。打怪会掉，商店也卖。</small>'}</div>`;
+    if (!p) return `<div class="plot empty"><b>第 ${i + 1} 块地 · 空</b>${seeds.length ? `<div class="chips">${seeds.map(s => `<button class="btn sm" data-a="plant" data-v="${i}|${s}" ${lv('farm') < ITEMS[s].lv ? 'disabled' : ''}>${mi(s)}种${ITEMS[s].crop}（${S.inv[s]}）</button>`).join('')}</div>` : '<small>没有种子。打怪会掉，商店也卖。</small>'}</div>`;
     const sd = ITEMS[p.seed], ready = plotReady(p);
-    return `<div class="plot${ready ? ' ready' : ''}"><b>第 ${i + 1} 块地 · ${sd.crop}</b>${bar('grow', 0, `data-plot="${i}"`)}<small data-plott="${i}"></small>${ready ? `<button class="btn hot" data-a="harvest" data-v="${i}">收获</button>` : ''}</div>`;
+    return `<div class="plot${ready ? ' ready' : ''}"><b>${mi(sd.crop)}第 ${i + 1} 块地 · ${sd.crop}</b>${bar('grow', 0, `data-plot="${i}"`)}<small data-plott="${i}"></small>${ready ? `<button class="btn hot" data-a="harvest" data-v="${i}">收获</button>` : ''}</div>`;
   }).join('')}</div>
   ${n < 5 ? `<div class="card"><p>开垦第 ${n + 3} 块地：需要农耕 ${(n + 1) * 8} 级，${fmt(PLOTP[n])} 金币。</p><button class="btn" data-a="plot">开垦</button></div>` : ''}
   <div class="card"><h2>作物表</h2><div class="list">
-  ${Object.values(ITEMS).filter(i => i.k === 'seed').sort((a, b) => a.lv - b.lv).map(s => `<div class="it mon${lv('farm') < s.lv ? ' lk' : ''}"><div><b>${s.crop}</b> <small>${s.lv} 级</small><p>生长 ${s.grow} 分钟 · 每块 ${s.yld.join('–')} 个 · ${s.fx} 经验</p></div></div>`).join('')}</div></div></section>`;
+  ${Object.values(ITEMS).filter(i => i.k === 'seed').sort((a, b) => a.lv - b.lv).map(s => `<div class="it mon${lv('farm') < s.lv ? ' lk' : ''}">${iw(s.crop, `<b>${s.crop}</b> <small>${s.lv} 级</small><p>生长 ${s.grow} 分钟 · 每块 ${s.yld.join('–')} 个 · ${s.fx} 经验</p>`)}</div>`).join('')}</div></div></section>`;
 }
 
 // ----- 背包 -----
@@ -155,21 +185,21 @@ PAGES.bag = () => {
   const inv = Object.keys(S.inv).filter(k => S.inv[k] > 0);
   return `<section><h1>背包 <small>${bagUsed()} / ${bagCap()} 格</small></h1>
   <p class="note">材料同种无限堆叠，装备每件占 1 格。背包满了会拿不到新东西，可以在商店扩容。</p>
-  <div class="card"><h2>装备 <small>${S.bag.length} 件</small></h2>${S.bag.length ? `<div class="list">${S.bag.slice().sort((a, b) => ITEMS[b.id].lv - ITEMS[a.id].lv).map(e => `<div class="it"><div><b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p></div>
+  <div class="card"><h2>装备 <small>${S.bag.length} 件</small></h2>${S.bag.length ? `<div class="list">${S.bag.slice().sort((a, b) => ITEMS[b.id].lv - ITEMS[a.id].lv).map(e => `<div class="it">${iw(e.id, `<b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p>`)}
     <div class="bt">${canWear(e) ? `<button class="btn" data-a="equip" data-v="${e.u}">穿上</button>` : ''}<button class="btn ghost" data-a="selleq" data-v="${e.u}">卖 ${fmt(Math.round(ITEMS[e.id].sell * QUAL[e.q].m))}</button></div></div>`).join('')}</div>` : '<p class="note">没有多余的装备。</p>'}</div>
-  ${groups.map(([k, n]) => { const xs = inv.filter(i => ITEMS[i].k === k).sort((a, b) => ITEMS[a].lv - ITEMS[b].lv); return xs.length ? `<div class="card"><h2>${n}</h2><div class="list">${xs.map(i => `<div class="it"><div><b>${i}</b> <small>×<b data-cnt="${i}">${fmt(S.inv[i])}</b> · 单价 ${ITEMS[i].sell}</small>${ITEMS[i].k === 'food' ? `<p>回复 ${ITEMS[i].heal} 生命${ITEMS[i].bd ? '，' + ITEMS[i].bd : ''}</p>` : ITEMS[i].k === 'pot' ? `<p>${ITEMS[i].d}</p>` : ''}</div>
+  ${groups.map(([k, n]) => { const xs = inv.filter(i => ITEMS[i].k === k).sort((a, b) => ITEMS[a].lv - ITEMS[b].lv); return xs.length ? `<div class="card"><h2>${n}</h2><div class="list">${xs.map(i => `<div class="it">${iw(i, `<b>${i}</b> <small>×<b data-cnt="${i}">${fmt(S.inv[i])}</b> · 单价 ${ITEMS[i].sell}</small>${ITEMS[i].k === 'food' ? `<p>回复 ${ITEMS[i].heal} 生命${ITEMS[i].bd ? '，' + ITEMS[i].bd : ''}</p>` : ITEMS[i].k === 'pot' ? `<p>${ITEMS[i].d}</p>` : ''}`)}
     <div class="bt">${['food', 'pot'].includes(k) ? `<button class="btn" data-a="use" data-v="${i}">使用</button>` : ''}${k !== 'tool' ? `<button class="btn ghost" data-a="sell" data-v="${i}|1">卖 1</button><button class="btn ghost" data-a="sell" data-v="${i}|all">全卖</button>` : ''}</div></div>`).join('')}</div></div>` : ''; }).join('')}</section>`;
 };
 PAGES.gear = () => {
   const st = stats();
   return `<section><h1>装备</h1>
-  <div class="card"><div class="slots">${Object.keys(SLOTS).map(s => { const e = S.eq[s]; return `<div class="slot"><small>${SLOTS[s]}</small>${e ? `<b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p><button class="btn sm ghost" data-a="uneq" data-v="${s}">卸下</button>` : '<p class="note">空</p>'}</div>`; }).join('')}</div></div>
+  <div class="card"><div class="slots">${Object.keys(SLOTS).map(s => { const e = S.eq[s]; return `<div class="slot${e ? '' : ' empty'}"><small>${SLOTS[s]}</small>${e ? `${iw(e.id, `<b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p>`)}<button class="btn sm ghost" data-a="uneq" data-v="${s}">卸下</button>` : `<div class="iw"><span class="ib none"><svg class="ic" viewBox="0 0 24 24"><use href="#g-${SLOTG[s] || (s === 'weapon' ? 'sword' : 'shield')}"/></svg></span><p class="note">空着</p></div>`}</div>`; }).join('')}</div></div>
   <div class="card"><h2>属性</h2><div class="stats">
   ${[['最大生命', st.maxHp], ['最大魔力', st.maxMp], ['强度', st.pow.toFixed(1)], ['最大伤害', st.maxHit.toFixed(1)], ['攻击评分', fmt(st.accR)], ['防御评分', fmt(st.defR)], ['减伤', Math.min(60, st.dr).toFixed(1) + '%'], ['攻击间隔', st.iv.toFixed(2) + ' 秒']].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>
   <p class="note">穿戴看角色等级（现在 ${charLv()} 级）。护甲、副手只能穿本职业的。</p></section>`;
 };
 PAGES.shop = () => `<section><h1>商店 <small>${fmt(S.gold)} 金币</small></h1>
-  <div class="card"><h2>购买</h2><div class="list">${SHOP.map(x => { const op = shopOpen(x); return `<div class="it${op ? '' : ' lk'}"><div><b>${x.id}</b> <small>${fmt(x.p)} 金币 · 有 <b data-cnt="${x.id}">${fmt(S.inv[x.id] || 0)}</b>${op ? '' : ' · 击败' + MAPS[x.boss - 1].n + '首领后上架'}</small></div>
+  <div class="card"><h2>购买</h2><div class="list">${SHOP.map(x => { const op = shopOpen(x); return `<div class="it${op ? '' : ' lk'}">${iw(x.id, `<b>${x.id}</b> <small>${fmt(x.p)} 金币 · 有 <b data-cnt="${x.id}">${fmt(S.inv[x.id] || 0)}</b>${op ? '' : ' · 击败' + MAPS[x.boss - 1].n + '首领后上架'}</small>`)}
     <div class="bt"><button class="btn" data-a="buy" data-v="${x.id}|1" ${op ? '' : 'disabled'}>买 1</button>${ITEMS[x.id].k === 'tool' ? '' : `<button class="btn" data-a="buy" data-v="${x.id}|10" ${op ? '' : 'disabled'}>买 10</button>`}</div></div>`; }).join('')}
   <div class="it"><div><b>背包扩容 +10 格</b> <small>${fmt(1000 * (S.bagExt + 1) ** 2)} 金币</small></div><button class="btn" data-a="bagext">扩容</button></div></div></div>
   <p class="note">卖东西在「背包」页。卖价偏低，打怪是主要的金币来源。</p></section>`;
@@ -202,12 +232,16 @@ function live() {
       txt('#mobN', m ? m.d.n : F.respawn ? '你倒下了' : '寻找怪物…');
       txt('#mobS', m ? `${m.d.lv} 级 · ${TYPEN[m.d.type]}${m.d.r === 'b' ? ' · 首领' : m.d.r === 'e' ? ' · 精英' : ''}${m.frz > F.t ? ' · 冻结' : ''}` : F.respawn ? `${Math.max(0, Math.ceil(F.respawn - F.t))} 秒后复活` : '');
       setBar($('#mhp'), m ? m.hp / m.max * 100 : 0); txt('#mhpT', m ? `${Math.round(m.hp)} / ${m.max}` : '');
+      const fm = $('#fcM'); if (fm) fm.classList.toggle('gone', !m);
       setBar($('#patk'), m ? (1 - F.pt / st.iv) * 100 : 0);
       setBar($('#matk'), m ? (1 - m.at / m.d.iv) * 100 : 0); txt('#matkT', m ? m.d.iv + ' 秒' : '');
       const b = [];
       if (S.buff.food && S.buff.food.until > nowT()) b.push(`${S.buff.food.id}（${Math.ceil((S.buff.food.until - nowT()) / 60000)} 分钟）`);
       for (const k in S.buff.pots) { const p = S.buff.pots[k]; b.push(`${p.n}（${p.until ? Math.ceil((p.until - nowT()) / 60000) + ' 分钟' : '剩 ' + p.c + ' 次'}）`); }
       txt('#buffs', b.length ? '增益：' + b.join('、') : '');
+      if (m) { const A = (m.d.lv + 8) * (m.d.lv + 64); txt('#mInfo', `伤害 1–${m.d.max} · 命中它 ${Math.round(hitChance(st.accR, A) * 100)}%`); } else txt('#mInfo', '');
+      const se = F.ses, hr = (Date.now() - se.t0) / 3600000;
+      txt('#sK', fmt(se.kills)); txt('#sG', '+' + fmt(se.gold)); txt('#sX', '+' + fmt(se.xp)); txt('#sH', hr > 1 / 60 && se.kills ? fmt(se.kills / hr) : '—');
     }
   }
   setBar($('#hAct'), S.act && S.act.type === 'do' ? S.act.p / actTime(S.act.sk) * 100 : 0);
@@ -225,9 +259,9 @@ ON.toast = m => { const el = $('#toast'); el.textContent = m; el.classList.add('
 // ----- 操作 -----
 const ACTIONS = {
   page: v => { PAGE = v; render(); $('#main').scrollTop = 0; },
-  map: v => { S.lastMap = +v; if (S.act && S.act.type === 'fight') startFight(+v, null); PAGE = 'fight'; render(); },
-  target: v => { const [m, t] = v.split('|'); startFight(+m, t || null); render(); },
-  boss: v => { startFight(+v, null, true); render(); },
+  map: v => { VIEW = S.lastMap = +v; PAGE = 'fight'; render(); },
+  target: v => { const [m, t] = v.split('|'); VIEW = null; startFight(+m, t || null); render(); $('#main').scrollTop = 0; },
+  boss: v => { VIEW = null; startFight(+v, null, true); render(); $('#main').scrollTop = 0; },
   stop: () => { S.act = null; bump(); render(); },
   do: v => { if (startAct(JSON.parse(v))) render(); },
   cskill: v => { const a = S.set.skills, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (a.length >= 3) return ON.toast('最多装备 3 个职业技能，先卸下一个'); a.push(v); } render(); },

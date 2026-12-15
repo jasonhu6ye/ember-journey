@@ -59,6 +59,42 @@ header .gold b{color:var(--xp)}header .act{margin-left:auto;flex-direction:colum
 .logc #log2{max-height:min(46vh,420px);overflow:auto;font-size:14px}.logc #log2 p{margin:0;padding:4px 0;border-bottom:1px solid #ffffff0a}.logc time{color:#8c7a6a;margin-right:6px;font-size:12px}
 #log2 .up{color:var(--xp)}#log2 .bad{color:#ff8a80}#log2 .hurt{color:#e7a39a}#log2 .heal{color:var(--ok)}#log2 .miss{color:#8c7a6a}#log2 .sys{color:var(--acc2)}#log2 .boss{color:var(--acc);font-weight:600}
 .it.mon.e b{color:var(--acc2)}
+.ic{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:6px;flex:none;filter:drop-shadow(0 1px 0 #0008)}
+h1 .ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:8px}
+.iw{display:flex;gap:10px;align-items:flex-start;min-width:0}.iw>div{min-width:0}
+.ib{flex:none;width:38px;height:38px;border-radius:9px;background:radial-gradient(circle at 50% 35%,#ffffff14,#0000 70%),#1c1411;border:1px solid var(--ln);display:grid;place-items:center}
+.ib .ic{width:26px;height:26px;margin:0}.ib.none{opacity:.3}.ib.none .ic{color:var(--dim)}
+.mi{font-style:normal}.mi .ic{width:1.15em;height:1.15em;margin-right:2px}
+.sk .nm,.skc>span{display:flex;align-items:center}
+.skc .ic{width:22px;height:22px}
+.arena{padding:12px}
+.arh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:var(--acc2)}
+.duel2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fc{position:relative;background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:10px;display:grid;gap:6px;align-content:start;transition:opacity .2s}
+.fc.me{border-color:#5a4a3c}.fc.mob{border-color:#6a3a2a}.fc.gone{opacity:.55}
+.fn{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;min-height:26px}.fn b{font:700 17px "Noto Serif SC",serif}.fn small{font-size:12px;color:var(--dim)}
+.bar.big{position:relative;height:18px;border-radius:6px;background:#0005}.bar.big.mp{height:14px}
+.bar.big em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 12px system-ui,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+.minfo{font-size:12px;color:var(--dim);margin:0;min-height:14px;line-height:14px}
+.atkl{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;font-size:11px;color:var(--dim)}.atkl em{font-style:normal}
+.fxl{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:2}
+.fl{position:absolute;top:34%;white-space:nowrap;font:800 20px system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;animation:flt 1s ease-out forwards}
+.fl.hurt{color:#ff5a4a}.fl.crit{color:#ffd040;font-size:26px}.fl.skill{color:#ffb08f;font-size:18px}.fl.dot{color:#b98cff;font-size:15px}
+.fl.miss{color:#c9b8a6;font-size:15px;font-weight:600}.fl.heal{color:#7fe06a}.fl.mana{color:#7fb0ff;font-size:15px}.fl.block{color:#9fd0ff;font-size:15px}
+.fl.kill{color:var(--xp);font-size:17px}.fl.dead{color:#ff5a4a}.fl.tag{color:var(--acc2);font-size:15px}
+@keyframes flt{0%{transform:translate(-50%,8px) scale(.6);opacity:0}15%{transform:translate(-50%,0) scale(1.15);opacity:1}30%{transform:translate(-50%,-6px) scale(1)}100%{transform:translate(-50%,-40px);opacity:0}}
+.fc.shk{animation:shk .28s}.fc.shk.big{animation:shk .4s}
+.fc.me.shk{box-shadow:inset 0 0 0 2px #ff4a3a88,0 0 14px #ff3a2a55}.fc.mob.shk{box-shadow:inset 0 0 0 2px #ffb08f77}
+.fc.glow{animation:glw .6s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes glw{0%{box-shadow:0 0 0 #7fe06a00}30%{box-shadow:0 0 16px #7fe06a99}100%{box-shadow:0 0 0 #7fe06a00}}
+.buffs{font-size:12px;color:var(--ok);margin:8px 0 0}.buffs:empty{display:none}
+.ses{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--ln);font-size:12px;color:var(--dim)}.ses b{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.logc #log2{max-height:240px}
+.idle p{color:var(--dim)}
+.slot.empty{opacity:.7}
+.fight .card .tabs{margin:-4px -6px 10px}
+
 .srow{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--ln)}.srow:first-child{border-top:0}.srow .bar{grid-column:1/-1;height:5px}.srow p{grid-column:1/-1;font-size:13px;color:var(--dim)}.srow small{justify-self:end;color:var(--dim);font-size:12px}.srow.lk{opacity:.45}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .skc{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;text-align:left;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;cursor:pointer;min-height:56px}.skc .bar{grid-column:1/-1;height:4px}.skc.lk{opacity:.5}
@@ -107,13 +143,18 @@ input#nm{font-family:inherit}
  .hs .bar{flex:1;width:auto}header .act{grid-column:1/-1;margin:0;flex-direction:row;align-items:center}header .act .bar{flex:1;width:auto}
  .duel{grid-template-columns:minmax(0,1fr)}.vs{display:none}
  .rng{grid-template-columns:1fr 48px}.rng input{grid-column:1/-1;grid-row:2}
- .it{flex-direction:column;align-items:stretch}.it .bt{justify-content:flex-start}.it.mon{flex-direction:row;align-items:center}
+ .it{padding:8px 10px}.it .btn{min-height:34px;padding:4px 10px;font-size:13px}.it>.btn{max-width:7em;min-width:4.4em;white-space:normal;line-height:1.2}
+ .slots{grid-template-columns:1fr 1fr}.slot{padding:8px}.slot .iw{gap:8px}.slot .iw p{font-size:11px}.it .bt{flex-direction:column;align-items:stretch;gap:4px}
+ .ib{width:34px;height:34px}.ib .ic{width:23px;height:23px}
  .two{grid-template-columns:1fr}
  #toast{bottom:76px}
+ body[data-pg=fight] header .hpx{display:none}
+ .arena{margin-top:0}.fn b{font-size:16px}.fl{font-size:18px}.fl.crit{font-size:22px}
+ .ses{grid-template-columns:repeat(2,1fr)}
  .it:not(.mon) .btn:disabled{display:none}
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--dim)}.stack td:empty{display:none}.stack tr+tr{border-top:1px solid var(--ln)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.fc.shk,.fc.glow{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -123,8 +164,8 @@ input#nm{font-family:inherit}
   <header>
     <span class="brand">余烬之旅</span>
     <span class="hs">角色 <b id="clv">1</b> 级<span class="bar" id="cxp"><i></i></span><small id="title" class="q3"></small></span>
-    <span class="hs">生命<span class="bar hp" id="hHp"><i></i></span><em id="hHpT"></em></span>
-    <span class="hs">魔力<span class="bar mp" id="hMp"><i></i></span><em id="hMpT"></em></span>
+    <span class="hs hpx">生命<span class="bar hp" id="hHp"><i></i></span><em id="hHpT"></em></span>
+    <span class="hs hpx">魔力<span class="bar mp" id="hMp"><i></i></span><em id="hMpT"></em></span>
     <span class="hs gold">金币 <b id="gold">0</b></span>
     <span class="hs act"><span id="act"></span><span class="bar act" id="hAct"><i></i></span></span>
   </header>
@@ -375,6 +416,133 @@ function lvOf(xp) { let L = 1; while (L < MAXLV && xp >= XP[L + 1]) L++; return 
 
 
 
+// ===== 图标：一套 24×24 的 SVG 图形，按材质上色 =====
+// 主色用 currentColor（由 --c 决定），木柄、描边用固定颜色
+const H = '#6b4a2a', DK = '#00000066';
+const GLYPHS = {
+  sword: `<path d="M19 3l2 2-10 10-2-2z" fill="currentColor"/><path d="M19 3l2 2-10 10" fill="none" stroke="#fff6" stroke-width=".8"/><path d="M6 12l6 6-1.5 1.5-6-6z" fill="#c9a24a"/><path d="M7.5 16.5l-3.5 3.5 1 1 3.5-3.5z" fill="${H}"/>`,
+  dagger: `<path d="M17 4l3 3-7.5 7.5-3-3z" fill="currentColor"/><path d="M8 12l4 4-1.5 1.5-4-4z" fill="#c9a24a"/><path d="M8.5 15.5l-4 4 1 1 4-4z" fill="${H}"/>`,
+  axe: `<path d="M5 20L17 8l1 1L6 21z" fill="${H}"/><path d="M13 4c3 0 7 2 7 7-2-1-4-1-5 0l-4-4c1-1 1-2 2-3z" fill="currentColor"/>`,
+  bow: `<path d="M6 3c9 3 12 9 9 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M6 3l9 18" stroke="#eee" stroke-width=".8"/>`,
+  xbow: `<path d="M4 9c5-5 11-5 16 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 5v15" stroke="${H}" stroke-width="3"/><path d="M4 9h16" stroke="#eee" stroke-width=".7"/><circle cx="12" cy="18" r="1.6" fill="#888"/>`,
+  wand: `<path d="M5 20L16 9" stroke="${H}" stroke-width="2.4" stroke-linecap="round"/><path d="M18 3l1.5 3.5L23 8l-3.5 1.5L18 13l-1.5-3.5L13 8l3.5-1.5z" fill="currentColor"/>`,
+  staff: `<path d="M8 22L15 7" stroke="${H}" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="5" r="3.6" fill="currentColor"/><circle cx="15" cy="4" r="1" fill="#fff9"/>`,
+  bigstaff: `<path d="M7 22L14 8" stroke="${H}" stroke-width="3" stroke-linecap="round"/><path d="M11 9c-1-4 1-7 4-7s5 3 4 7" fill="none" stroke="${H}" stroke-width="2"/><circle cx="15" cy="6.5" r="3.4" fill="currentColor"/><circle cx="14" cy="5.5" r="1" fill="#fff9"/>`,
+  shield: `<path d="M12 2l8 3v6c0 6-4 9.5-8 11-4-1.5-8-5-8-11V5z" fill="currentColor"/><path d="M12 5v14M7 10h10" stroke="${DK}" stroke-width="1.4"/>`,
+  quiver: `<path d="M7 8l9-5 2 3-9 5z" fill="#ddd"/><path d="M6 10l4-2 6 12-4 2z" fill="currentColor"/><path d="M14 2l3-1M16 4l3-1" stroke="#c33" stroke-width="1.6"/>`,
+  tome: `<path d="M4 4h12a3 3 0 013 3v14H7a3 3 0 01-3-3z" fill="currentColor"/><path d="M7 18h12v3H7a1.5 1.5 0 010-3z" fill="#eee"/><path d="M10 8l3 3-3 3-3-3z" fill="#ffd36a"/>`,
+  helm: `<path d="M4 15c0-6 4-11 8-11s8 5 8 11v3h-5v-4H9v4H4z" fill="currentColor"/><path d="M12 4v8" stroke="${DK}" stroke-width="1.4"/>`,
+  chest: `<path d="M7 3l5 2 5-2 4 4-2 4-2-1v11H7V10l-2 1-2-4z" fill="currentColor"/><path d="M12 5v16" stroke="${DK}" stroke-width="1.2"/>`,
+  legs: `<path d="M6 3h12l1 18h-5l-2-11-2 11H5z" fill="currentColor"/><path d="M6 6h12" stroke="${DK}" stroke-width="1.4"/>`,
+  gloves: `<path d="M7 21v-6L5 10l2-1 2 3V4h2v7-8h2v8-7h2v8l1-4h2l-1 7-2 4v4z" fill="currentColor"/><path d="M7 18h8" stroke="${DK}" stroke-width="1.4"/>`,
+  boots: `<path d="M7 3h6v11l7 3v4H5V18l2-1z" fill="currentColor"/><path d="M5 19h15" stroke="${DK}" stroke-width="1.4"/>`,
+  neck: `<path d="M5 3c0 6 3 10 7 11 4-1 7-5 7-11" fill="none" stroke="#c9a24a" stroke-width="1.4" stroke-dasharray="1.6 1"/><path d="M12 13l3 4-3 5-3-5z" fill="currentColor"/>`,
+  ring: `<circle cx="12" cy="15" r="6" fill="none" stroke="#c9a24a" stroke-width="2.4"/><path d="M12 3l3 3-3 4-3-4z" fill="currentColor"/>`,
+  pick: `<path d="M11 9L20 21" stroke="${H}" stroke-width="2.4" stroke-linecap="round"/><path d="M3 9c4-5 11-6 16-3-5-1-10 0-13 4z" fill="currentColor"/>`,
+  knife: `<path d="M5 21l5-5" stroke="${H}" stroke-width="2.6" stroke-linecap="round"/><path d="M9 15C9 8 13 3 20 3c-3 2-5 6-5 9 0 2-2 4-6 3z" fill="currentColor"/>`,
+  hoe: `<path d="M6 21L17 6" stroke="${H}" stroke-width="2.4" stroke-linecap="round"/><path d="M14 4l6 1-2 6-3-1 1-3-3-1z" fill="currentColor"/>`,
+  furnace: `<path d="M4 9h16v12H4z" fill="currentColor"/><path d="M8 3h8l2 6H6z" fill="currentColor"/><path d="M8 13h8v8H8z" fill="#2a1a12"/><path d="M12 14c2 2 3 4 0 6-3-2-2-4 0-6z" fill="#ff7a2e"/>`,
+  hammer: `<path d="M7 21l7-9" stroke="${H}" stroke-width="2.6" stroke-linecap="round"/><path d="M10 7l5-4 6 6-4 5z" fill="currentColor"/>`,
+  needle: `<path d="M5 20L19 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="5.5" r="1" fill="#2a1a12"/><path d="M17 6c-6 0-9 4-6 8s-1 7-6 6" fill="none" stroke="#c33" stroke-width="1"/>`,
+  chisel: `<path d="M4 20l6-6" stroke="${H}" stroke-width="3.4" stroke-linecap="round"/><path d="M10 12l2 2 8-8-1-3-3-1z" fill="currentColor"/>`,
+  pot: `<path d="M3 10h18v2c0 5-4 8-9 8s-9-3-9-8z" fill="currentColor"/><path d="M2 10h20" stroke="${DK}" stroke-width="1.6"/><path d="M9 4c0 2 2 2 2 4M14 3c0 2 2 2 2 4" stroke="#bbb" stroke-width="1.2" fill="none"/>`,
+  ore: `<path d="M3 17l4-9 7-3 6 5 1 8-7 3z" fill="#77706a"/><path d="M8 11l2-1 1 2-2 1zM14 9l2 1-1 2-2-1zM12 16l2-1 1 2-2 1zM7 16l1.5-.5.5 1.5-1.5.5z" fill="currentColor"/>`,
+  coal: `<path d="M3 17l4-9 7-3 6 5 1 8-7 3z" fill="#2b2626"/><path d="M8 10l4-2" stroke="#555" stroke-width="1"/>`,
+  rune: `<path d="M5 18l2-12 10-2 3 13-8 4z" fill="#5a6270"/><path d="M10 8l3 4-3 4M14 8v8" stroke="currentColor" stroke-width="1.6" fill="none"/>`,
+  rawgem: `<path d="M3 18l5-8 8-2 5 7-6 6z" fill="#77706a"/><path d="M9 12l4-5 3 5-3 4z" fill="currentColor"/>`,
+  gem: `<path d="M6 4h12l4 6-10 12L2 10z" fill="currentColor"/><path d="M2 10h20M8 4l4 6 4-6M12 10v12" stroke="#fff6" stroke-width=".9" fill="none"/>`,
+  ingot: `<path d="M2 16l4-7h12l4 7z" fill="currentColor"/><path d="M6 9h12l-2 3H8z" fill="#fff5"/><path d="M2 16h20v3H2z" fill="currentColor"/><path d="M2 16h20" stroke="${DK}"/>`,
+  log: `<path d="M4 8h14v9H4z" fill="currentColor"/><ellipse cx="18" cy="12.5" rx="3" ry="4.5" fill="#e6c48a"/><ellipse cx="18" cy="12.5" rx="1.4" ry="2.2" fill="none" stroke="#a87a3a"/><path d="M6 11h8M7 14h6" stroke="${DK}"/>`,
+  plank: `<path d="M3 7h18v4H3zM3 13h18v4H3z" fill="currentColor"/><path d="M5 9h6M9 15h8" stroke="${DK}"/>`,
+  fiber: `<path d="M8 21c0-7-3-12-5-16M12 21c0-8 0-12 1-17M16 21c0-7 3-11 5-15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M6 15h12" stroke="#c9a24a" stroke-width="2"/>`,
+  cloth: `<path d="M3 6h14l4 4v8H7l-4-4z" fill="currentColor"/><path d="M17 6v8H3M17 14l4 4" stroke="${DK}" fill="none"/>`,
+  leather: `<path d="M5 4l4 2 3-2 3 2 4-2-1 6 2 4-3 6-5-1-5 1-3-6 2-4z" fill="currentColor"/><path d="M8 9h8M8 13h8" stroke="${DK}" stroke-dasharray="1.5 1"/>`,
+  hide: `<path d="M5 4l4 2 3-2 3 2 4-2-1 6 2 4-3 6-5-1-5 1-3-6 2-4z" fill="currentColor"/><path d="M7 8l2 1M14 7l2 2M9 14l2 1M15 13l1 2" stroke="${DK}" stroke-width="1.2"/>`,
+  herb: `<path d="M12 22V9" stroke="#3d6b2c" stroke-width="1.6"/><path d="M12 12C6 12 4 8 5 4c4 0 7 3 7 8zM12 14c6 0 8-4 7-8-4 0-7 3-7 8z" fill="currentColor"/>`,
+  seed: `<path d="M6 9c0-3 3-5 6-5s6 2 6 5l1 10c0 2-3 3-7 3s-7-1-7-3z" fill="#b8925a"/><path d="M8 8h8" stroke="#6b4a2a" stroke-width="1.6"/><ellipse cx="12" cy="15" rx="3" ry="4" fill="currentColor"/>`,
+  crop: `<circle cx="12" cy="14" r="7.5" fill="currentColor"/><path d="M12 7c0-3 2-4 4-4-1 2-2 3-4 4z" fill="#4f8f3a"/><circle cx="9.5" cy="11.5" r="1.6" fill="#fff5"/>`,
+  wheat: `<path d="M12 22V6" stroke="currentColor" stroke-width="1.6"/><path d="M12 6l-3-3M12 6l3-3M12 10l-4-2M12 10l4-2M12 14l-4-2M12 14l4-2M12 18l-4-2M12 18l4-2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`,
+  meat: `<path d="M5 13c-2-5 3-10 9-9s8 7 5 11-12 4-14-2z" fill="currentColor"/><ellipse cx="11" cy="11" rx="3" ry="2" fill="#f3c9b8"/><path d="M17 17l4 4" stroke="#eee" stroke-width="2.6" stroke-linecap="round"/>`,
+  feather: `<path d="M5 21C6 12 11 5 20 3c-1 9-7 14-14 16z" fill="currentColor"/><path d="M4 22L17 6" stroke="#0005" stroke-width="1"/>`,
+  string: `<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19 12l3 4" stroke="currentColor" stroke-width="1.6"/>`,
+  bottle: `<path d="M10 3h4v5l4 5v6a3 3 0 01-3 3H9a3 3 0 01-3-3v-6l4-5z" fill="#cfe3ea66" stroke="#cfe3ea" stroke-width="1"/><path d="M9.5 2h5v2h-5z" fill="#a87a3a"/>`,
+  potion: `<path d="M10 3h4v5l4 5v6a3 3 0 01-3 3H9a3 3 0 01-3-3v-6l4-5z" fill="#cfe3ea55" stroke="#cfe3ea" stroke-width="1"/><path d="M6.5 14h11v5a3 3 0 01-3 3h-5a3 3 0 01-3-3z" fill="currentColor"/><path d="M9.5 2h5v2h-5z" fill="#a87a3a"/>`,
+  food: `<ellipse cx="12" cy="16" rx="10" ry="4" fill="#e9e1d4"/><ellipse cx="12" cy="15" rx="6.5" ry="2.6" fill="#cfc4b2"/><path d="M6 14c0-4 3-7 6-7s6 3 6 7c-3 1-9 1-12 0z" fill="currentColor"/>`,
+  // 技能
+  heart: `<path d="M12 21C5 15 2 11 2 7.5A4.5 4.5 0 0112 5a4.5 4.5 0 0110 2.5C22 11 19 15 12 21z" fill="currentColor"/>`,
+  drop: `<path d="M12 2C9 7 5 11 5 15a7 7 0 0014 0c0-4-4-8-7-13z" fill="currentColor"/><path d="M9 15a3 3 0 003 3" stroke="#fff8" stroke-width="1.4" fill="none"/>`,
+  wing: `<path d="M3 19c3-9 9-14 18-15-2 3-4 4-6 5 2 0 3 0 5-1-2 3-4 5-7 5 1 0 2 1 4 0-3 4-8 6-14 6z" fill="currentColor"/>`,
+  target: `<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>`,
+  sprout: `<path d="M12 22v-9" stroke="currentColor" stroke-width="2"/><path d="M12 13C6 13 4 9 5 5c4 0 7 3 7 8zM12 11c0-5 3-8 7-8 1 4-2 8-7 8z" fill="currentColor"/><path d="M5 22h14" stroke="#8a6a44" stroke-width="2"/>`,
+  star: `<path d="M12 2l3 7 7 .5-5.5 4.5 2 7.5L12 17l-6.5 4.5 2-7.5L2 9.5 9 9z" fill="currentColor"/>`,
+};
+
+const COL = {
+  铜: '#d0843f', 铁: '#a7b0ba', 秘银: '#7fd6ee', 精金: '#c58cff', 银: '#dfe6ee', 金: '#f2c14e',
+  橡木: '#a8743f', 枫木: '#c8553a', 紫杉木: '#8a4b3a', 白蜡木: '#e0cfa8',
+  石英: '#ece6f7', 紫水晶: '#a46be0', 蓝宝石: '#3f7fe0', 红宝石: '#e03f52',
+  粗: '#a06e42', 厚: '#7a4a2a', 雪狼: '#e4ebf2', 火蜥: '#e0562a',
+  亚麻: '#d9cba0', 棉: '#f2efe6', 棉花: '#f2efe6', 月光: '#b9c9ff', 月光棉: '#b9c9ff', 火绒: '#ff8a3d', 火绒草: '#ff8a3d',
+  宁神草: '#7fbf6a', 银叶草: '#c8d4cc', 血棘草: '#c0392b', 霜叶草: '#8fd0e6', 火焰花: '#ff7a2e', 墓地苔: '#6b8a5a', 风暴草: '#6aa8ff',
+  土豆: '#c9a26b', 小麦: '#e8c35a', 卷心菜: '#9ccf6a', 番茄: '#e0503a', 南瓜: '#e88a2a', 辣椒: '#d6302a', 金苹果: '#f2c14e', 龙果: '#e04a9a',
+};
+const SKILLICON = { hp: ['heart', '#e0524a'], mp: ['drop', '#4f8fd9'], def: ['shield', '#a7b0ba'], spd: ['wing', '#e8d27a'], acc: ['target', '#e8873a'],
+  mel: ['sword', '#c8ccd2'], rng: ['bow', '#b07a44'], mag: ['staff', '#b58cff'], mine: ['pick', '#a7b0ba'], gath: ['knife', '#9cc46a'], farm: ['sprout', '#7fbf6a'],
+  ref: ['furnace', '#9a7a6a'], smith: ['hammer', '#a7b0ba'], sew: ['needle', '#dfe6ee'], craft: ['chisel', '#c9a24a'], cook: ['pot', '#8a8f96'], enh: ['star', '#f2c14e'] };
+const TOOLG = { 镐: 'pick', 采集刀: 'knife', 锄头: 'hoe', 熔炉: 'furnace', 锻锤: 'hammer', 针: 'needle', 刻刀: 'chisel', 厨锅: 'pot' };
+const SLOTG = { head: 'helm', body: 'chest', legs: 'legs', hands: 'gloves', feet: 'boots', neck: 'neck', ring: 'ring' };
+const POTC = { 生命: '#e0403a', 魔力: '#3f7fe0', 力量: '#e8873a', 精准: '#7fbf6a', 工匠: '#a8743f', 坚韧: '#9aa3ad', 迅捷: '#f2d24e', 学者: '#b58cff' };
+
+function prefixCol(n) {
+  for (const k of ['紫杉木', '白蜡木', '紫水晶', '蓝宝石', '红宝石', '月光', '火绒', '雪狼', '火蜥', '秘银', '精金', '橡木', '枫木', '石英', '亚麻', '铜', '铁', '粗', '厚', '棉', '银', '金'])
+    if (n.startsWith(k)) return COL[k];
+  return '#c9a24a';
+}
+const ICONCACHE = {};
+function iconOf(id) {
+  if (ICONCACHE[id]) return ICONCACHE[id];
+  const it = ITEMS[id] || {};
+  let g = 'ore', c = '#c9a24a';
+  if (it.k === 'eq') {
+    c = prefixCol(id);
+    if (it.uniq) { g = SLOTG[it.slot]; c = { 狼王獠牙: '#e8e2d0', 腐根之戒: '#6b8a3a', 霜心项链: '#8fd0e6', 炎魔之心: '#ff5a2a' }[id]; }
+    else if (it.slot === 'weapon') {
+      g = id.endsWith('大法杖') ? 'bigstaff' : id.endsWith('法杖') ? 'staff' : id.endsWith('魔杖') ? 'wand' : id.endsWith('匕首') ? 'dagger' : id.endsWith('长剑') ? 'sword' : id.endsWith('战斧') ? 'axe' : id.endsWith('弩') ? 'xbow' : 'bow';
+    } else if (it.slot === 'off') { g = id.endsWith('盾') ? 'shield' : id.endsWith('箭袋') ? 'quiver' : 'tome'; }
+    else g = SLOTG[it.slot];
+    if (['neck', 'ring'].includes(it.slot) && !it.uniq) c = prefixCol(id);
+  } else if (it.k === 'tool') { g = TOOLG[it.tool]; c = prefixCol(id); }
+  else if (it.k === 'seed') { g = 'seed'; c = COL[it.crop] || '#7fbf6a'; }
+  else if (it.k === 'food') { g = 'food'; c = /肉|排|串/.test(id) ? '#b5553a' : /土豆/.test(id) ? COL.土豆 : /面包|派/.test(id) ? '#d9a450' : /汤|炖/.test(id) ? '#a8643a' : /面/.test(id) ? COL.番茄 : /龙果/.test(id) ? COL.龙果 : '#c9884a'; if (/金苹果/.test(id)) c = COL.金苹果; if (/南瓜/.test(id)) c = COL.南瓜; }
+  else if (it.k === 'pot') { g = 'potion'; for (const k in POTC) if (id.includes(k)) c = POTC[k]; }
+  else {
+    if (id.endsWith('矿石')) { g = 'ore'; c = COL[id.replace('矿石', '')] || '#ccc'; }
+    else if (id === '煤') g = 'coal';
+    else if (id === '符文石') { g = 'rune'; c = '#7fd6ee'; }
+    else if (id.endsWith('原石')) { g = 'rawgem'; c = COL[id.replace('原石', '')]; }
+    else if (COL[id] && ['石英', '紫水晶', '蓝宝石', '红宝石'].includes(id)) { g = 'gem'; c = COL[id]; }
+    else if (id.endsWith('锭')) { g = 'ingot'; c = COL[id.replace('锭', '')]; }
+    else if (id.endsWith('板')) { g = 'plank'; c = COL[id.replace('板', '')]; }
+    else if (['橡木', '枫木', '紫杉木', '白蜡木'].includes(id)) { g = 'log'; c = COL[id]; }
+    else if (['亚麻', '棉花', '月光棉', '火绒草'].includes(id)) { g = 'fiber'; c = COL[id]; }
+    else if (id.endsWith('布')) { g = 'cloth'; c = COL[id.replace('布', '')]; }
+    else if (id.endsWith('皮革')) { g = 'leather'; c = prefixCol(id); }
+    else if (id.endsWith('皮')) { g = 'hide'; c = prefixCol(id); }
+    else if (id.includes('肉')) { g = 'meat'; c = id.startsWith('上等') ? '#d0463a' : '#b5553a'; }
+    else if (id === '羽毛') { g = 'feather'; c = '#e9e4da'; }
+    else if (id === '弓弦') { g = 'string'; c = '#e4d6b0'; }
+    else if (id === '药瓶') g = 'bottle';
+    else if (id === '小麦') { g = 'wheat'; c = COL.小麦; }
+    else if (COL[id] && HERBS.some(h => h[0] === id)) { g = 'herb'; c = COL[id]; }
+    else if (COL[id]) { g = 'crop'; c = COL[id]; }
+  }
+  return (ICONCACHE[id] = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:${c}"><use href="#g-${g}"/></svg>`);
+}
+function skIcon(k) { const [g, c] = SKILLICON[k]; return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:${c}"><use href="#g-${g}"/></svg>`; }
+function iconDefs() {
+  return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(GLYPHS).map(([k, v]) => `<symbol id="g-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('')}</defs></svg>`;
+}
+
 // ===== 余烬之旅 游戏核心 =====
 const SAVE_VER = 1;
 let S = null;            // 存档状态
@@ -395,6 +563,7 @@ function log(msg, cls) {
   if (LOG.length > 120) LOG.shift();
   ON.log && ON.log();
 }
+function fx(side, kind, v, big) { if (!QUIET && ON.fx) ON.fx(side, kind, v, big); }
 function bump() { S._v = (S._v || 0) + 1; ON.ui && ON.ui(); }
 function toast(m) { if (!QUIET) ON.toast && ON.toast(m); }
 
@@ -589,7 +758,7 @@ function checkAch() {
 
 // ===== 战斗 =====
 function resetFight() {
-  F = { t: 0, mob: null, pt: 0.5, regen: 3, mpT: 3, eatCd: 0, potCd: 0, respawn: 0, spawn: 1, b: {}, cd: {}, dmgTaken: 0 };
+  F = { t: 0, mob: null, pt: 0.5, regen: 3, mpT: 3, eatCd: 0, potCd: 0, respawn: 0, spawn: 1, b: {}, cd: {}, dmgTaken: 0, ses: { kills: 0, gold: 0, xp: 0, dmg: 0, deaths: 0, t0: Date.now() } };
   if (S) { const st = stats(); F.hp = st.maxHp; F.mp = st.maxMp; }
 }
 function mapMons(m) { return MONS.filter(x => x.m === m); }
@@ -617,20 +786,23 @@ function playerHit(mult, opt = {}) {
   let A = st.accR * (1 + potBuff('acc') / 100) * (1 + foodBuff('acc') / 100);
   let ch = hitChance(A, mR) + (F.b.eye > F.t ? 0.3 : 0);
   addXp('spd', 0.8 * (5 + 3 * md.lv));
-  if (!opt.sure && Math.random() > Math.min(0.95, ch)) { if (!opt.quiet) log(`你的攻击没有命中${md.n}。`, 'miss'); return 0; }
+  if (!opt.sure && Math.random() > Math.min(0.95, ch)) { if (!opt.quiet) log(`你的攻击没有命中${md.n}。`, 'miss'); fx('m', 'miss'); return 0; }
   let max = st.maxHit * (1 + potBuff('pow') / 100);
   let d = rnd(1, Math.max(1, Math.floor(max))) * mult;
   const dr = mobDR() * (1 - (opt.pierce || 0));
   d *= (1 - dr) * counter(st.type, md.type);
   d *= 1 + (foodBuff('dmg') + st.dmgUp) / 100;
   if (F.b.cry > F.t) d *= 1.2;
-  if (S.cls === 'hun' && st.talents >= 3 && Math.random() < 0.1) d *= 2;
+  let crit = mult >= 2;
+  if (S.cls === 'hun' && st.talents >= 3 && Math.random() < 0.1) { d *= 2; crit = true; }
   d = Math.max(1, Math.round(d));
   d = Math.min(d, m.hp);
   m.hp -= d;
   addXp(st.dmgSk, d * 3.75); addXp('hp', d * 3.75); addXp('acc', 1.2 * (5 + 3 * md.lv));
   if (st.leech) F.hp = Math.min(st.maxHp, F.hp + st.leech);
   if (!opt.quiet) log(`${opt.name ? opt.name + '：' : ''}你对${md.n}造成 ${d} 点伤害。`);
+  fx('m', crit ? 'crit' : opt.name ? 'skill' : 'hit', d, opt.name);
+  F.ses.dmg += d;
   return d;
 }
 function castSkill(sk) {
@@ -642,15 +814,15 @@ function castSkill(sk) {
     for (let i = 0; i < (e.n || 1) && m.hp > 0; i++) playerHit(e.m * rollMult(), { sure: e.sure, pierce: e.pierce, name: sk.n });
     if (e.dot && m.hp > 0) m.dots.push({ m: e.dot, end: F.t + e.dd, next: F.t + 1 });
   } else if (e.k === 'dot') {
-    m.dots.push({ m: e.m, end: F.t + e.d, next: F.t + 1 }); log(`${sk.n}：${m.d.n}中毒了。`);
+    m.dots.push({ m: e.m, end: F.t + e.d, next: F.t + 1 }); log(`${sk.n}：${m.d.n}中毒了。`); fx('m', 'tag', 0, '中毒');
   } else if (e.k === 'buff') {
-    F.b[e.b] = F.t + e.d; log(`你使用了${sk.n}。`, 'sys');
+    F.b[e.b] = F.t + e.d; log(`你使用了${sk.n}。`, 'sys'); fx('p', 'tag', 0, sk.n);
   } else if (e.k === 'debuff') {
-    F.b[e.b] = F.t + e.d; log(`${sk.n}：${m.d.n}的护甲被击碎了。`);
+    F.b[e.b] = F.t + e.d; log(`${sk.n}：${m.d.n}的护甲被击碎了。`); fx('m', 'tag', 0, '破甲');
   } else if (e.k === 'freeze') {
-    m.frz = F.t + e.d; m.at = Math.max(m.at, e.d); log(`冰霜新星冻住了${m.d.n}。`);
+    m.frz = F.t + e.d; m.at = Math.max(m.at, e.d); log(`冰霜新星冻住了${m.d.n}。`); fx('m', 'tag', 0, '冻结');
   } else if (e.k === 'shield') {
-    F.shield = st.maxMp * 0.5; log(`法力护盾吸收 ${Math.round(F.shield)} 点伤害。`, 'sys');
+    F.shield = st.maxMp * 0.5; log(`法力护盾吸收 ${Math.round(F.shield)} 点伤害。`, 'sys'); fx('p', 'tag', 0, '护盾');
   }
 }
 function rollMult() { if (F.b.roll > F.t && F.rollNext) { F.rollNext = false; F.b.roll = 0; return 2; } return 1; }
@@ -674,8 +846,8 @@ function mobAct() {
   const st = stats(), md = F.mob.d;
   const mult = md.r === 'b' ? 1.6 : md.r === 'e' ? 1.3 : 1;
   const A = (md.lv + 8) * (md.lv + 64);
-  if (F.b.roll > F.t && !F.rollUsed) { F.rollUsed = true; F.rollNext = true; log(`你翻滚躲开了${md.n}的攻击。`, 'miss'); return; }
-  if (Math.random() > hitChance(A, st.defR)) { log(`${md.n}的攻击被你躲开了。`, 'miss'); return; }
+  if (F.b.roll > F.t && !F.rollUsed) { F.rollUsed = true; F.rollNext = true; log(`你翻滚躲开了${md.n}的攻击。`, 'miss'); fx('p', 'miss', 0, '翻滚'); return; }
+  if (Math.random() > hitChance(A, st.defR)) { log(`${md.n}的攻击被你躲开了。`, 'miss'); fx('p', 'miss'); return; }
   const raw = rnd(1, md.max);
   addXp('def', raw * 5.9);
   let dr = Math.min(60, st.dr + foodBuff('dr') + potBuff('dr')) / 100;
@@ -685,10 +857,12 @@ function mobAct() {
   if (F.b.wall > F.t) d *= 0.6;
   d = Math.max(1, Math.round(d));
   usePotCharge('hit');
-  if (F.shield > 0) { const a = Math.min(F.shield, d); F.shield -= a; d -= a; }
+  let abs = 0;
+  if (F.shield > 0) { abs = Math.min(F.shield, d); F.shield -= abs; d -= abs; }
   if (d > 0) F.tookDmg = true;
   F.hp -= d;
   log(`${md.n}对你造成 ${d} 点伤害。`, 'hurt');
+  fx('p', d > 0 ? 'hurt' : 'block', d > 0 ? d : abs);
   void mult;
 }
 function autoHeal() {
@@ -700,18 +874,18 @@ function autoHeal() {
       const f = foods.find(k => ITEMS[k].heal >= miss) || foods[foods.length - 1];
       take(f, 1); F.hp = Math.min(st.maxHp, F.hp + ITEMS[f].heal); F.eatCd = F.t + 3;
       if (ITEMS[f].buff) S.buff.food = { id: f, until: nowT() + 600000 };
-      log(`你吃了一份${f}，回复 ${ITEMS[f].heal} 生命。`, 'heal');
+      log(`你吃了一份${f}，回复 ${ITEMS[f].heal} 生命。`, 'heal'); fx('p', 'heal', ITEMS[f].heal);
     }
   }
   if (F.potCd <= F.t) {
     const pots = k => Object.keys(S.inv).filter(x => ITEMS[x].k === 'pot' && ITEMS[x].fx[k] && S.inv[x] > 0).sort((a, b) => ITEMS[a].fx[k] - ITEMS[b].fx[k]);
     if (F.hp < st.maxHp * S.set.hpPot / 100) {
       const p = pots('hpPct')[0];
-      if (p) { take(p); F.hp = Math.min(st.maxHp, F.hp + st.maxHp * ITEMS[p].fx.hpPct / 100); F.potCd = F.t + 5; log(`你喝了${p}。`, 'heal'); return; }
+      if (p) { take(p); F.hp = Math.min(st.maxHp, F.hp + st.maxHp * ITEMS[p].fx.hpPct / 100); F.potCd = F.t + 5; log(`你喝了${p}。`, 'heal'); fx('p', 'heal', Math.round(st.maxHp * ITEMS[p].fx.hpPct / 100)); return; }
     }
     if (F.mp < st.maxMp * S.set.mpPot / 100) {
       const p = pots('mp')[0];
-      if (p) { take(p); F.mp = Math.min(st.maxMp, F.mp + ITEMS[p].fx.mp); F.potCd = F.t + 5; log(`你喝了${p}。`, 'heal'); }
+      if (p) { take(p); F.mp = Math.min(st.maxMp, F.mp + ITEMS[p].fx.mp); F.potCd = F.t + 5; log(`你喝了${p}。`, 'heal'); fx('p', 'mana', ITEMS[p].fx.mp); }
     }
   }
 }
@@ -721,7 +895,7 @@ function die() {
   if (foods[0]) take(foods[0], 1);
   log(`你被${md.n}打倒了${foods[0] ? `，丢失 1 份${foods[0]}` : ''}。10 秒后复活。`, 'bad');
   if (OFF) OFF.deaths++;
-  F.mob = null; F.respawn = F.t + 10; F.hp = 0;
+  F.mob = null; F.respawn = F.t + 10; F.hp = 0; F.ses.deaths++; fx('p', 'dead');
   if (S.act.boss) { S.act.boss = false; log('首领战失败，回到普通战斗。', 'sys'); bump(); }
 }
 function kill() {
@@ -744,6 +918,8 @@ function kill() {
     if (S.maps < md.m + 2 && md.m < 3) { S.maps = md.m + 2; log(`解锁了新地图：${MAPS[md.m + 1].n}。`, 'up'); toast(`解锁新地图：${MAPS[md.m + 1].n}`); }
     S.act.boss = false; bump();
   }
+  F.ses.kills++; F.ses.gold += g; F.ses.xp += md.xp;
+  fx('m', 'kill', g);
   log(`你打倒了${md.n}，获得 ${md.xp} 角色经验、${g} 金币${drops.length ? '，' + drops.join('、') : ''}。`, 'win');
   F.mob = null; F.spawn = F.t + 1.5;
   checkFlow(); if (S.st.kills % 10 === 0 || md.r !== 'n') checkAch();
@@ -769,6 +945,7 @@ function fightStep(dt) {
   for (const d of m.dots) while (d.next <= F.t && d.next <= d.end && m.hp > 0) {
     d.next += 1; const v = Math.max(1, Math.round(rnd(1, Math.floor(st.maxHit)) * d.m * (1 - mobDR())));
     m.hp -= Math.min(v, m.hp); addXp(st.dmgSk, v * 3.75); addXp('hp', v * 3.75);
+    fx('m', 'dot', v);
   }
   m.dots = m.dots.filter(d => d.end > F.t);
   if (m.hp <= 0) return kill();
@@ -960,11 +1137,14 @@ function actLabel() {
 // ===== 界面 =====
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let PAGE = 'fight', renderedV = -1, pressing = false, lastRender = 0;
+let VIEW = null, PAGE = 'fight', renderedV = -1, pressing = false, lastRender = 0;
 const LIFE = ['mine', 'gath', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook', 'enh'];
 const COMBAT = ['hp', 'mp', 'def', 'spd', 'acc', 'mel', 'rng', 'mag'];
 const LOCKMSG = { cook: '打倒 5 只怪后解锁', mine: '角色 3 级解锁', gath: '角色 3 级解锁', ref: '完成采矿采集目标后解锁', smith: '完成采矿采集目标后解锁', sew: '完成采矿采集目标后解锁', craft: '完成采矿采集目标后解锁', farm: '角色 5 级解锁', enh: '即将开放' };
 
+document.body.insertAdjacentHTML('afterbegin', iconDefs());
+const iw = (id, inner, sk) => `<div class="iw"><span class="ib">${sk ? skIcon(id) : iconOf(id)}</span><div>${inner}</div></div>`;
+const mi = id => `<i class="mi">${iconOf(id)}</i>`;
 function pct(k) { const x = S.sk[k] || 0, L = lvOf(x); if (L >= MAXLV) return 100; return (x - XP[L]) / (XP[L + 1] - XP[L]) * 100; }
 function bar(cls, w, extra = '') { return `<div class="bar ${cls}" ${extra}><i style="width:${w}%"></i></div>`; }
 const isLocked = k => SKILLS[k].locked || (SKILLS[k].g === 'l' && !S.unl[k]) || (['mel', 'rng', 'mag'].includes(k) && CLASSES[S.cls].dmg !== k);
@@ -973,7 +1153,7 @@ function navHtml() {
   const sk = k => {
     const lk = isLocked(k), on = PAGE === k || (PAGE === 'combat' && SKILLS[k].g === 'c');
     return `<button class="sk${lk ? ' lk' : ''}${on ? ' on' : ''}" data-a="page" data-v="${SKILLS[k].g === 'c' ? 'combat' : k}" ${lk && SKILLS[k].g === 'l' ? 'data-lock="1"' : ''}>
-      <span class="nm">${SKILLS[k].n}</span><b data-lv="${k}">${lk && SKILLS[k].g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
+      <span class="nm">${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && SKILLS[k].g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
   };
   const pg = (p, n) => `<button class="pg${PAGE === p ? ' on' : ''}" data-a="page" data-v="${p}">${n}</button>`;
   return `<div class="grp">${pg('fight', '战斗')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('set', '存档与设置')}</div>
@@ -987,6 +1167,7 @@ function render() {
   renderedV = S._v; lastRender = Date.now();
   $('#nav').innerHTML = navHtml();
   const P = PAGES[PAGE] || PAGES.fight;
+  document.body.dataset.pg = PAGE;
   const main = $('#main'), y = main.scrollTop;
   const fl = S.flow < FLOW.length ? `<div class="goal"><b>当前目标</b><span>${FLOW[S.flow].goal}</span></div>` : '';
   main.innerHTML = fl + P();
@@ -998,37 +1179,63 @@ function render() {
 // ----- 战斗页（纯文字） -----
 const PAGES = {};
 PAGES.fight = () => {
-  const a = S.act && S.act.type === 'fight' ? S.act : null, cur = a ? a.map : (S.lastMap || 0);
+  const a = S.act && S.act.type === 'fight' ? S.act : null, cur = VIEW != null ? VIEW : a ? a.map : (S.lastMap || 0);
   const kills = S.mapKills[cur] || 0, mons = MONS.filter(m => m.m === cur);
   const st = stats();
   const tabs = MAPS.map((m, i) => `<button class="tab${cur === i ? ' on' : ''}" data-a="map" data-v="${i}" ${i >= S.maps ? 'disabled' : ''}>${m.n}<small>${i >= S.maps ? '未解锁' : m.rec + ' 级'}</small></button>`).join('');
-  return `<section class="fight">
-  <div class="tabs" role="tablist">${tabs}</div>
-  ${a ? `<div class="duel">
-    <div class="pane"><div class="who2"><b>${esc(S.name)}</b><span>${CLASSES[S.cls].n} · ${TYPEN[st.type]}</span></div>
-      <div class="ln"><span>生命</span>${bar('hp', 100, 'id="php"')}<em id="phpT"></em></div>
-      <div class="ln"><span>魔力</span>${bar('mp', 100, 'id="pmp"')}<em id="pmpT"></em></div>
-      <div class="ln"><span>出手</span>${bar('atk', 0, 'id="patk"')}<em>${st.iv.toFixed(1)} 秒</em></div></div>
-    <div class="vs">对</div>
-    <div class="pane"><div class="who2"><b id="mobN">寻找怪物…</b><span id="mobS"></span></div>
-      <div class="ln"><span>生命</span>${bar('hp', 0, 'id="mhp"')}<em id="mhpT"></em></div>
-      <div class="ln"><span>出手</span>${bar('atk', 0, 'id="matk"')}<em id="matkT"></em></div>
-      <p class="note" id="buffs"></p></div>
+  const where = a ? `${MAPS[a.map].n} · ${a.boss ? '首领战' : a.target ? '只打' + a.target : '随机怪物'}` : '';
+  const arena = a ? `<div class="card arena">
+    <div class="arh"><span>${where}</span><button class="btn sm ghost" data-a="stop">停止战斗</button></div>
+    <div class="duel2">
+      <div class="fc me" id="fcP"><div class="fxl" id="fxP"></div>
+        <div class="fn"><b>${esc(S.name)}</b><small>${CLASSES[S.cls].n} · <span class="t-${st.type}">${TYPEN[st.type]}</span></small></div>
+        <div class="bar big hp" id="php"><i></i><em id="phpT"></em></div>
+        <div class="bar big mp" id="pmp"><i></i><em id="pmpT"></em></div>
+        <div class="atkl"><span>出手</span><div class="bar atk" id="patk"><i></i></div><em>${st.iv.toFixed(1)} 秒</em></div>
+      </div>
+      <div class="fc mob" id="fcM"><div class="fxl" id="fxM"></div>
+        <div class="fn"><b id="mobN">寻找怪物…</b><small id="mobS"></small></div>
+        <div class="bar big hp" id="mhp"><i></i><em id="mhpT"></em></div>
+        <p class="minfo" id="mInfo"></p>
+        <div class="atkl"><span>出手</span><div class="bar atk" id="matk"><i></i></div><em id="matkT"></em></div>
+      </div>
+    </div>
+    <p class="buffs" id="buffs"></p>
+    <div class="ses"><span>本次击杀 <b id="sK">0</b></span><span>金币 <b id="sG">0</b></span><span>经验 <b id="sX">0</b></span><span>每小时 <b id="sH">—</b> 只</span></div>
   </div>
-  <div class="card logc" id="logm"><div class="ch"><h2>战斗日志</h2><button class="btn sm ghost" data-a="stop">停止战斗</button></div><div id="log2">${logHtml()}</div></div>`
-  : `<div class="card"><p>现在没有在战斗。点下面的「随机打本图怪物」或某只怪物的「只打它」开始挂机。</p></div>`}
-  <div class="card"><div class="ch"><h2>${MAPS[cur].n} <small>推荐 ${MAPS[cur].rec} 级</small></h2>
-    ${a && a.boss ? '<span class="tag boss">首领战中</span>' : kills >= 30 || (S.st.boss[cur] || 0) > 0 ? `<button class="btn hot" data-a="boss" data-v="${cur}">挑战首领</button>` : `<span class="tag">再打 ${30 - kills} 只怪出现首领</span>`}</div>
+  <div class="card logc"><div class="ch"><h2>战斗记录</h2></div><div id="log2">${logHtml()}</div></div>`
+  : `<div class="card idle"><h2>还没开始战斗</h2><p>在下面选一张地图，点「随机打本图怪物」，或者点某只怪物的「只打它」，角色就会一直挂机打下去。</p></div>`;
+  return `<section class="fight">${arena}
+  <div class="card"><div class="tabs" role="tablist">${tabs}</div>
+    <div class="ch"><h2>${MAPS[cur].n} <small>推荐 ${MAPS[cur].rec} 级 · 已打 ${fmt(kills)} 只</small></h2>
+    ${a && a.boss ? '<span class="tag boss">首领战中</span>' : kills >= 30 || (S.st.boss[cur] || 0) > 0 ? `<button class="btn sm hot" data-a="boss" data-v="${cur}">挑战首领</button>` : `<span class="tag">再打 ${30 - kills} 只出现首领</span>`}</div>
     <div class="list">${mons.map(m => { const A = (m.lv + 8) * (m.lv + 64), on = a && a.map === cur && a.target === m.n;
       return `<div class="it mon ${m.r}${on ? ' on' : ''}"><div><b>${m.n}</b> <small>${m.lv} 级 · <span class="t-${m.type}">${TYPEN[m.type]}</span>${m.r === 'e' ? ' · 精英' : m.r === 'b' ? ' · 首领' : ''}</small>
-        <p>生命 ${m.hp} · 最大伤害 ${m.max} · 你命中它 ${Math.round(hitChance(stats().accR, A) * 100)}% · 它命中你 ${Math.round(hitChance(A, st.defR) * 100)}%</p></div>
+        <p>生命 ${m.hp} · 伤害 1–${m.max} · 命中它 ${Math.round(hitChance(st.accR, A) * 100)}% · 被命中 ${Math.round(hitChance(A, st.defR) * 100)}%</p></div>
         ${m.r === 'b' ? '' : `<button class="btn sm${on ? ' on' : ''}" data-a="target" data-v="${cur}|${m.n}">${on ? '正在打' : '只打它'}</button>`}</div>`; }).join('')}</div>
-    <div class="row"><button class="btn${a && a.map === cur && !a.target && !a.boss ? ' on' : ''}" data-a="target" data-v="${cur}|">随机打本图怪物</button></div>
+    <div class="row"><button class="btn${a && a.map === cur && !a.target && !a.boss ? ' on' : ''}" data-a="target" data-v="${cur}|">${a && a.map === cur && !a.target && !a.boss ? '正在随机打本图怪物' : '随机打本图怪物'}</button></div>
     <p class="note">克制：近战克远程，远程克魔法，魔法克近战（伤害 ×1.15 / ×0.85）。你是${TYPEN[st.type]}。</p>
   </div>
   <div class="card"><div class="ch"><h2>补给</h2><span class="tag">生命低于 ${S.set.eat}% 自动进食</span></div>
-    <div class="chips">${Object.keys(S.inv).filter(k => ITEMS[k].k === 'food' || ITEMS[k].k === 'pot').map(k => `<span class="chip">${k} <b data-cnt="${k}">${fmt(S.inv[k])}</b></span>`).join('') || '<span class="note">背包里没有食物。去烹饪做一些吧。</span>'}</div>
+    <div class="chips">${Object.keys(S.inv).filter(k => (ITEMS[k].k === 'food' || ITEMS[k].k === 'pot') && S.inv[k] > 0).map(k => `<span class="chip">${mi(k)}${k} <b data-cnt="${k}">${fmt(S.inv[k])}</b></span>`).join('') || '<span class="note">背包里没有食物。去烹饪做一些吧。</span>'}</div>
   </div></section>`;
+};
+
+// 战斗反馈：飘字和受击抖动
+const FXTXT = { hit: v => '−' + v, skill: (v, n) => n + ' −' + v, crit: v => '暴击 −' + v, dot: v => '−' + v, hurt: v => '−' + v, block: v => '护盾 ' + v, heal: v => '+' + v, mana: v => '+' + v + ' 魔力', kill: v => '击败 +' + v + ' 金币', dead: () => '倒下了', tag: (v, n) => n };
+ON.fx = (side, kind, v, n) => {
+  if (PAGE !== 'fight' || document.hidden) return;
+  const box = $(side === 'm' ? '#fxM' : '#fxP'), card = $(side === 'm' ? '#fcM' : '#fcP');
+  if (!box) return;
+  const t = kind === 'miss' ? (side === 'm' ? '未命中' : n || '闪避') : FXTXT[kind](v, n);
+  while (box.childElementCount > 5) box.firstElementChild.remove();
+  const s = document.createElement('span');
+  s.className = 'fl ' + kind; s.textContent = t; s.style.left = (25 + Math.random() * 50) + '%';
+  box.appendChild(s); setTimeout(() => s.remove(), 1100);
+  if (['hit', 'skill', 'crit', 'hurt'].includes(kind)) {
+    card.classList.remove('shk', 'big'); void card.offsetWidth; card.classList.add('shk'); if (kind === 'crit') card.classList.add('big');
+  }
+  if (kind === 'heal') { card.classList.remove('glow'); void card.offsetWidth; card.classList.add('glow'); }
 };
 
 // 手机用：技能总览 和 更多
@@ -1036,14 +1243,14 @@ PAGES.skills = () => `<section><h1>技能</h1><h3>战斗技能</h3><div class="g
   <h3>生活技能</h3><div class="grid">${LIFE.map(k => skCard(k)).join('')}</div></section>`;
 function skCard(k) {
   const lk = isLocked(k), g = SKILLS[k].g;
-  return `<button class="skc${lk ? ' lk' : ''}" data-a="page" data-v="${g === 'c' ? 'combat' : k}"><span>${SKILLS[k].n}</span><b data-lv="${k}">${lk && g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
+  return `<button class="skc${lk ? ' lk' : ''}" data-a="page" data-v="${g === 'c' ? 'combat' : k}"><span>${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
 }
 PAGES.more = () => `<section><h1>更多</h1><div class="grid">${[['shop', '商店'], ['ach', '成就'], ['set', '存档与设置'], ['combat', '战斗技能与职业']].map(([p, n]) => `<button class="skc" data-a="page" data-v="${p}"><span>${n}</span></button>`).join('')}</div></section>`;
 
 // ----- 战斗技能页 -----
 PAGES.combat = () => {
   const C = CLASSES[S.cls], st = stats(), L = charLv();
-  const row = (k, d) => `<div class="srow${isLocked(k) ? ' lk' : ''}"><b>${SKILLS[k].n}</b><span class="lvn"><b data-lv="${k}">${lv(k)}</b> 级</span><small data-xpt="${k}"></small>${bar('xp', pct(k), `data-xp="${k}"`)}<p>${d}</p></div>`;
+  const row = (k, d) => `<div class="srow${isLocked(k) ? ' lk' : ''}"><b>${skIcon(k)}${SKILLS[k].n}</b><span class="lvn"><b data-lv="${k}">${lv(k)}</b> 级</span><small data-xpt="${k}"></small>${bar('xp', pct(k), `data-xp="${k}"`)}<p>${d}</p></div>`;
   const mine = CSKILLS.filter(c => c.c === S.cls), dl = lv(C.dmg);
   return `<section><h1>战斗技能</h1>
   <div class="card srows">
@@ -1073,15 +1280,15 @@ function lifePage(k) {
   list.sort((a, b) => a.lv - b.lv);
   const T = actTime(k);
   const desc = it => it && it.k === 'eq' ? eqDesc({ id: it.id, q: 0 }) : it && it.k === 'food' ? `回复 ${it.heal} 生命${it.bd ? '，' + it.bd : ''}` : it && it.k === 'pot' ? it.d : '';
-  return `<section><h1>${SKILLS[k].n} <small>${L} 级</small></h1>
+  return `<section><h1>${skIcon(k)}${SKILLS[k].n} <small>${L} 级</small></h1>
   <div class="card now"><div class="ch"><h2>${cur ? '正在' + SKILLS[k].n + '：' + (cur.r != null ? RECIPES[cur.r].out : cur.id) : '空闲'}</h2>${cur ? '<button class="btn ghost" data-a="stop">停止</button>' : ''}</div>
     ${bar('act', 0, 'id="actp"')}
     <p class="note">每次 ${T.toFixed(2)} 秒 · 工具：${tt < 0 ? '没有（商店 50 金币买铜' + SKILLS[k].tool + '）' : METALS[tt] + SKILLS[k].tool}${k === 'cook' ? ' · 烧焦率 30% − 超出等级 × 2%' : ''}${CRAFTSK.includes(k) ? ' · 经验 = 基础 × 材料件数 × 2' : ''}</p></div>
   <div class="list">${list.map(x => {
     const lk = L < x.lv, why = lk ? '' : canDo(x.a);
-    const mats = x.r ? Object.entries(x.r.mats).map(([m, c]) => `<span class="${has(m, c) ? '' : 'miss'}">${m}×${c}<small> 有 <b data-cnt="${m}">${fmt(S.inv[m] || 0)}</b></small></span>`).join('') + (x.r.bottle ? `<span class="${has('药瓶') ? '' : 'miss'}">药瓶×1</span>` : '') : '';
-    return `<div class="it${lk ? ' lk' : ''}${x.active ? ' on' : ''}"><div><b>${x.n}</b> <small>${x.lv} 级 · ${fmt(x.xp)} 经验 · 有 <b data-cnt="${x.n}">${fmt(S.inv[x.n] || 0)}</b></small>
-      ${desc(x.it) ? `<p>${desc(x.it)}</p>` : ''}${mats ? `<p class="mats">${mats}</p>` : ''}</div>
+    const mats = x.r ? Object.entries(x.r.mats).map(([m, c]) => `<span class="${has(m, c) ? '' : 'miss'}">${mi(m)}${m}×${c}<small> 有 <b data-cnt="${m}">${fmt(S.inv[m] || 0)}</b></small></span>`).join('') + (x.r.bottle ? `<span class="${has('药瓶') ? '' : 'miss'}">${mi('药瓶')}药瓶×1</span>` : '') : '';
+    return `<div class="it${lk ? ' lk' : ''}${x.active ? ' on' : ''}">${iw(x.n, `<b>${x.n}</b> <small>${x.lv} 级 · ${fmt(x.xp)} 经验 · 有 <b data-cnt="${x.n}">${fmt(S.inv[x.n] || 0)}</b></small>
+      ${desc(x.it) ? `<p>${desc(x.it)}</p>` : ''}${mats ? `<p class="mats">${mats}</p>` : ''}`)}
       <button class="btn${x.active ? ' on' : ''}" data-a="do" data-v='${JSON.stringify(x.a)}' ${lk ? 'disabled' : ''}>${lk ? x.lv + ' 级' : x.active ? '进行中' : why ? why : '开始'}</button></div>`;
   }).join('')}</div></section>`;
 }
@@ -1089,16 +1296,16 @@ LIFE.forEach(k => (PAGES[k] = () => lifePage(k)));
 function farmPage() {
   const seeds = Object.keys(S.inv).filter(k => ITEMS[k].k === 'seed');
   const n = S.farm.bought;
-  return `<section><h1>农耕 <small>${lv('farm')} 级</small></h1>
+  return `<section><h1>${skIcon('farm')}农耕 <small>${lv('farm')} 级</small></h1>
   <p class="note">作物按真实时间生长，关掉页面也会长。农耕每级产量 +1%。</p>
   <div class="plots">${S.farm.plots.map((p, i) => {
-    if (!p) return `<div class="plot empty"><b>第 ${i + 1} 块地 · 空</b>${seeds.length ? `<div class="chips">${seeds.map(s => `<button class="btn sm" data-a="plant" data-v="${i}|${s}" ${lv('farm') < ITEMS[s].lv ? 'disabled' : ''}>种${ITEMS[s].crop}（${S.inv[s]}）</button>`).join('')}</div>` : '<small>没有种子。打怪会掉，商店也卖。</small>'}</div>`;
+    if (!p) return `<div class="plot empty"><b>第 ${i + 1} 块地 · 空</b>${seeds.length ? `<div class="chips">${seeds.map(s => `<button class="btn sm" data-a="plant" data-v="${i}|${s}" ${lv('farm') < ITEMS[s].lv ? 'disabled' : ''}>${mi(s)}种${ITEMS[s].crop}（${S.inv[s]}）</button>`).join('')}</div>` : '<small>没有种子。打怪会掉，商店也卖。</small>'}</div>`;
     const sd = ITEMS[p.seed], ready = plotReady(p);
-    return `<div class="plot${ready ? ' ready' : ''}"><b>第 ${i + 1} 块地 · ${sd.crop}</b>${bar('grow', 0, `data-plot="${i}"`)}<small data-plott="${i}"></small>${ready ? `<button class="btn hot" data-a="harvest" data-v="${i}">收获</button>` : ''}</div>`;
+    return `<div class="plot${ready ? ' ready' : ''}"><b>${mi(sd.crop)}第 ${i + 1} 块地 · ${sd.crop}</b>${bar('grow', 0, `data-plot="${i}"`)}<small data-plott="${i}"></small>${ready ? `<button class="btn hot" data-a="harvest" data-v="${i}">收获</button>` : ''}</div>`;
   }).join('')}</div>
   ${n < 5 ? `<div class="card"><p>开垦第 ${n + 3} 块地：需要农耕 ${(n + 1) * 8} 级，${fmt(PLOTP[n])} 金币。</p><button class="btn" data-a="plot">开垦</button></div>` : ''}
   <div class="card"><h2>作物表</h2><div class="list">
-  ${Object.values(ITEMS).filter(i => i.k === 'seed').sort((a, b) => a.lv - b.lv).map(s => `<div class="it mon${lv('farm') < s.lv ? ' lk' : ''}"><div><b>${s.crop}</b> <small>${s.lv} 级</small><p>生长 ${s.grow} 分钟 · 每块 ${s.yld.join('–')} 个 · ${s.fx} 经验</p></div></div>`).join('')}</div></div></section>`;
+  ${Object.values(ITEMS).filter(i => i.k === 'seed').sort((a, b) => a.lv - b.lv).map(s => `<div class="it mon${lv('farm') < s.lv ? ' lk' : ''}">${iw(s.crop, `<b>${s.crop}</b> <small>${s.lv} 级</small><p>生长 ${s.grow} 分钟 · 每块 ${s.yld.join('–')} 个 · ${s.fx} 经验</p>`)}</div>`).join('')}</div></div></section>`;
 }
 
 // ----- 背包 -----
@@ -1114,21 +1321,21 @@ PAGES.bag = () => {
   const inv = Object.keys(S.inv).filter(k => S.inv[k] > 0);
   return `<section><h1>背包 <small>${bagUsed()} / ${bagCap()} 格</small></h1>
   <p class="note">材料同种无限堆叠，装备每件占 1 格。背包满了会拿不到新东西，可以在商店扩容。</p>
-  <div class="card"><h2>装备 <small>${S.bag.length} 件</small></h2>${S.bag.length ? `<div class="list">${S.bag.slice().sort((a, b) => ITEMS[b.id].lv - ITEMS[a.id].lv).map(e => `<div class="it"><div><b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p></div>
+  <div class="card"><h2>装备 <small>${S.bag.length} 件</small></h2>${S.bag.length ? `<div class="list">${S.bag.slice().sort((a, b) => ITEMS[b.id].lv - ITEMS[a.id].lv).map(e => `<div class="it">${iw(e.id, `<b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p>`)}
     <div class="bt">${canWear(e) ? `<button class="btn" data-a="equip" data-v="${e.u}">穿上</button>` : ''}<button class="btn ghost" data-a="selleq" data-v="${e.u}">卖 ${fmt(Math.round(ITEMS[e.id].sell * QUAL[e.q].m))}</button></div></div>`).join('')}</div>` : '<p class="note">没有多余的装备。</p>'}</div>
-  ${groups.map(([k, n]) => { const xs = inv.filter(i => ITEMS[i].k === k).sort((a, b) => ITEMS[a].lv - ITEMS[b].lv); return xs.length ? `<div class="card"><h2>${n}</h2><div class="list">${xs.map(i => `<div class="it"><div><b>${i}</b> <small>×<b data-cnt="${i}">${fmt(S.inv[i])}</b> · 单价 ${ITEMS[i].sell}</small>${ITEMS[i].k === 'food' ? `<p>回复 ${ITEMS[i].heal} 生命${ITEMS[i].bd ? '，' + ITEMS[i].bd : ''}</p>` : ITEMS[i].k === 'pot' ? `<p>${ITEMS[i].d}</p>` : ''}</div>
+  ${groups.map(([k, n]) => { const xs = inv.filter(i => ITEMS[i].k === k).sort((a, b) => ITEMS[a].lv - ITEMS[b].lv); return xs.length ? `<div class="card"><h2>${n}</h2><div class="list">${xs.map(i => `<div class="it">${iw(i, `<b>${i}</b> <small>×<b data-cnt="${i}">${fmt(S.inv[i])}</b> · 单价 ${ITEMS[i].sell}</small>${ITEMS[i].k === 'food' ? `<p>回复 ${ITEMS[i].heal} 生命${ITEMS[i].bd ? '，' + ITEMS[i].bd : ''}</p>` : ITEMS[i].k === 'pot' ? `<p>${ITEMS[i].d}</p>` : ''}`)}
     <div class="bt">${['food', 'pot'].includes(k) ? `<button class="btn" data-a="use" data-v="${i}">使用</button>` : ''}${k !== 'tool' ? `<button class="btn ghost" data-a="sell" data-v="${i}|1">卖 1</button><button class="btn ghost" data-a="sell" data-v="${i}|all">全卖</button>` : ''}</div></div>`).join('')}</div></div>` : ''; }).join('')}</section>`;
 };
 PAGES.gear = () => {
   const st = stats();
   return `<section><h1>装备</h1>
-  <div class="card"><div class="slots">${Object.keys(SLOTS).map(s => { const e = S.eq[s]; return `<div class="slot"><small>${SLOTS[s]}</small>${e ? `<b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p><button class="btn sm ghost" data-a="uneq" data-v="${s}">卸下</button>` : '<p class="note">空</p>'}</div>`; }).join('')}</div></div>
+  <div class="card"><div class="slots">${Object.keys(SLOTS).map(s => { const e = S.eq[s]; return `<div class="slot${e ? '' : ' empty'}"><small>${SLOTS[s]}</small>${e ? `${iw(e.id, `<b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p>`)}<button class="btn sm ghost" data-a="uneq" data-v="${s}">卸下</button>` : `<div class="iw"><span class="ib none"><svg class="ic" viewBox="0 0 24 24"><use href="#g-${SLOTG[s] || (s === 'weapon' ? 'sword' : 'shield')}"/></svg></span><p class="note">空着</p></div>`}</div>`; }).join('')}</div></div>
   <div class="card"><h2>属性</h2><div class="stats">
   ${[['最大生命', st.maxHp], ['最大魔力', st.maxMp], ['强度', st.pow.toFixed(1)], ['最大伤害', st.maxHit.toFixed(1)], ['攻击评分', fmt(st.accR)], ['防御评分', fmt(st.defR)], ['减伤', Math.min(60, st.dr).toFixed(1) + '%'], ['攻击间隔', st.iv.toFixed(2) + ' 秒']].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>
   <p class="note">穿戴看角色等级（现在 ${charLv()} 级）。护甲、副手只能穿本职业的。</p></section>`;
 };
 PAGES.shop = () => `<section><h1>商店 <small>${fmt(S.gold)} 金币</small></h1>
-  <div class="card"><h2>购买</h2><div class="list">${SHOP.map(x => { const op = shopOpen(x); return `<div class="it${op ? '' : ' lk'}"><div><b>${x.id}</b> <small>${fmt(x.p)} 金币 · 有 <b data-cnt="${x.id}">${fmt(S.inv[x.id] || 0)}</b>${op ? '' : ' · 击败' + MAPS[x.boss - 1].n + '首领后上架'}</small></div>
+  <div class="card"><h2>购买</h2><div class="list">${SHOP.map(x => { const op = shopOpen(x); return `<div class="it${op ? '' : ' lk'}">${iw(x.id, `<b>${x.id}</b> <small>${fmt(x.p)} 金币 · 有 <b data-cnt="${x.id}">${fmt(S.inv[x.id] || 0)}</b>${op ? '' : ' · 击败' + MAPS[x.boss - 1].n + '首领后上架'}</small>`)}
     <div class="bt"><button class="btn" data-a="buy" data-v="${x.id}|1" ${op ? '' : 'disabled'}>买 1</button>${ITEMS[x.id].k === 'tool' ? '' : `<button class="btn" data-a="buy" data-v="${x.id}|10" ${op ? '' : 'disabled'}>买 10</button>`}</div></div>`; }).join('')}
   <div class="it"><div><b>背包扩容 +10 格</b> <small>${fmt(1000 * (S.bagExt + 1) ** 2)} 金币</small></div><button class="btn" data-a="bagext">扩容</button></div></div></div>
   <p class="note">卖东西在「背包」页。卖价偏低，打怪是主要的金币来源。</p></section>`;
@@ -1161,12 +1368,16 @@ function live() {
       txt('#mobN', m ? m.d.n : F.respawn ? '你倒下了' : '寻找怪物…');
       txt('#mobS', m ? `${m.d.lv} 级 · ${TYPEN[m.d.type]}${m.d.r === 'b' ? ' · 首领' : m.d.r === 'e' ? ' · 精英' : ''}${m.frz > F.t ? ' · 冻结' : ''}` : F.respawn ? `${Math.max(0, Math.ceil(F.respawn - F.t))} 秒后复活` : '');
       setBar($('#mhp'), m ? m.hp / m.max * 100 : 0); txt('#mhpT', m ? `${Math.round(m.hp)} / ${m.max}` : '');
+      const fm = $('#fcM'); if (fm) fm.classList.toggle('gone', !m);
       setBar($('#patk'), m ? (1 - F.pt / st.iv) * 100 : 0);
       setBar($('#matk'), m ? (1 - m.at / m.d.iv) * 100 : 0); txt('#matkT', m ? m.d.iv + ' 秒' : '');
       const b = [];
       if (S.buff.food && S.buff.food.until > nowT()) b.push(`${S.buff.food.id}（${Math.ceil((S.buff.food.until - nowT()) / 60000)} 分钟）`);
       for (const k in S.buff.pots) { const p = S.buff.pots[k]; b.push(`${p.n}（${p.until ? Math.ceil((p.until - nowT()) / 60000) + ' 分钟' : '剩 ' + p.c + ' 次'}）`); }
       txt('#buffs', b.length ? '增益：' + b.join('、') : '');
+      if (m) { const A = (m.d.lv + 8) * (m.d.lv + 64); txt('#mInfo', `伤害 1–${m.d.max} · 命中它 ${Math.round(hitChance(st.accR, A) * 100)}%`); } else txt('#mInfo', '');
+      const se = F.ses, hr = (Date.now() - se.t0) / 3600000;
+      txt('#sK', fmt(se.kills)); txt('#sG', '+' + fmt(se.gold)); txt('#sX', '+' + fmt(se.xp)); txt('#sH', hr > 1 / 60 && se.kills ? fmt(se.kills / hr) : '—');
     }
   }
   setBar($('#hAct'), S.act && S.act.type === 'do' ? S.act.p / actTime(S.act.sk) * 100 : 0);
@@ -1184,9 +1395,9 @@ ON.toast = m => { const el = $('#toast'); el.textContent = m; el.classList.add('
 // ----- 操作 -----
 const ACTIONS = {
   page: v => { PAGE = v; render(); $('#main').scrollTop = 0; },
-  map: v => { S.lastMap = +v; if (S.act && S.act.type === 'fight') startFight(+v, null); PAGE = 'fight'; render(); },
-  target: v => { const [m, t] = v.split('|'); startFight(+m, t || null); render(); },
-  boss: v => { startFight(+v, null, true); render(); },
+  map: v => { VIEW = S.lastMap = +v; PAGE = 'fight'; render(); },
+  target: v => { const [m, t] = v.split('|'); VIEW = null; startFight(+m, t || null); render(); $('#main').scrollTop = 0; },
+  boss: v => { VIEW = null; startFight(+v, null, true); render(); $('#main').scrollTop = 0; },
   stop: () => { S.act = null; bump(); render(); },
   do: v => { if (startAct(JSON.parse(v))) render(); },
   cskill: v => { const a = S.set.skills, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (a.length >= 3) return ON.toast('最多装备 3 个职业技能，先卸下一个'); a.push(v); } render(); },

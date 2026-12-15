@@ -18,6 +18,7 @@ function log(msg, cls) {
   if (LOG.length > 120) LOG.shift();
   ON.log && ON.log();
 }
+function fx(side, kind, v, big) { if (!QUIET && ON.fx) ON.fx(side, kind, v, big); }
 function bump() { S._v = (S._v || 0) + 1; ON.ui && ON.ui(); }
 function toast(m) { if (!QUIET) ON.toast && ON.toast(m); }
 
@@ -212,7 +213,7 @@ function checkAch() {
 
 // ===== 战斗 =====
 function resetFight() {
-  F = { t: 0, mob: null, pt: 0.5, regen: 3, mpT: 3, eatCd: 0, potCd: 0, respawn: 0, spawn: 1, b: {}, cd: {}, dmgTaken: 0 };
+  F = { t: 0, mob: null, pt: 0.5, regen: 3, mpT: 3, eatCd: 0, potCd: 0, respawn: 0, spawn: 1, b: {}, cd: {}, dmgTaken: 0, ses: { kills: 0, gold: 0, xp: 0, dmg: 0, deaths: 0, t0: Date.now() } };
   if (S) { const st = stats(); F.hp = st.maxHp; F.mp = st.maxMp; }
 }
 function mapMons(m) { return MONS.filter(x => x.m === m); }
@@ -240,20 +241,23 @@ function playerHit(mult, opt = {}) {
   let A = st.accR * (1 + potBuff('acc') / 100) * (1 + foodBuff('acc') / 100);
   let ch = hitChance(A, mR) + (F.b.eye > F.t ? 0.3 : 0);
   addXp('spd', 0.8 * (5 + 3 * md.lv));
-  if (!opt.sure && Math.random() > Math.min(0.95, ch)) { if (!opt.quiet) log(`你的攻击没有命中${md.n}。`, 'miss'); return 0; }
+  if (!opt.sure && Math.random() > Math.min(0.95, ch)) { if (!opt.quiet) log(`你的攻击没有命中${md.n}。`, 'miss'); fx('m', 'miss'); return 0; }
   let max = st.maxHit * (1 + potBuff('pow') / 100);
   let d = rnd(1, Math.max(1, Math.floor(max))) * mult;
   const dr = mobDR() * (1 - (opt.pierce || 0));
   d *= (1 - dr) * counter(st.type, md.type);
   d *= 1 + (foodBuff('dmg') + st.dmgUp) / 100;
   if (F.b.cry > F.t) d *= 1.2;
-  if (S.cls === 'hun' && st.talents >= 3 && Math.random() < 0.1) d *= 2;
+  let crit = mult >= 2;
+  if (S.cls === 'hun' && st.talents >= 3 && Math.random() < 0.1) { d *= 2; crit = true; }
   d = Math.max(1, Math.round(d));
   d = Math.min(d, m.hp);
   m.hp -= d;
   addXp(st.dmgSk, d * 3.75); addXp('hp', d * 3.75); addXp('acc', 1.2 * (5 + 3 * md.lv));
   if (st.leech) F.hp = Math.min(st.maxHp, F.hp + st.leech);
   if (!opt.quiet) log(`${opt.name ? opt.name + '：' : ''}你对${md.n}造成 ${d} 点伤害。`);
+  fx('m', crit ? 'crit' : opt.name ? 'skill' : 'hit', d, opt.name);
+  F.ses.dmg += d;
   return d;
 }
 function castSkill(sk) {
@@ -265,15 +269,15 @@ function castSkill(sk) {
     for (let i = 0; i < (e.n || 1) && m.hp > 0; i++) playerHit(e.m * rollMult(), { sure: e.sure, pierce: e.pierce, name: sk.n });
     if (e.dot && m.hp > 0) m.dots.push({ m: e.dot, end: F.t + e.dd, next: F.t + 1 });
   } else if (e.k === 'dot') {
-    m.dots.push({ m: e.m, end: F.t + e.d, next: F.t + 1 }); log(`${sk.n}：${m.d.n}中毒了。`);
+    m.dots.push({ m: e.m, end: F.t + e.d, next: F.t + 1 }); log(`${sk.n}：${m.d.n}中毒了。`); fx('m', 'tag', 0, '中毒');
   } else if (e.k === 'buff') {
-    F.b[e.b] = F.t + e.d; log(`你使用了${sk.n}。`, 'sys');
+    F.b[e.b] = F.t + e.d; log(`你使用了${sk.n}。`, 'sys'); fx('p', 'tag', 0, sk.n);
   } else if (e.k === 'debuff') {
-    F.b[e.b] = F.t + e.d; log(`${sk.n}：${m.d.n}的护甲被击碎了。`);
+    F.b[e.b] = F.t + e.d; log(`${sk.n}：${m.d.n}的护甲被击碎了。`); fx('m', 'tag', 0, '破甲');
   } else if (e.k === 'freeze') {
-    m.frz = F.t + e.d; m.at = Math.max(m.at, e.d); log(`冰霜新星冻住了${m.d.n}。`);
+    m.frz = F.t + e.d; m.at = Math.max(m.at, e.d); log(`冰霜新星冻住了${m.d.n}。`); fx('m', 'tag', 0, '冻结');
   } else if (e.k === 'shield') {
-    F.shield = st.maxMp * 0.5; log(`法力护盾吸收 ${Math.round(F.shield)} 点伤害。`, 'sys');
+    F.shield = st.maxMp * 0.5; log(`法力护盾吸收 ${Math.round(F.shield)} 点伤害。`, 'sys'); fx('p', 'tag', 0, '护盾');
   }
 }
 function rollMult() { if (F.b.roll > F.t && F.rollNext) { F.rollNext = false; F.b.roll = 0; return 2; } return 1; }
@@ -297,8 +301,8 @@ function mobAct() {
   const st = stats(), md = F.mob.d;
   const mult = md.r === 'b' ? 1.6 : md.r === 'e' ? 1.3 : 1;
   const A = (md.lv + 8) * (md.lv + 64);
-  if (F.b.roll > F.t && !F.rollUsed) { F.rollUsed = true; F.rollNext = true; log(`你翻滚躲开了${md.n}的攻击。`, 'miss'); return; }
-  if (Math.random() > hitChance(A, st.defR)) { log(`${md.n}的攻击被你躲开了。`, 'miss'); return; }
+  if (F.b.roll > F.t && !F.rollUsed) { F.rollUsed = true; F.rollNext = true; log(`你翻滚躲开了${md.n}的攻击。`, 'miss'); fx('p', 'miss', 0, '翻滚'); return; }
+  if (Math.random() > hitChance(A, st.defR)) { log(`${md.n}的攻击被你躲开了。`, 'miss'); fx('p', 'miss'); return; }
   const raw = rnd(1, md.max);
   addXp('def', raw * 5.9);
   let dr = Math.min(60, st.dr + foodBuff('dr') + potBuff('dr')) / 100;
@@ -308,10 +312,12 @@ function mobAct() {
   if (F.b.wall > F.t) d *= 0.6;
   d = Math.max(1, Math.round(d));
   usePotCharge('hit');
-  if (F.shield > 0) { const a = Math.min(F.shield, d); F.shield -= a; d -= a; }
+  let abs = 0;
+  if (F.shield > 0) { abs = Math.min(F.shield, d); F.shield -= abs; d -= abs; }
   if (d > 0) F.tookDmg = true;
   F.hp -= d;
   log(`${md.n}对你造成 ${d} 点伤害。`, 'hurt');
+  fx('p', d > 0 ? 'hurt' : 'block', d > 0 ? d : abs);
   void mult;
 }
 function autoHeal() {
@@ -323,18 +329,18 @@ function autoHeal() {
       const f = foods.find(k => ITEMS[k].heal >= miss) || foods[foods.length - 1];
       take(f, 1); F.hp = Math.min(st.maxHp, F.hp + ITEMS[f].heal); F.eatCd = F.t + 3;
       if (ITEMS[f].buff) S.buff.food = { id: f, until: nowT() + 600000 };
-      log(`你吃了一份${f}，回复 ${ITEMS[f].heal} 生命。`, 'heal');
+      log(`你吃了一份${f}，回复 ${ITEMS[f].heal} 生命。`, 'heal'); fx('p', 'heal', ITEMS[f].heal);
     }
   }
   if (F.potCd <= F.t) {
     const pots = k => Object.keys(S.inv).filter(x => ITEMS[x].k === 'pot' && ITEMS[x].fx[k] && S.inv[x] > 0).sort((a, b) => ITEMS[a].fx[k] - ITEMS[b].fx[k]);
     if (F.hp < st.maxHp * S.set.hpPot / 100) {
       const p = pots('hpPct')[0];
-      if (p) { take(p); F.hp = Math.min(st.maxHp, F.hp + st.maxHp * ITEMS[p].fx.hpPct / 100); F.potCd = F.t + 5; log(`你喝了${p}。`, 'heal'); return; }
+      if (p) { take(p); F.hp = Math.min(st.maxHp, F.hp + st.maxHp * ITEMS[p].fx.hpPct / 100); F.potCd = F.t + 5; log(`你喝了${p}。`, 'heal'); fx('p', 'heal', Math.round(st.maxHp * ITEMS[p].fx.hpPct / 100)); return; }
     }
     if (F.mp < st.maxMp * S.set.mpPot / 100) {
       const p = pots('mp')[0];
-      if (p) { take(p); F.mp = Math.min(st.maxMp, F.mp + ITEMS[p].fx.mp); F.potCd = F.t + 5; log(`你喝了${p}。`, 'heal'); }
+      if (p) { take(p); F.mp = Math.min(st.maxMp, F.mp + ITEMS[p].fx.mp); F.potCd = F.t + 5; log(`你喝了${p}。`, 'heal'); fx('p', 'mana', ITEMS[p].fx.mp); }
     }
   }
 }
@@ -344,7 +350,7 @@ function die() {
   if (foods[0]) take(foods[0], 1);
   log(`你被${md.n}打倒了${foods[0] ? `，丢失 1 份${foods[0]}` : ''}。10 秒后复活。`, 'bad');
   if (OFF) OFF.deaths++;
-  F.mob = null; F.respawn = F.t + 10; F.hp = 0;
+  F.mob = null; F.respawn = F.t + 10; F.hp = 0; F.ses.deaths++; fx('p', 'dead');
   if (S.act.boss) { S.act.boss = false; log('首领战失败，回到普通战斗。', 'sys'); bump(); }
 }
 function kill() {
@@ -367,6 +373,8 @@ function kill() {
     if (S.maps < md.m + 2 && md.m < 3) { S.maps = md.m + 2; log(`解锁了新地图：${MAPS[md.m + 1].n}。`, 'up'); toast(`解锁新地图：${MAPS[md.m + 1].n}`); }
     S.act.boss = false; bump();
   }
+  F.ses.kills++; F.ses.gold += g; F.ses.xp += md.xp;
+  fx('m', 'kill', g);
   log(`你打倒了${md.n}，获得 ${md.xp} 角色经验、${g} 金币${drops.length ? '，' + drops.join('、') : ''}。`, 'win');
   F.mob = null; F.spawn = F.t + 1.5;
   checkFlow(); if (S.st.kills % 10 === 0 || md.r !== 'n') checkAch();
@@ -392,6 +400,7 @@ function fightStep(dt) {
   for (const d of m.dots) while (d.next <= F.t && d.next <= d.end && m.hp > 0) {
     d.next += 1; const v = Math.max(1, Math.round(rnd(1, Math.floor(st.maxHit)) * d.m * (1 - mobDR())));
     m.hp -= Math.min(v, m.hp); addXp(st.dmgSk, v * 3.75); addXp('hp', v * 3.75);
+    fx('m', 'dot', v);
   }
   m.dots = m.dots.filter(d => d.end > F.t);
   if (m.hp <= 0) return kill();
