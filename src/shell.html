@@ -90,8 +90,9 @@ h1 .ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:8px}
 @keyframes glw{0%{box-shadow:0 0 0 #7fe06a00}30%{box-shadow:0 0 16px #7fe06a99}100%{box-shadow:0 0 0 #7fe06a00}}
 .buffs{font-size:12px;color:var(--ok);margin:8px 0 0}.buffs:empty{display:none}
 .ses{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--ln);font-size:12px;color:var(--dim)}.ses b{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
-.logc #log2{max-height:240px}
+.logc #log2{max-height:max(240px,40vh)}
 .idle p{color:var(--dim)}
+.arb{display:flex;gap:6px;margin-top:10px}.arb .btn{flex:1}
 .slot.empty{opacity:.7}
 .fight .card .tabs{margin:-4px -6px 10px}
 
@@ -144,6 +145,7 @@ input#nm{font-family:inherit}
  .duel{grid-template-columns:minmax(0,1fr)}.vs{display:none}
  .rng{grid-template-columns:1fr 48px}.rng input{grid-column:1/-1;grid-row:2}
  .it{padding:8px 10px}.it .btn{min-height:34px;padding:4px 10px;font-size:13px}.it>.btn{max-width:7em;min-width:4.4em;white-space:normal;line-height:1.2}
+ .it.mon>.btn{white-space:nowrap;max-width:none;min-width:0;padding:4px 10px}.it.mon p{font-size:12px}.it.mon{gap:8px}
  .slots{grid-template-columns:1fr 1fr}.slot{padding:8px}.slot .iw{gap:8px}.slot .iw p{font-size:11px}.it .bt{flex-direction:column;align-items:stretch;gap:4px}
  .ib{width:34px;height:34px}.ib .ic{width:23px;height:23px}
  .two{grid-template-columns:1fr}

@@ -20,14 +20,14 @@ function navHtml() {
       <span class="nm">${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && SKILLS[k].g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
   };
   const pg = (p, n) => `<button class="pg${PAGE === p ? ' on' : ''}" data-a="page" data-v="${p}">${n}</button>`;
-  return `<div class="grp">${pg('fight', '战斗')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('set', '存档与设置')}</div>
+  return `<div class="grp">${pg('fight', '战斗')}${pg('maps', '地图')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('set', '存档与设置')}</div>
   <h3>战斗技能</h3><div class="grp sks">${COMBAT.map(sk).join('')}</div>
   <h3>生活技能</h3><div class="grp sks">${LIFE.map(sk).join('')}</div>`;
 }
 
 function render() {
   if (!S) return;
-  const tb = $('#tabbar'); if (tb) tb.innerHTML = [['fight', '战斗'], ['skills', '技能'], ['bag', '背包'], ['gear', '装备'], ['more', '更多']].map(([p, n]) => `<button class="${PAGE === p || (p === 'skills' && (SKILLS[PAGE] || PAGE === 'combat')) || (p === 'more' && ['shop', 'ach', 'set'].includes(PAGE)) ? 'on' : ''}" data-a="page" data-v="${p}">${n}</button>`).join('');
+  const tb = $('#tabbar'); if (tb) tb.innerHTML = [['fight', '战斗'], ['skills', '技能'], ['bag', '背包'], ['gear', '装备'], ['more', '更多']].map(([p, n]) => `<button class="${PAGE === p || (p === 'fight' && PAGE === 'maps') || (p === 'skills' && (SKILLS[PAGE] || PAGE === 'combat')) || (p === 'more' && ['shop', 'ach', 'set'].includes(PAGE)) ? 'on' : ''}" data-a="page" data-v="${p}">${n}</button>`).join('');
   renderedV = S._v; lastRender = Date.now();
   $('#nav').innerHTML = navHtml();
   const P = PAGES[PAGE] || PAGES.fight;
@@ -47,9 +47,10 @@ PAGES.fight = () => {
   const kills = S.mapKills[cur] || 0, mons = MONS.filter(m => m.m === cur);
   const st = stats();
   const tabs = MAPS.map((m, i) => `<button class="tab${cur === i ? ' on' : ''}" data-a="map" data-v="${i}" ${i >= S.maps ? 'disabled' : ''}>${m.n}<small>${i >= S.maps ? '未解锁' : m.rec + ' 级'}</small></button>`).join('');
+  const bossOk = a && !a.boss && ((S.mapKills[a.map] || 0) >= 30 || (S.st.boss[a.map] || 0) > 0);
   const where = a ? `${MAPS[a.map].n} · ${a.boss ? '首领战' : a.target ? '只打' + a.target : '随机怪物'}` : '';
   const arena = a ? `<div class="card arena">
-    <div class="arh"><span>${where}</span><button class="btn sm ghost" data-a="stop">停止战斗</button></div>
+    <div class="arh"><span>${where}</span></div>
     <div class="duel2">
       <div class="fc me" id="fcP"><div class="fxl" id="fxP"></div>
         <div class="fn"><b>${esc(S.name)}</b><small>${CLASSES[S.cls].n} · <span class="t-${st.type}">${TYPEN[st.type]}</span></small></div>
@@ -66,22 +67,31 @@ PAGES.fight = () => {
     </div>
     <p class="buffs" id="buffs"></p>
     <div class="ses"><span>本次击杀 <b id="sK">0</b></span><span>金币 <b id="sG">0</b></span><span>经验 <b id="sX">0</b></span><span>每小时 <b id="sH">—</b> 只</span></div>
+    <div class="arb">${bossOk ? `<button class="btn sm hot" data-a="boss" data-v="${a.map}">挑战首领</button>` : ''}<button class="btn sm" data-a="page" data-v="maps">换地图</button><button class="btn sm ghost" data-a="stop">停止</button></div>
   </div>
   <div class="card logc"><div class="ch"><h2>战斗记录</h2></div><div id="log2">${logHtml()}</div></div>`
-  : `<div class="card idle"><h2>还没开始战斗</h2><p>在下面选一张地图，点「随机打本图怪物」，或者点某只怪物的「只打它」，角色就会一直挂机打下去。</p></div>`;
+  : `<div class="card idle"><h2>还没开始战斗</h2><p>选一张地图和要打的怪物，角色就会一直挂机打下去。</p><div class="row"><button class="btn hot" data-a="page" data-v="maps">选择地图</button></div></div>`;
   return `<section class="fight">${arena}
+  <div class="card"><div class="ch"><h2>补给</h2><span class="tag">生命低于 ${S.set.eat}% 自动进食</span></div>
+    <div class="chips">${Object.keys(S.inv).filter(k => (ITEMS[k].k === 'food' || ITEMS[k].k === 'pot') && S.inv[k] > 0).map(k => `<span class="chip">${mi(k)}${k} <b data-cnt="${k}">${fmt(S.inv[k])}</b></span>`).join('') || '<span class="note">背包里没有食物。去烹饪做一些吧。</span>'}</div>
+  </div></section>`;
+};
+
+PAGES.maps = () => {
+  const a = S.act && S.act.type === 'fight' ? S.act : null, cur = VIEW != null ? VIEW : a ? a.map : (S.lastMap || 0);
+  const kills = S.mapKills[cur] || 0, mons = MONS.filter(m => m.m === cur);
+  const st = stats();
+  const tabs = MAPS.map((m, i) => `<button class="tab${cur === i ? ' on' : ''}" data-a="map" data-v="${i}" ${i >= S.maps ? 'disabled' : ''}>${m.n}<small>${i >= S.maps ? '未解锁' : m.rec + ' 级'}</small></button>`).join('');
+  return `<section><div class="ch"><h1>选择地图</h1><button class="btn sm ghost" data-a="page" data-v="fight">返回战斗</button></div>
   <div class="card"><div class="tabs" role="tablist">${tabs}</div>
     <div class="ch"><h2>${MAPS[cur].n} <small>推荐 ${MAPS[cur].rec} 级 · 已打 ${fmt(kills)} 只</small></h2>
     ${a && a.boss ? '<span class="tag boss">首领战中</span>' : kills >= 30 || (S.st.boss[cur] || 0) > 0 ? `<button class="btn sm hot" data-a="boss" data-v="${cur}">挑战首领</button>` : `<span class="tag">再打 ${30 - kills} 只出现首领</span>`}</div>
     <div class="list">${mons.map(m => { const A = (m.lv + 8) * (m.lv + 64), on = a && a.map === cur && a.target === m.n;
       return `<div class="it mon ${m.r}${on ? ' on' : ''}"><div><b>${m.n}</b> <small>${m.lv} 级 · <span class="t-${m.type}">${TYPEN[m.type]}</span>${m.r === 'e' ? ' · 精英' : m.r === 'b' ? ' · 首领' : ''}</small>
-        <p>生命 ${m.hp} · 伤害 1–${m.max} · 命中它 ${Math.round(hitChance(st.accR, A) * 100)}% · 被命中 ${Math.round(hitChance(A, st.defR) * 100)}%</p></div>
+        <p>生命 ${m.hp} · 伤害 1–${m.max}</p><p>你命中 ${Math.round(hitChance(st.accR, A) * 100)}% · 它命中 ${Math.round(hitChance(A, st.defR) * 100)}%</p></div>
         ${m.r === 'b' ? '' : `<button class="btn sm${on ? ' on' : ''}" data-a="target" data-v="${cur}|${m.n}">${on ? '正在打' : '只打它'}</button>`}</div>`; }).join('')}</div>
     <div class="row"><button class="btn${a && a.map === cur && !a.target && !a.boss ? ' on' : ''}" data-a="target" data-v="${cur}|">${a && a.map === cur && !a.target && !a.boss ? '正在随机打本图怪物' : '随机打本图怪物'}</button></div>
     <p class="note">克制：近战克远程，远程克魔法，魔法克近战（伤害 ×1.15 / ×0.85）。你是${TYPEN[st.type]}。</p>
-  </div>
-  <div class="card"><div class="ch"><h2>补给</h2><span class="tag">生命低于 ${S.set.eat}% 自动进食</span></div>
-    <div class="chips">${Object.keys(S.inv).filter(k => (ITEMS[k].k === 'food' || ITEMS[k].k === 'pot') && S.inv[k] > 0).map(k => `<span class="chip">${mi(k)}${k} <b data-cnt="${k}">${fmt(S.inv[k])}</b></span>`).join('') || '<span class="note">背包里没有食物。去烹饪做一些吧。</span>'}</div>
   </div></section>`;
 };
 
@@ -259,9 +269,9 @@ ON.toast = m => { const el = $('#toast'); el.textContent = m; el.classList.add('
 // ----- 操作 -----
 const ACTIONS = {
   page: v => { PAGE = v; render(); $('#main').scrollTop = 0; },
-  map: v => { VIEW = S.lastMap = +v; PAGE = 'fight'; render(); },
-  target: v => { const [m, t] = v.split('|'); VIEW = null; startFight(+m, t || null); render(); $('#main').scrollTop = 0; },
-  boss: v => { VIEW = null; startFight(+v, null, true); render(); $('#main').scrollTop = 0; },
+  map: v => { VIEW = S.lastMap = +v; PAGE = 'maps'; render(); },
+  target: v => { const [m, t] = v.split('|'); VIEW = null; startFight(+m, t || null); PAGE = 'fight'; render(); $('#main').scrollTop = 0; },
+  boss: v => { VIEW = null; startFight(+v, null, true); PAGE = 'fight'; render(); $('#main').scrollTop = 0; },
   stop: () => { S.act = null; bump(); render(); },
   do: v => { if (startAct(JSON.parse(v))) render(); },
   cskill: v => { const a = S.set.skills, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (a.length >= 3) return ON.toast('最多装备 3 个职业技能，先卸下一个'); a.push(v); } render(); },
