@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>余烬之旅</title>
+<meta name="claude:search" content="《余烬之旅》是一款中文文字放置 RPG 网页游戏。玩家选择战士、猎人或法师，在四张地图挂机打怪，练 8 项战斗技能和采矿、采集、农耕、精炼、锻造、缝纫、制作、烹饪等生活技能，制作装备和食物。界面是深色余烬风格，有战斗场景、技能列表和文字战斗日志，支持离线收益、自动存档和存档码备份。类似 idle RPG、挂机游戏。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#211814;--pn:#2c201b;--pn2:#362720;--ln:#4a372d;--ink:#f2e8dc;--dim:#bba792;--acc:#ff6a3d;--acc2:#ffb08f;--hp:#d9443a;--mp:#4f8fd9;--xp:#d9a441;--ok:#7fbf6a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow:hidden}
+h1,h2{font-family:"Noto Serif SC",serif;margin:0 0 10px;line-height:1.15}
+h1{font-size:clamp(26px,4vw,36px)}h1 small,h2 small{font:500 14px system-ui,sans-serif;color:var(--dim)}
+h2{font-size:19px}h3{font-size:13px;color:var(--dim);margin:14px 10px 6px;font-weight:600}
+p{margin:4px 0}.note{color:var(--dim);font-size:13px}
+button{font:inherit;color:inherit}
+.btn{background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--acc)}.btn:focus-visible,.sk:focus-visible,.pg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#1d0f08;font-weight:600}
+.btn.hot{background:var(--acc);border-color:var(--acc);color:#1d0f08;font-weight:700}
+.btn.ghost{background:transparent}.btn.danger{border-color:var(--hp);color:#ff9a90}.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{height:8px;background:#0003;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--xp);transition:width .2s linear}
+.bar.hp i{background:var(--hp)}.bar.mp i{background:var(--mp)}.bar.act i,.bar.atk i{background:var(--acc);transition:none}.bar.grow i{background:var(--ok)}
+.bar.atk{height:4px}
+#app{display:grid;grid-template-rows:auto auto 1fr;height:100%}#app[hidden]{display:none}
+header{display:flex;align-items:center;gap:14px;padding:8px 16px;background:var(--pn);border-bottom:1px solid var(--ln);flex-wrap:wrap}
+header .brand{font:700 20px "Noto Serif SC",serif;color:var(--acc2)}
+header .who{display:flex;align-items:center;gap:8px}header .who .bar{width:120px}
+header .gold b{color:var(--xp)}header .act{color:var(--dim);font-size:13px;margin-left:auto}
+#menu{display:none}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr) 300px;min-height:0}
+#nav{overflow:auto;background:var(--pn);border-right:1px solid var(--ln);padding:8px 6px 20px}
+.grp{display:grid;gap:2px}
+.pg,.sk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;min-height:40px}
+.pg:hover,.sk:hover{background:var(--pn2)}.pg.on,.sk.on{background:var(--pn2);box-shadow:inset 3px 0 var(--acc)}
+.sk .bar{grid-column:1/-1;height:4px}.sk b{font-variant-numeric:tabular-nums}.sk.lk{opacity:.5}
+#main{overflow:auto;padding:16px max(16px,2vw) 40px}
+#logp{border-left:1px solid var(--ln);background:var(--pn);display:flex;flex-direction:column;min-height:0}
+#logp h2{padding:12px 14px 0;font-size:16px}
+#log{overflow:auto;padding:4px 14px 20px;font-size:13px;flex:1}
+#log p{margin:0;padding:3px 0;border-bottom:1px solid #ffffff0a}#log time{color:#8c7a6a;margin-right:6px;font-size:12px}
+#log .up{color:var(--xp)}#log .win{color:#e9dccb}#log .bad{color:#ff8a80}#log .hurt{color:#e7a39a}#log .heal{color:var(--ok)}#log .miss{color:#8c7a6a}#log .sys{color:var(--acc2)}#log .boss{color:var(--acc);font-weight:600}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;margin:12px 0}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.ch h2{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:12px;border:1px solid var(--ln);border-radius:20px;padding:2px 9px;color:var(--dim)}.tag.boss{border-color:var(--acc);color:var(--acc)}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--ln);background:#000}
+.scene{display:block;width:100%;height:clamp(200px,32vh,320px)}
+.hud{position:absolute;top:10px;width:min(42%,240px);background:#1a120ecc;border-radius:10px;padding:8px 10px;display:grid;gap:3px}
+.hud.l{left:10px}.hud.r{right:10px}.hud span,.hud small{font-size:12px;color:var(--dim)}
+.atk{position:absolute;left:10px;right:10px;bottom:8px}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.map{display:grid;text-align:left;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:56px}
+.map.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.map small{color:var(--dim);font-size:12px}.map:disabled{opacity:.45;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--dim);font-weight:500;font-size:12px;padding:6px}td{padding:7px 6px;border-top:1px solid var(--ln)}
+tr.e td:first-child b{color:var(--acc2)}tr.b td:first-child b{color:var(--acc)}tr.lk{opacity:.45}
+.t-mel{color:#e7a37a}.t-rng{color:#a9c97a}.t-mag{color:#a99be9}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--pn2);border-radius:20px;padding:4px 10px;font-size:13px}
+.list{display:grid;gap:6px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--pn2);border:1px solid transparent;border-radius:10px;padding:9px 12px}
+.it.on{border-color:var(--acc)}.it.lk{opacity:.5}.it.done{border-color:#d9a44155}.it.done b{color:var(--xp)}
+.it p{font-size:13px;color:var(--dim)}.it small{color:var(--dim)}.it .bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mats span{margin-right:10px;color:var(--ink)}.mats .miss{color:#ff8a80}
+.cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.csk{background:var(--pn2);border-radius:10px;padding:10px 12px;border:1px solid transparent;display:grid;gap:4px;align-content:start}.csk.on{border-color:var(--acc)}.csk.lk{opacity:.45}.csk small{color:var(--dim);font-size:12px}.csk .btn{justify-self:start}
+.tal{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.tal .lk{opacity:.45}.tal b{color:var(--acc2);margin-right:6px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.slot{background:var(--pn2);border-radius:10px;padding:10px;display:grid;gap:4px;align-content:start}.slot p{font-size:12px;color:var(--dim)}.slot small{color:var(--dim)}.slot .btn{justify-self:start}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.stats div{background:var(--pn2);border-radius:10px;padding:8px 10px;display:grid}.stats small{color:var(--dim);font-size:12px}.stats b{font-size:18px}
+.plots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:12px 0}.plot{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start}.plot.ready{border-color:var(--ok)}.plot small{color:var(--dim)}
+.q0{color:var(--ink)}.q1{color:#7fd36a}.q2{color:#6ab0ff}.q3{color:#c38cff}.q4{color:#ff9c3d}
+.rng{display:grid;grid-template-columns:1fr minmax(120px,200px) 48px;gap:10px;align-items:center;margin:8px 0}
+textarea,input{width:100%;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:10px;margin-top:10px}
+input#nm{font-family:inherit}
+#modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:20;padding:16px}#modal[hidden]{display:none}
+#modal .box{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:18px 20px;max-width:520px;width:100%;max-height:85vh;overflow:auto}
+#modal ul{padding-left:20px;margin:8px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.two>div{background:var(--pn2);border-radius:10px;padding:10px;display:grid;gap:4px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--acc);color:#1d0f08;font-weight:600;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:30}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#banner{background:#5a2418;color:#ffd9cc;font-size:13px;padding:6px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#banner[hidden]{display:none}
+#banner .btn{min-height:30px;padding:2px 10px;font-size:13px;border-color:#ffb08f}
+#create[hidden]{display:none}#create{height:100%;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(120% 80% at 50% 110%,#7a2a14 0%,var(--bg) 60%)}
+.goal{display:flex;gap:10px;align-items:center;background:#3a2016;border:1px solid #7a3a22;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:14px}.goal b{color:var(--acc2)}
+.cbox{max-width:760px;width:100%}.cbox h1{font-size:clamp(40px,8vw,64px);color:var(--acc2);margin-bottom:6px}
+.cbox label{display:block;margin-top:18px;color:var(--dim);font-size:13px}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0}
+.clsb{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;cursor:pointer;text-align:left;display:grid;gap:4px}
+.clsb:hover,.clsb:focus-visible{border-color:var(--acc);outline:none}.clsb svg{width:72px;height:90px;justify-self:center}.clsb b{font:700 22px "Noto Serif SC",serif}.clsb small{color:var(--acc2)}.clsb p{font-size:13px;color:var(--dim)}
+@media(max-width:1100px){.wrap{grid-template-columns:200px minmax(0,1fr)}#logp{display:none}#logm{display:block}}
+#logm{display:none}#logm #log2{max-height:220px;overflow:auto;font-size:13px}#logm #log2 p{margin:0;padding:3px 0;border-bottom:1px solid #ffffff0a}
+@media(max-width:720px){
+ body{font-size:14px}
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ #nav{position:fixed;inset:0 30% 0 0;z-index:15;transform:translateX(-105%);transition:transform .2s;box-shadow:8px 0 30px #0008}
+ body.navopen #nav{transform:none}
+ #menu{display:inline-flex}
+ header{gap:8px;padding:8px 12px}header .brand{display:none}header .act{width:100%;margin:0}header .who .bar{width:70px}
+ .hud{width:46%;padding:6px 8px}
+ .rng{grid-template-columns:1fr 48px}.rng input{grid-column:1/-1;grid-row:2}
+ .it{flex-direction:column;align-items:stretch}.it .bt{justify-content:flex-start}
+ .two{grid-template-columns:1fr}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--dim)}.stack td:empty{display:none}.stack tr+tr{border-top:1px solid var(--ln)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="create" hidden></div>
+<div id="app" hidden>
+  <header>
+    <button class="btn sm" id="menu" data-a="menu" aria-label="打开菜单">菜单</button>
+    <span class="brand">余烬之旅</span>
+    <span class="who">角色 <b id="clv">1</b> 级 <span class="bar" id="cxp"><i></i></span><small id="title" class="q3"></small></span>
+    <span class="gold">金币 <b id="gold">0</b></span>
+    <span class="act" id="act"></span>
+  </header>
+  <div id="banner" hidden><span></span><button class="btn ghost" data-a="page" data-v="set">去备份</button></div>
+  <div class="wrap" style="min-height:0">
+    <nav id="nav" aria-label="页面与技能"></nav>
+    <main id="main"></main>
+    <aside id="logp"><h2>战斗日志</h2><div id="log"></div></aside>
+  </div>
+</div>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+<script>
+{
+/*GAME*/
+boot();
+}
+</script>
+</body>
+</html>
