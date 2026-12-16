@@ -92,6 +92,12 @@ h1 .ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:8px}
 .ses{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--ln);font-size:12px;color:var(--dim)}.ses b{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
 .logc #log2{max-height:max(240px,40vh)}
 .idle p{color:var(--dim)}
+.notes{padding-left:20px;margin:6px 0;display:grid;gap:6px;font-size:14px}
+.dq{display:grid;gap:6px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}.dq>span:first-child{display:flex;align-items:center;font-weight:600}.dq>span:nth-child(2){display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}.dq i{font-style:normal}.dq i.r{color:var(--ok)}.dq i.c{text-decoration:line-through;opacity:.6}.dq b{color:var(--acc2);font-size:13px}
+.drops{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;align-items:center}.drops>b{width:100%;font-size:13px}.drops small{color:var(--dim)}.drops .note{width:100%}
+.skc.hot{border-color:var(--acc)}.skc small{grid-column:1/-1;color:var(--dim);font-size:12px}
+#modal p.note b{color:var(--ink)}
+.bagx{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 12px;margin:8px 0}.bagx div{display:grid}.bagx small{color:var(--dim);font-size:12px}
 .ftabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 6px;padding-bottom:2px}.ftabs button{flex:none;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:5px 12px;font-size:13px;color:var(--dim);cursor:pointer}.ftabs button.on{background:var(--acc);border-color:var(--acc);color:#1d0f08;font-weight:600}
 .inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
 .cell{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 3px 6px;cursor:pointer;min-height:76px}
@@ -207,6 +213,7 @@ const SKILLS = {
   hp: { n: '生命', g: 'c' }, mp: { n: '魔力', g: 'c' }, def: { n: '防御', g: 'c' }, spd: { n: '攻速', g: 'c' },
   acc: { n: '命中', g: 'c' }, mel: { n: '近战', g: 'c' }, rng: { n: '远程', g: 'c' }, mag: { n: '魔法', g: 'c' },
   mine: { n: '采矿', g: 'l', tool: '镐', t: 3 }, gath: { n: '采集', g: 'l', tool: '采集刀', t: 3 },
+  wood: { n: '伐木', g: 'l', tool: '斧头', t: 3 }, fish: { n: '钓鱼', g: 'l', tool: '鱼竿', t: 3 },
   farm: { n: '农耕', g: 'l', tool: '锄头' }, ref: { n: '精炼', g: 'l', tool: '熔炉', t: 2 },
   smith: { n: '锻造', g: 'l', tool: '锻锤', t: 3 }, sew: { n: '缝纫', g: 'l', tool: '针', t: 3 },
   craft: { n: '制作', g: 'l', tool: '刻刀', t: 3 }, cook: { n: '烹饪', g: 'l', tool: '厨锅', t: 2.5 },
@@ -257,23 +264,35 @@ const add = (id, o) => (ITEMS[id] = Object.assign({ id, n: id }, o));
 const RAWP = [1, 3, 6, 10], SEMIP = [3, 8, 16, 28], GEMP = [20, 60, 150, 300];
 
 // 采矿
-const ORES = [['铜矿石', 1], ['符文石', 5], ['煤', 10], ['铁矿石', 15], ['银矿石', 20], ['秘银矿石', 25], ['金矿石', 30], ['精金矿石', 35]];
+const ORES = [['铜矿石', 1], ['符文石', 5], ['岩盐', 6], ['煤', 10], ['铁矿石', 15], ['银矿石', 20], ['秘银矿石', 25], ['金矿石', 30], ['精金矿石', 35]];
 ORES.forEach(([n, lv]) => add(n, { k: 'mat', lv, t: tierOf(lv), sell: RAWP[tierOf(lv)] }));
 const GEMS = ['石英', '紫水晶', '蓝宝石', '红宝石'];
 GEMS.forEach((g, t) => { add(g + '原石', { k: 'mat', lv: TIERLV[t], t, sell: GEMP[t] / 2 }); add(g, { k: 'mat', lv: TIERLV[t], t, sell: GEMP[t] }); });
 // 采集
 const WOODS = ['橡木', '枫木', '紫杉木', '白蜡木'], FIBERS = [['亚麻', 3], ['棉花', 17], ['月光棉', 27], ['火绒草', 37]];
 const HERBS = [['宁神草', 5], ['银叶草', 10], ['血棘草', 19], ['霜叶草', 22], ['火焰花', 29], ['墓地苔', 32], ['风暴草', 39]];
+const FORAGE = [['蘑菇', 12], ['野蜂蜜', 18]];
+FORAGE.forEach(([f, lv]) => add(f, { k: 'mat', lv, t: tierOf(lv), sell: RAWP[tierOf(lv)] + 1 }));
+// 钓鱼
+const FISH = [['小河鲫', 1], ['鳟鱼', 8], ['鲈鱼', 15], ['银鳞鲑', 20], ['冰鳕', 25], ['灯笼鱼', 30], ['熔岩鳗', 35], ['龙鳞鱼', 39]];
+FISH.forEach(([f, lv], i) => add(f, { k: 'mat', fish: 1, lv, t: tierOf(lv), sell: [1, 2, 3, 4, 6, 8, 10, 12][i] }));
+add('珍珠', { k: 'mat', lv: 10, t: 1, sell: 40 }); add('黑珍珠', { k: 'mat', lv: 30, t: 3, sell: 160 });
+// 伐木副产物
+add('树脂', { k: 'mat', lv: 1, t: 0, sell: 4 }); add('鸟巢', { k: 'mat', lv: 1, t: 0, sell: 2, note: '在背包里点「使用」打开' });
 WOODS.forEach((w, t) => add(w, { k: 'mat', lv: TIERLV[t], t, sell: RAWP[t] }));
 FIBERS.forEach(([f, lv]) => add(f, { k: 'mat', lv, t: tierOf(lv), sell: RAWP[tierOf(lv)] }));
 HERBS.forEach(([h, lv]) => { add(h, { k: 'mat', lv, t: tierOf(lv), sell: RAWP[tierOf(lv)] }); add(h + '种子', { k: 'seed', lv, t: tierOf(lv), sell: 1, crop: h, grow: Math.round(15 + 75 * (lv - 5) / 34), yld: [2, 4], fx: 10 + 6 * lv }); });
 const GATHER = {
   mine: ORES.map(([id, lv]) => ({ id, lv })),
-  gath: [...WOODS.map((w, t) => ({ id: w, lv: TIERLV[t] })), ...FIBERS.map(([id, lv]) => ({ id, lv })), ...HERBS.map(([id, lv]) => ({ id, lv }))].sort((a, b) => a.lv - b.lv),
+  gath: [...FIBERS.map(([id, lv]) => ({ id, lv })), ...HERBS.map(([id, lv]) => ({ id, lv })), ...FORAGE.map(([id, lv]) => ({ id, lv }))].sort((a, b) => a.lv - b.lv),
+  wood: WOODS.map((w, t) => ({ id: w, lv: TIERLV[t] })),
+  fish: FISH.map(([id, lv]) => ({ id, lv })),
 };
 // 战斗掉落
 const HIDES = ['粗兽皮', '厚兽皮', '雪狼皮', '火蜥皮'], LEATHER = ['粗皮革', '厚皮革', '雪狼皮革', '火蜥皮革'];
 HIDES.forEach((h, t) => add(h, { k: 'mat', lv: TIERLV[t], t, sell: RAWP[t] }));
+const MONMAT = ['狼牙', '蛛丝', '冰晶', '熔岩核心'];
+MONMAT.forEach((m, t) => add(m, { k: 'mat', lv: TIERLV[t], t, sell: [3, 8, 15, 25][t] }));
 add('生肉', { k: 'mat', lv: 1, t: 0, sell: 1 }); add('上等生肉', { k: 'mat', lv: 25, t: 2, sell: 6 }); add('羽毛', { k: 'mat', lv: 1, t: 0, sell: 1 });
 // 农耕
 const CROPS = [['土豆', 1, 5, [3, 6], 15], ['小麦', 5, 10, [3, 6], 40], ['卷心菜', 10, 15, [3, 5], 70], ['番茄', 15, 25, [3, 5], 110], ['南瓜', 20, 40, [2, 4], 160], ['辣椒', 25, 60, [2, 4], 230], ['金苹果', 30, 90, [2, 3], 320], ['龙果', 35, 120, [1, 3], 420]];
@@ -288,6 +307,9 @@ WOODS.forEach((w, t) => { add(w + '板', { k: 'mat', lv: TIERLV[t], t, sell: SEM
 CLOTH.forEach((c, t) => { const [f, lv] = FIBERS[t]; add(c, { k: 'mat', lv, t, sell: SEMIP[t] }); R(c, 'ref', lv, { [f]: 3 }); });
 LEATHER.forEach((l, t) => { add(l, { k: 'mat', lv: TIERLV[t], t, sell: SEMIP[t] }); R(l, 'ref', TIERLV[t], { [HIDES[t]]: 2 }); });
 GEMS.forEach((g, t) => R(g, 'ref', TIERLV[t], { [g + '原石']: 1 }));
+add('木炭', { k: 'mat', lv: 10, t: 0, sell: 2 }); R('木炭', 'ref', 10, { 橡木: 2 });
+R('铁锭', 'ref', 15, { 铁矿石: 1, 木炭: 1 }, { alt: 1 }); R('秘银锭', 'ref', 25, { 秘银矿石: 1, 木炭: 2 }, { alt: 1 }); R('精金锭', 'ref', 35, { 精金矿石: 1, 木炭: 3 }, { alt: 1 });
+add('鱼油', { k: 'mat', lv: 15, t: 1, sell: 8 }); R('鱼油', 'ref', 15, { 鲈鱼: 2 });
 add('弓弦', { k: 'mat', lv: 1, t: 0, sell: 3 });
 R('弓弦', 'sew', 1, { 亚麻: 2 }); R('弓弦', 'sew', 17, { 棉花: 2 }, { alt: 1 });
 add('药瓶', { k: 'mat', lv: 1, t: 0, sell: 1 });
@@ -350,7 +372,7 @@ for (let t = 0; t < 4; t++) {
   eq(GEMS[t] + '项链', { slot: 'neck', t, lv: jlv, st: { pow: J }, sell: semiSell(jm) * 2 }); R(GEMS[t] + '项链', 'craft', jlv, jm);
   eq(GEMS[t] + '戒指', { slot: 'ring', t, lv: jlv, st: { acc: J * 2, hp: J * 5 }, sell: semiSell(jm) * 2 }); R(GEMS[t] + '戒指', 'craft', jlv, jm);
   // 工具
-  ['镐', '采集刀', '锄头', '熔炉', '锻锤', '针', '刻刀', '厨锅'].forEach(tn => {
+  ['镐', '采集刀', '斧头', '鱼竿', '锄头', '熔炉', '锻锤', '针', '刻刀', '厨锅'].forEach(tn => {
     const id = METALS[t] + tn, m = { [METALS[t] + '锭']: 3, [WOODS[t] + '板']: 1 };
     add(id, { k: 'tool', tool: tn, t, lv: TIERLV[t], sell: semiSell(m) * 2 }); R(id, 'smith', TIERLV[t], m);
   });
@@ -359,12 +381,21 @@ for (let t = 0; t < 4; t++) {
 eq('狼王獠牙', { slot: 'neck', t: 0, lv: 12, st: { pow: 3, acc: 6 }, sell: 200, uniq: 1 });
 eq('腐根之戒', { slot: 'ring', t: 1, lv: 22, st: { leech: 1 }, sell: 500, uniq: 1, note: '每次攻击回复 1 生命' });
 eq('霜心项链', { slot: 'neck', t: 2, lv: 32, st: { mp: 60, dmgRed: 5 }, sell: 1000, uniq: 1, note: '受到伤害 −5%' });
+// 怪物材料和珍珠做的饰品
+[['狼牙护符', 'neck', 0, 8, { pow: 2, acc: 4 }, { 狼牙: 5, 粗皮革: 1 }], ['蛛丝戒指', 'ring', 1, 18, { acc: 8, hp: 20 }, { 蛛丝: 5, 银锭: 1 }],
+ ['珍珠项链', 'neck', 1, 20, { mp: 40, pow: 4 }, { 珍珠: 2, 银锭: 2 }], ['冰晶项链', 'neck', 2, 28, { pow: 7, dr: 2 }, { 冰晶: 5, 金锭: 1 }],
+ ['黑珍珠戒指', 'ring', 3, 35, { acc: 20, hp: 60 }, { 黑珍珠: 1, 金锭: 2 }], ['熔核戒指', 'ring', 3, 38, { pow: 9, acc: 16 }, { 熔岩核心: 5, 精金锭: 1 }]]
+  .forEach(([id, slot, t, lv, st, m]) => { eq(id, { slot, t, lv, st, sell: semiSell(m) * 2 }); R(id, 'craft', lv, m); });
 eq('炎魔之心', { slot: 'neck', t: 3, lv: 40, st: { dmgUp: 8 }, sell: 2000, uniq: 1, note: '伤害 +8%' });
 
 // 食物
 [['烤肉', 1, { 生肉: 1 }, 30], ['烤土豆', 3, { 土豆: 2 }, 40], ['面包', 5, { 小麦: 3 }, 50], ['肉汤', 8, { 生肉: 1, 土豆: 2 }, 70],
  ['炖菜', 10, { 生肉: 1, 卷心菜: 2 }, 85], ['香煎肉排', 15, { 生肉: 2 }, 120], ['番茄肉酱面', 15, { 生肉: 1, 小麦: 2, 番茄: 2 }, 120, { acc: 3 }, '精准 +3%'],
  ['南瓜派', 20, { 南瓜: 2, 小麦: 2 }, 165, { dr: 2 }, '减伤 +2%'], ['烤上等肉', 25, { 上等生肉: 1 }, 190], ['辣烤肉串', 25, { 上等生肉: 2, 辣椒: 1 }, 225, { dmg: 3 }, '伤害 +3%'],
+ ['烤鱼', 1, { 小河鲫: 1 }, 32], ['鳟鱼汤', 8, { 鳟鱼: 1, 土豆: 1 }, 75], ['蘑菇炖菜', 12, { 蘑菇: 2, 生肉: 1 }, 100], ['香煎鲈鱼', 15, { 鲈鱼: 1 }, 125],
+ ['蜂蜜面包', 18, { 野蜂蜜: 1, 小麦: 2 }, 150, { spd: 2 }, '攻击间隔 −2%'], ['盐烤鲑鱼', 20, { 银鳞鲑: 1, 岩盐: 1 }, 165, { acc: 3 }, '精准 +3%'],
+ ['冰鳕浓汤', 25, { 冰鳕: 1, 卷心菜: 1 }, 205, { dr: 2 }, '减伤 +2%'], ['灯笼鱼刺身', 30, { 灯笼鱼: 2 }, 290, { spd: 3 }, '攻击间隔 −3%'],
+ ['熔岩烤鳗', 35, { 熔岩鳗: 1, 岩盐: 1, 辣椒: 1 }, 345, { dmg: 4 }, '伤害 +4%'], ['龙鳞鱼宴', 39, { 龙鳞鱼: 2, 金苹果: 1 }, 430, { dmg: 4, dr: 4 }, '伤害 +4%，减伤 +4%'],
  ['金苹果派', 30, { 金苹果: 1, 小麦: 3 }, 300, { spd: 3 }, '攻击间隔 −3%'], ['炭烤肉排', 35, { 上等生肉: 2 }, 330], ['龙果盛宴', 35, { 上等生肉: 2, 龙果: 1 }, 390, { dmg: 5, dr: 3 }, '伤害 +5%，减伤 +3%']]
   .forEach(([id, lv, m, heal, buff, bd]) => { add(id, { k: 'food', lv, t: tierOf(lv), heal, buff, bd, sell: Math.max(1, Math.round(semiSell(m) * 1.2)) }); R(id, 'cook', lv, m); });
 // 药水
@@ -374,6 +405,7 @@ eq('炎魔之心', { slot: 'neck', t: 3, lv: 40, st: { dmgUp: 8 }, sell: 2000, u
  ['中型魔力药水', 23, { 霜叶草: 2 }, { mp: 80 }, '回复 80 魔力'], ['工匠药剂', 29, { 火焰花: 1, 小麦: 2 }, { b: 'craft', v: 5, c: 500, per: 'act' }, '生活技能 5% 几率双倍产出，500 次动作'],
  ['大型生命药水', 30, { 火焰花: 2 }, { hpPct: 50 }, '回复 50% 生命'], ['坚韧药剂', 32, { 墓地苔: 2, 南瓜: 1 }, { b: 'dr', v: 5, c: 300, per: 'hit' }, '减伤 +5%，300 次受击'],
  ['大型魔力药水', 33, { 墓地苔: 2 }, { mp: 150 }, '回复 150 魔力'], ['迅捷药剂', 36, { 墓地苔: 2, 辣椒: 1 }, { b: 'spd', v: 5, c: 300, per: 'atk' }, '攻击间隔 −5%，300 次攻击'],
+ ['树脂药膏', 14, { 树脂: 2, 宁神草: 1 }, { hpPct: 28 }, '回复 28% 生命'], ['学徒灵药', 24, { 鱼油: 1, 银叶草: 1 }, { b: 'xp', v: 5, sec: 1800 }, '全部经验 +5%，30 分钟'],
  ['特级生命药水', 39, { 风暴草: 2 }, { hpPct: 70 }, '回复 70% 生命'], ['学者药剂', 40, { 风暴草: 2, 金苹果: 1 }, { b: 'xp', v: 10, sec: 1800 }, '全部经验 +10%，30 分钟']]
   .forEach(([id, lv, m, fx, d]) => { add(id, { k: 'pot', lv, t: tierOf(lv), fx, d, sell: Math.max(1, Math.round(semiSell(m) * 1.2)) }); R(id, 'craft', lv, Object.assign({}, m), { bottle: 1 }); });
 
@@ -403,7 +435,7 @@ const BOSSQ = [40, 30, 20, 8, 2];
 const SHOP = [
   { id: '土豆种子', p: 5 }, { id: '小麦种子', p: 10 }, { id: '卷心菜种子', p: 30, boss: 1 }, { id: '番茄种子', p: 60, boss: 2 }, { id: '南瓜种子', p: 100, boss: 2 },
   { id: '辣椒种子', p: 200, boss: 3 }, { id: '金苹果种子', p: 400, boss: 3 }, { id: '龙果种子', p: 800, boss: 3 }, { id: '药瓶', p: 2 },
-  ...['镐', '采集刀', '锄头', '熔炉', '锻锤', '针', '刻刀', '厨锅'].map(t => ({ id: '铜' + t, p: 50 })),
+  ...['镐', '采集刀', '斧头', '鱼竿', '锄头', '熔炉', '锻锤', '针', '刻刀', '厨锅'].map(t => ({ id: '铜' + t, p: 50 })),
 ];
 const PLOTP = [500, 2000, 8000, 20000, 50000];
 
@@ -420,6 +452,9 @@ const ACH = [
   ['生活', '第一桶金', '累计卖出 10,000 金币的物品', s => s.st.sold >= 10000, 1000],
   ['生活', '大师工匠', '任意一项生活技能 40 级', s => ['mine', 'gath', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook'].some(k => lvOf(s.sk[k]) >= 40), 10000, '大师'],
   ['生活', '万事通', '八项开放的生活技能全部 40 级', s => ['mine', 'gath', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook'].every(k => lvOf(s.sk[k]) >= 40), 0, '万事通'],
+  ['生活', '渔夫', '钓到 1,000 条鱼', s => FISH.reduce((a, [f]) => a + (s.st.made[f] || 0), 0) >= 1000, 2000],
+  ['生活', '伐木工', '砍下 1,000 根木头', s => WOODS.reduce((a, w) => a + (s.st.made[w] || 0), 0) >= 1000, 2000],
+  ['生活', '勤勉', '完成 30 个每日委托', s => (s.st.quests || 0) >= 30, 3000, '勤勉'],
   ['生活', '丰收', '累计收获 1,000 份作物', s => s.st.harvest >= 1000, 3000],
   ['装备', '精益求精', '做出第一件精良品质装备', s => s.st.bestCraftQ >= 2, 1000],
   ['装备', '史诗之作', '做出第一件史诗品质装备', s => s.st.bestCraftQ >= 3, 5000],
@@ -428,6 +463,25 @@ const ACH = [
 ].map(([g, n, d, f, gold, title]) => ({ g, n, d, f, gold, title }));
 
 function lvOf(xp) { let L = 1; while (L < MAXLV && xp >= XP[L + 1]) L++; return L; }
+
+// ===== 更新公告：每次发新版本都在最前面加一条 =====
+const NOTES = [
+  { v: '0.6', d: '2026-12-16', t: '钓鱼、伐木和大量新物品', items: [
+    '新增生活技能「伐木」：橡木、枫木、紫杉木、白蜡木改由伐木获得，会掉树脂和鸟巢。老存档的伐木等级按原来的采集等级同步，并送一把铜斧头。',
+    '新增生活技能「钓鱼」：8 种鱼（小河鲫到龙鳞鱼），偶尔钓到珍珠、黑珍珠和药瓶。角色 5 级解锁，老存档已解锁农耕的直接开放，并送一根铜鱼竿。',
+    '新材料：岩盐（采矿 6 级）、蘑菇（采集 12 级）、野蜂蜜（采集 18 级）、木炭、鱼油；四张地图的怪物各掉一种材料：狼牙、蛛丝、冰晶、熔岩核心。',
+    '新配方：10 道新菜（烤鱼、盐烤鲑鱼、龙鳞鱼宴等）、树脂药膏、学徒灵药、6 件新饰品（狼牙护符、珍珠项链、熔核戒指等）；木炭可以代替煤炼铁锭、秘银锭、精金锭。',
+    '新增每日委托：每天 3 个任务，完成领金币，全部领完再给额外奖励。主页会显示进度。',
+    '新增统计页：击杀、金币、钓鱼、伐木等数据和各怪物击杀数。',
+    '背包扩容改到背包页，每次 +20 格（花费金币）。',
+    '点开任何物品都能看到它从哪来、能做什么；地图页显示每张图的掉落。',
+    '新增 3 个成就：渔夫、伐木工、勤勉。'] },
+  { v: '0.5', d: '2026-12-15', t: '界面大改', items: [
+    '背包改成图标格子，点格子查看详情、使用、出售、穿戴。',
+    '全部物品和技能都有了图标。',
+    '主页显示当前在做的事；战斗有伤害飘字、受击抖动；地图移到单独的选择地图页。'] },
+];
+const GAME_VER = NOTES[0].v;
 
 
 
@@ -508,6 +562,18 @@ return {
   string: C('M8 5H24V8.5H8ZM8 23.5H24V27H8Z', WD) + C('M10.5 8.5H21.5V23.5H10.5Z') + L('M10.5 10.5H21.5M10.5 12.5H21.5M10.5 14.5H21.5M10.5 16.5H21.5M10.5 18.5H21.5M10.5 20.5H21.5', '#000', 0.5, 0.3) + L('M12 9.5V22.5', '#fff', 0.9, 0.5) + `<path d="M21.5 18C26 19 28 23 26.5 29" fill="none" stroke="currentColor" stroke-width="1.2"/>`,
   bottle: `<path d="M12.5 4.5H19.5V10.5C24 12.5 26 16 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 16 8 12.5 12.5 10.5Z" fill="#cfe8f033" stroke="${OL}" stroke-width="1.1"/><path d="M12.5 4.5H19.5V10.5C24 12.5 26 16 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 16 8 12.5 12.5 10.5Z" fill="none" stroke="#dff4ff" stroke-width=".7" stroke-opacity=".7"/>` + L('M9.5 17C9 19 9 22 10.5 24.5', '#fff', 1.2, 0.7) + C('M12 1.5H20V5H12Z', '#a8743f'),
   potion: `<path d="M12.5 4.5H19.5V10.5C24 12.5 26 16 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 16 8 12.5 12.5 10.5Z" fill="#cfe8f02a" stroke="${OL}" stroke-width="1.1"/>` + `<path d="M6.4 18H25.6C25.9 18.6 26 19.3 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 19.3 6.1 18.6 6.4 18Z" fill="currentColor"/><path d="M6.4 18H25.6C25.9 18.6 26 19.3 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 19.3 6.1 18.6 6.4 18Z" fill="url(#gS)"/>` + L('M6.6 18H25.4', '#fff', 0.8, 0.6) + `<circle cx="13" cy="23" r="1.2" fill="#fff" opacity=".55"/><circle cx="18.5" cy="21" r=".8" fill="#fff" opacity=".55"/><circle cx="17" cy="25.5" r=".6" fill="#fff" opacity=".5"/>` + L('M9.5 15C9 17 9 21 10.5 24.5', '#fff', 1.2, 0.6) + C('M12 1.5H20V5H12Z', '#a8743f') + spark(23, 9, 0.6),
+  rod: T('M4 30L26 3', '#8a5a32', 1.6) + L('M5 28.5L25 4', '#fff', 0.5, 0.4) + F('M3.2 27.6L7.6 22.4L9.2 23.8L4.8 29Z', WRAP) + O(9.8, 21.5, 2.4) + L('M26 3C28.5 9 28.5 16 27 22', '#e8e2d8', 0.7, 0.9) + L('M27 22V25', '#e8e2d8', 0.7, 0.9) + C('M25.8 25H28.2L27 28Z', '#d0463a'),
+  fish: C('M3 16C7 9.5 13 7.5 18.5 8.5C22.5 9.2 25 12 26.5 14L30 10.5V21.5L26.5 18C25 20 22.5 22.8 18.5 23.5C13 24.5 7 22.5 3 16Z') + F('M3 16C7 22.5 13 24.5 18.5 23.5C22.5 22.8 25 20 26.5 18', 'none') + `<path d="M5 16.8C9 21 14 22.6 18.5 22C22 21.5 24.5 19.5 26 17.6" fill="#ffffff22"/>` + C('M13 9C14.5 6 17.5 5 20 5.5L18.5 8.8Z') + `<circle cx="8.6" cy="14.4" r="1.5" fill="#fff"/><circle cx="8.9" cy="14.4" r=".8" fill="${OL}"/>` + L('M12.5 12.5C11.5 14.5 11.5 17.5 12.5 19.5', '#000', 0.8, 0.35) + L('M15.5 14L17.5 15.5M15.5 17L17.5 18.5M19 13.5L21 15M19 16.5L21 18', '#fff', 0.6, 0.4),
+  pearl: `<path d="M3 21C3 14 9 11 16 11S29 14 29 21C26 26 6 26 3 21Z" fill="#8a7a6a" stroke="${OL}" stroke-width="1.1"/><path d="M5 20C8 15 24 15 27 20" fill="none" stroke="#c9b8a6" stroke-width="1"/>` + O(16, 18.5, 5.2) + `<circle cx="14" cy="16.6" r="1.6" fill="#fff" opacity=".85"/>` + spark(23.5, 9.5, 0.7),
+  resin: C('M16 3C12 9 8 13.5 8 19C8 24 11.5 28 16 28S24 24 24 19C24 13.5 20 9 16 3Z') + `<path d="M12 18C12 21.5 13.5 24 16 25" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>` + O(20, 21, 1.2, '#00000033'),
+  salt: C('M3 27L9 15L13 19L17 9L22 17L25 13L29 27Z', '#f2eee8') + `<path d="M9 15L11 27M17 9L15.5 27M22 17L21 27" stroke="#c9c0b4" stroke-width=".8"/>` + spark(17.5, 12.5, 0.6) + spark(10, 19, 0.4),
+  mushroom: C('M12.5 18H19.5L20.5 28.5H11.5Z', '#efe6d6') + C('M3 18C3 9.5 9 4.5 16 4.5S29 9.5 29 18C24 19.5 8 19.5 3 18Z') + `<circle cx="10" cy="11" r="1.8" fill="#fff" opacity=".85"/><circle cx="18" cy="8.5" r="1.4" fill="#fff" opacity=".85"/><circle cx="22.5" cy="13" r="1.6" fill="#fff" opacity=".85"/><circle cx="14.5" cy="14" r="1.1" fill="#fff" opacity=".85"/>`,
+  honey: C('M7 12H25V24C25 27 22 29 16 29S7 27 7 24Z', '#e9e4da55') + `<path d="M7.4 15H24.6V24C24.6 26.8 21.6 28.6 16 28.6S7.4 26.8 7.4 24Z" fill="currentColor"/><path d="M7.4 15H24.6V24C24.6 26.8 21.6 28.6 16 28.6S7.4 26.8 7.4 24Z" fill="url(#gS)"/>` + C('M6 8H26V12.5H6Z', '#c98d5a') + L('M8 10.2H24', '#000', 0.6, 0.3) + `<path d="M12 15V18.5C12 19.5 13.5 19.5 13.5 18.5V15M18 15V20C18 21 19.5 21 19.5 20V15" fill="currentColor" stroke="${OL}" stroke-width=".6"/>` + L('M10 18V25', '#fff', 1, 0.5),
+  nest: C('M2.5 17C3 25 9 28.5 16 28.5S29 25 29.5 17C24 19.5 8 19.5 2.5 17Z', '#8a6a3a') + L('M4 19L12 24M9 18.5L18 26M15 19L24 25.5M21 18.5L28 22M4 22L10 18.5M12 26L22 18.5M20 27L28 19', '#3d2a14', 0.8, 0.6) + `<ellipse cx="11.5" cy="15.5" rx="3.2" ry="3.8" fill="#eef0f2" stroke="${OL}" stroke-width="1"/><ellipse cx="17.5" cy="14.5" rx="3.2" ry="3.8" fill="#d8e8f0" stroke="${OL}" stroke-width="1"/><ellipse cx="22" cy="16.2" rx="2.8" ry="3.3" fill="#eef0f2" stroke="${OL}" stroke-width="1"/>` + `<circle cx="16.4" cy="13" r=".9" fill="#fff"/>`,
+  fang: C('M9 4C14 4 20 6 22.5 11C25 16 24.5 23 20 29C20 22 17.5 16 13 12.5C10.5 10.5 8.5 7.5 9 4Z') + L('M12 6.5C16 7.5 19.5 10 21 13.5', '#fff', 1, 0.6) + C('M7 3H12V7H7Z', '#8a6a4a'),
+  crystal: C('M9 26L7 13L12 5L16 12L15 26Z') + C('M15 26L16 9L20.5 2.5L24 9L21 26Z') + C('M21 26L22.5 15L26 12L28 17L25.5 26Z') + F('M5 26H28V29H5Z', '#c9d6e0') + L('M18.5 5L18 23M10.5 9L10.5 23', '#fff', 0.8, 0.6) + spark(25.5, 5.5, 0.6),
+  core: `<circle cx="16" cy="16" r="12.5" fill="currentColor" opacity=".25"/>` + O(16, 16, 9.5, '#2a1410') + `<path d="M10 14C12 10 15 12 16 9C18 13 21 11 22.5 15C21 19 18 18 16 22.5C14 18.5 11.5 19.5 10 14Z" fill="url(#gF)"/>` + L('M8.5 12C9.5 9.5 11.5 8 13.5 7.4', '#fff', 1, 0.5) + spark(25, 7, 0.6),
+  fishplate: `<ellipse cx="16" cy="22" rx="14.5" ry="6" fill="#e9e1d4" stroke="${OL}" stroke-width="1.1"/><ellipse cx="16" cy="21" rx="10.5" ry="4" fill="#d4c8b5"/>` + C('M4 18C7 13.5 11 12 16 12.6C19.5 13 21.5 15 23 16.4L27.5 13V23L23 20C21.5 21.5 19.5 23 16 23.4C11 24 7 22.5 4 18Z') + L('M10 16L12 20M14 15L16 20.5M18 15.5L19.5 20', '#000', 0.9, 0.35) + `<circle cx="7.6" cy="17" r="1" fill="#fff"/>` + L('M12 8C11 6.5 13 5.5 12 4M18 8C17 6.5 19 5.5 18 4', '#e8e2d8', 1, 0.6),
   // 食物
   steak: `<ellipse cx="16" cy="22" rx="14" ry="6" fill="#e9e1d4" stroke="${OL}" stroke-width="1.1"/><ellipse cx="16" cy="21" rx="10" ry="4" fill="#d4c8b5"/>` + C('M7 18.5C6 13.5 11 10 17 10.5S26.5 14.5 25.5 18.5C24.5 22 9 23 7 18.5Z') + L('M11 14.5L13 17M15 13L17 16M19 13L21 16', '#000', 0.9, 0.35) + `<ellipse cx="11" cy="13.6" rx="2" ry="1" fill="#f5e0c8" opacity=".85"/>` + L('M12 7C11 5.5 13 4.5 12 3M17 7C16 5.5 18 4.5 17 3', '#e8e2d8', 1, 0.6),
   bread: C('M3.5 20C3.5 12.5 9 8 16 8S28.5 12.5 28.5 20C28.5 23 26 25 23 25H9C6 25 3.5 23 3.5 20Z') + F('M3.5 20C3.5 12.5 9 8 16 8S28.5 12.5 28.5 20C28.5 23 26 25 23 25H9C6 25 3.5 23 3.5 20Z', '#ffffff10') + L('M9 13L11 16.5M14.5 11L16 15M20 11.5L21 15.5', '#f8e6b8', 1.4, 0.9) + L('M6 16C7 13 9 11 11.5 10', '#fff', 1, 0.45),
@@ -535,9 +601,9 @@ const COL = {
   土豆: '#c9a26b', 小麦: '#e8c35a', 卷心菜: '#9ccf6a', 番茄: '#e0503a', 南瓜: '#e88a2a', 辣椒: '#d6302a', 金苹果: '#f2c14e', 龙果: '#e04a9a',
 };
 const SKILLICON = { hp: ['heart', '#e0524a'], mp: ['drop', '#4f8fd9'], def: ['shield', '#a7b0ba'], spd: ['wing', '#e8d27a'], acc: ['target', '#e8873a'],
-  mel: ['sword', '#c8ccd2'], rng: ['bow', '#b07a44'], mag: ['staff', '#b58cff'], mine: ['pick', '#a7b0ba'], gath: ['knife', '#9cc46a'], farm: ['sprout', '#7fbf6a'],
+  mel: ['sword', '#c8ccd2'], rng: ['bow', '#b07a44'], mag: ['staff', '#b58cff'], mine: ['pick', '#a7b0ba'], gath: ['knife', '#9cc46a'], wood: ['axe', '#b0773f'], fish: ['rod', '#5aa0d8'], farm: ['sprout', '#7fbf6a'],
   ref: ['furnace', '#9a7a6a'], smith: ['hammer', '#a7b0ba'], sew: ['needle', '#dfe6ee'], craft: ['chisel', '#c9a24a'], cook: ['pot', '#8a8f96'], enh: ['star', '#f2c14e'] };
-const TOOLG = { 镐: 'pick', 采集刀: 'knife', 锄头: 'hoe', 熔炉: 'furnace', 锻锤: 'hammer', 针: 'needle', 刻刀: 'chisel', 厨锅: 'pot' };
+const TOOLG = { 镐: 'pick', 采集刀: 'knife', 斧头: 'axe', 鱼竿: 'rod', 锄头: 'hoe', 熔炉: 'furnace', 锻锤: 'hammer', 针: 'needle', 刻刀: 'chisel', 厨锅: 'pot' };
 const SLOTG = { head: 'helm', body: 'chest', legs: 'legs', hands: 'gloves', feet: 'boots', neck: 'neck', ring: 'ring' };
 const POTC = { 生命: '#e0403a', 魔力: '#3f7fe0', 力量: '#e8873a', 精准: '#7fbf6a', 工匠: '#a8743f', 坚韧: '#9aa3ad', 迅捷: '#f2d24e', 学者: '#b58cff' };
 
@@ -560,11 +626,13 @@ function iconOf(id) {
     else g = SLOTG[it.slot];
     const byCls = { head: { hun: 'cap', mag: 'hood' }, body: { hun: 'vest', mag: 'robe' }, feet: { mag: 'shoes' } };
     if (!it.uniq && byCls[it.slot] && byCls[it.slot][it.cls]) g = byCls[it.slot][it.cls];
-    if (['neck', 'ring'].includes(it.slot) && !it.uniq) c = prefixCol(id);
+    if (['neck', 'ring'].includes(it.slot) && !it.uniq) c = { 狼牙护符: '#efe6d6', 蛛丝戒指: '#e4e8ee', 珍珠项链: '#f4eef8', 冰晶项链: '#8fd0e6', 黑珍珠戒指: '#3a3450', 熔核戒指: '#ff6a2e' }[id] || prefixCol(id);
+    if (id === '狼牙护符') g = 'neck';
   } else if (it.k === 'tool') { g = TOOLG[it.tool]; c = prefixCol(id); }
   else if (it.k === 'seed') { g = 'seed'; c = COL[it.crop] || '#7fbf6a'; }
   else if (it.k === 'food') {
-    if (/盛宴/.test(id)) { g = 'feast'; c = COL.龙果; }
+    if (/鱼|鳗|鲑|鳕|鲈|鳟/.test(id)) { g = /汤/.test(id) ? 'bowl' : /宴/.test(id) ? 'feast' : 'fishplate'; c = /汤/.test(id) ? '#d9c9a8' : /宴/.test(id) ? '#c8553a' : /熔岩/.test(id) ? '#a8402a' : /刺身/.test(id) ? '#f08a6a' : '#c9884a'; }
+    else     if (/盛宴/.test(id)) { g = 'feast'; c = COL.龙果; }
     else if (/串/.test(id)) { g = 'skewer'; c = '#a8452a'; }
     else if (/派/.test(id)) { g = 'pie'; c = /苹果/.test(id) ? COL.金苹果 : COL.南瓜; }
     else if (/面包/.test(id)) { g = 'bread'; c = '#d9a450'; }
@@ -588,6 +656,19 @@ function iconOf(id) {
     else if (id.endsWith('皮')) { g = 'hide'; c = prefixCol(id); }
     else if (id.includes('肉')) { g = 'meat'; c = id.startsWith('上等') ? '#d0463a' : '#b5553a'; }
     else if (id === '羽毛') { g = 'feather'; c = '#e9e4da'; }
+    else if (it.fish) { g = 'fish'; c = { 小河鲫: '#9aa38a', 鳟鱼: '#b08a6a', 鲈鱼: '#6a8a6a', 银鳞鲑: '#c8d0da', 冰鳕: '#a8d8ee', 灯笼鱼: '#6a7aa8', 熔岩鳗: '#d0502a', 龙鳞鱼: '#3fbf9a' }[id]; }
+    else if (id === '珍珠' || id === '黑珍珠') { g = 'pearl'; c = id === '珍珠' ? '#f4eef8' : '#3a3450'; }
+    else if (id === '树脂') { g = 'resin'; c = '#e8a030'; }
+    else if (id === '木炭') { g = 'coal'; }
+    else if (id === '岩盐') { g = 'salt'; }
+    else if (id === '蘑菇') { g = 'mushroom'; c = '#c8402a'; }
+    else if (id === '野蜂蜜') { g = 'honey'; c = '#f2b02e'; }
+    else if (id === '鸟巢') { g = 'nest'; c = '#8a6a3a'; }
+    else if (id === '鱼油') { g = 'bottle'; }
+    else if (id === '狼牙') { g = 'fang'; c = '#efe6d6'; }
+    else if (id === '蛛丝') { g = 'string'; c = '#eef0f4'; }
+    else if (id === '冰晶') { g = 'crystal'; c = '#9fdcf0'; }
+    else if (id === '熔岩核心') { g = 'core'; c = '#ff6a2e'; }
     else if (id === '弓弦') { g = 'string'; c = '#e4d6b0'; }
     else if (id === '药瓶') g = 'bottle';
     else if ({ 小麦: 1, 土豆: 1, 卷心菜: 1, 南瓜: 1, 辣椒: 1, 金苹果: 1, 龙果: 1 }[id]) { g = { 小麦: 'wheat', 土豆: 'potato', 卷心菜: 'cabbage', 南瓜: 'pumpkin', 辣椒: 'chili', 金苹果: 'apple', 龙果: 'dragonfruit' }[id]; c = COL[id]; }
@@ -635,14 +716,15 @@ function newState(name, cls) {
   for (const k in SKILLS) sk[k] = 0;
   sk.hp = XP[10]; sk.char = 0;
   const s = {
-    ver: SAVE_VER, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
+    ver: SAVE_VER, seenVer: GAME_VER, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
     inv: {}, bag: [], eq: {}, uid: 1, bagExt: 0,
     act: { type: 'fight', map: 0, target: '巨鼠' }, maps: 1, mapKills: {},
-    unl: { cook: false, mine: false, gath: false, ref: false, smith: false, sew: false, craft: false, farm: false },
+    unl: { cook: false, mine: false, gath: false, wood: false, fish: false, ref: false, smith: false, sew: false, craft: false, farm: false },
     flow: 0, st: { kills: 0, elite: 0, boss: {}, sold: 0, harvest: 0, bestCraftQ: -1, legend: false, flawless: false, made: {} },
     ach: {}, title: '', farm: { plots: [null, null], bought: 0 },
     set: { eat: 50, hpPot: 30, mpPot: 25, skills: [], autoBoss: false },
     buff: { food: null, pots: {} }, lastBackup: Date.now(), cloudT: 0,
+    daily: null,
   };
   return s;
 }
@@ -659,7 +741,7 @@ function startChar(name, cls) {
 }
 
 // ===== 背包 =====
-const bagCap = () => 60 + S.bagExt * 10;
+const bagCap = () => 60 + S.bagExt * 20;
 function bagUsed() { return Object.keys(S.inv).filter(k => S.inv[k] > 0).length + S.bag.length; }
 function canAdd(id) { return (S.inv[id] > 0) || bagUsed() < bagCap(); }
 function give(id, n = 1) {
@@ -722,6 +804,42 @@ function sellEq(u) {
 function sellItem(id, n) {
   n = Math.min(n, S.inv[id] || 0); if (n <= 0) return;
   const p = ITEMS[id].sell * n; take(id, n); S.gold += p; S.st.sold += p; bump(); checkAch();
+}
+
+// ===== 每日委托 =====
+function dayKey() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function genDaily() {
+  const L = charLv(), qs = [];
+  const mons = MONS.filter(m => m.r === 'n' && m.m < S.maps && m.lv <= L + 4);
+  const m = pick(mons.length ? mons : MONS.filter(x => x.m === 0 && x.r === 'n').slice(0, 2));
+  const kn = 20 + 10 * rnd(0, 3);
+  qs.push({ type: 'kill', id: m.n, n: kn, have: 0, gold: Math.round(kn * (m.gold[0] + m.gold[1]) / 2 * 1.5) });
+  const gs = ['mine', 'gath', 'wood', 'fish'].filter(k => S.unl[k]).flatMap(k => GATHER[k].filter(g => g.lv <= lv(k)).map(g => ({ k, ...g })));
+  if (gs.length) { const g = pick(gs.slice(-4)), n = 40 + 20 * rnd(0, 3); qs.push({ type: 'get', id: g.id, n, have: 0, gold: Math.round(n * (6 + g.lv * 1.2)) }); }
+  const rs = RECIPES.filter(r => S.unl[r.sk] && r.lv <= lv(r.sk) && ITEMS[r.out].k !== 'eq' && ITEMS[r.out].k !== 'tool');
+  if (rs.length) { const r = pick(rs.slice(-6)), n = 10 + 5 * rnd(0, 3); qs.push({ type: 'make', id: r.out, n, have: 0, gold: Math.round(n * (15 + r.lv * 3)) }); }
+  if (qs.length < 3) { const m2 = pick(MONS.filter(x => x.r === 'n' && x.m < S.maps && x.lv <= L + 8 && x.n !== m.n)) || m; const n = m2 === m ? 30 : 20; qs.push({ type: 'kill', id: m2.n, n, have: 0, gold: Math.round(n * (m2.gold[0] + m2.gold[1]) / 2 * 1.5) }); }
+  S.daily = { day: dayKey(), q: qs, bonus: false };
+}
+function checkDaily() { if (S && (!S.daily || S.daily.day !== dayKey())) { genDaily(); bump(); } }
+function qEvent(type, id, n) {
+  if (!S.daily) return;
+  for (const q of S.daily.q) if (q.type === type && q.id === id && !q.claimed && q.have < q.n) {
+    q.have = Math.min(q.n, q.have + n);
+    if (q.have >= q.n) { log(`委托完成：${QTXT[type]} ${q.id} ×${q.n}，去「委托」页领奖励。`, 'up'); toast('委托完成，可以领奖励了'); bump(); }
+  }
+}
+const QTXT = { kill: '击败', get: '收集', make: '制作' };
+function claimQuest(i) {
+  const q = S.daily && S.daily.q[i]; if (!q || q.claimed || q.have < q.n) return;
+  q.claimed = true; S.gold += q.gold; S.st.goldEarned = (S.st.goldEarned || 0) + q.gold; S.st.quests = (S.st.quests || 0) + 1;
+  log(`领取委托奖励：${fmt(q.gold)} 金币。`, 'win');
+  if (!S.daily.bonus && S.daily.q.every(x => x.claimed)) {
+    S.daily.bonus = true; const b = 500 + charLv() * 100, sd = pick(MAPS.slice(0, S.maps).flatMap(m => m.seeds));
+    S.gold += b; give(sd, 3); log(`今日委托全部完成！额外奖励 ${fmt(b)} 金币和 3 颗${sd}。`, 'up'); toast('今日委托全部完成！');
+  }
+  bump(); checkAch();
 }
 
 // ===== 属性计算 =====
@@ -788,10 +906,10 @@ function addXp(k, n) {
 const FLOW = [
   { fb: 2, goal: '打倒 5 只怪', done: s => s.st.kills >= 5, unlock: ['cook'], gift: ['铜厨锅'], msg: '解锁了烹饪：把打怪掉的生肉烤成烤肉，可以在战斗中自动回血。' },
   { fb: 3, goal: '烤 10 份肉', done: s => (s.st.made['烤肉'] || 0) >= 10, msg: '很好！角色升到 3 级会解锁采矿和采集。' },
-  { goal: '角色升到 3 级', done: () => charLv() >= 3, unlock: ['mine', 'gath'], gift: ['铜镐', '铜采集刀'], msg: '解锁了采矿和采集，送你一把铜镐和一把铜采集刀。' },
-  { fb: 4, goal: '挖 20 块铜矿石、采 20 根橡木', done: s => (s.st.made['铜矿石'] || 0) >= 20 && (s.st.made['橡木'] || 0) >= 20, unlock: ['ref', 'smith', 'sew', 'craft'], gift: ['铜熔炉', '铜锻锤', '铜针', '铜刻刀'], msg: '解锁了精炼、锻造、缝纫、制作。把矿石炼成锭，再做一件护甲吧。' },
+  { goal: '角色升到 3 级', done: () => charLv() >= 3, unlock: ['mine', 'gath', 'wood'], gift: ['铜镐', '铜采集刀', '铜斧头'], msg: '解锁了采矿、采集和伐木，送你铜镐、铜采集刀和铜斧头。' },
+  { fb: 4, goal: '挖 20 块铜矿石、砍 20 根橡木', done: s => (s.st.made['铜矿石'] || 0) >= 20 && (s.st.made['橡木'] || 0) >= 20, unlock: ['ref', 'smith', 'sew', 'craft'], gift: ['铜熔炉', '铜锻锤', '铜针', '铜刻刀'], msg: '解锁了精炼、锻造、缝纫、制作。把矿石炼成锭，再做一件护甲吧。' },
   { fb: 5, goal: '做出第一件 T1 护甲', done: s => s.st.firstArmor, msg: '护甲在「装备」页穿上。角色 5 级会解锁农耕。' },
-  { goal: '角色升到 5 级', done: () => charLv() >= 5, unlock: ['farm'], gift: ['铜锄头'], seeds: 5, msg: '解锁了农耕，送你 5 颗土豆种子。田里的作物按真实时间生长，关掉页面也会长。' },
+  { goal: '角色升到 5 级', done: () => charLv() >= 5, unlock: ['farm', 'fish'], gift: ['铜锄头', '铜鱼竿'], seeds: 5, msg: '解锁了农耕和钓鱼，送你 5 颗土豆种子和一根铜鱼竿。田里的作物按真实时间生长，关掉页面也会长。' },
   { fb: 8, goal: '种下第一块地', done: s => s.farm.plots.some(p => p), msg: '角色 10 级后，可以挑战晨风草原的精英和首领。' },
   { goal: '角色升到 10 级', done: () => charLv() >= 10, msg: '击败灰鬃狼王可以解锁低语森林。15 级就能换 T2 装备了。' },
 ];
@@ -799,6 +917,7 @@ function checkFlow() {
   while (S.flow < FLOW.length && (FLOW[S.flow].done(S) || (FLOW[S.flow].fb && charLv() >= FLOW[S.flow].fb))) {
     const f = FLOW[S.flow];
     (f.unlock || []).forEach(k => (S.unl[k] = true));
+    if (f.unlock && S.daily && S.daily.q.every(q => !q.have && !q.claimed)) genDaily();
     (f.gift || []).forEach(id => give(id, 1));
     if (f.seeds) give('土豆种子', f.seeds);
     log(f.msg, 'sys'); toast(f.msg);
@@ -958,7 +1077,7 @@ function die() {
   if (foods[0]) take(foods[0], 1);
   log(`你被${md.n}打倒了${foods[0] ? `，丢失 1 份${foods[0]}` : ''}。10 秒后复活。`, 'bad');
   if (OFF) OFF.deaths++;
-  F.mob = null; F.respawn = F.t + 10; F.hp = 0; F.ses.deaths++; fx('p', 'dead');
+  F.mob = null; F.respawn = F.t + 10; F.hp = 0; F.ses.deaths++; S.st.deaths = (S.st.deaths || 0) + 1; fx('p', 'dead');
   if (S.act.boss) { S.act.boss = false; log('首领战失败，回到普通战斗。', 'sys'); bump(); }
 }
 function kill() {
@@ -970,6 +1089,7 @@ function kill() {
   const drops = [];
   if (Math.random() < 0.4) { give(HIDES[mp.hide], mult); drops.push(HIDES[mp.hide]); }
   if (Math.random() < 0.3) { give(mp.meat, mult); drops.push(mp.meat); }
+  if (Math.random() < 0.15) { give(MONMAT[md.m], mult); drops.push(MONMAT[md.m]); }
   if (mp.feather && Math.random() < 0.2) { const n = rnd(2, 4) * mult; give('羽毛', n); drops.push('羽毛×' + n); }
   mp.seeds.forEach(s => { if (Math.random() < 0.03) { give(s, mult); drops.push(s); } });
   if (md.r === 'e') { S.st.elite++; if (Math.random() < 0.03) dropGear(md.m, drops); }
@@ -981,7 +1101,8 @@ function kill() {
     if (S.maps < md.m + 2 && md.m < 3) { S.maps = md.m + 2; log(`解锁了新地图：${MAPS[md.m + 1].n}。`, 'up'); toast(`解锁新地图：${MAPS[md.m + 1].n}`); }
     S.act.boss = false; bump();
   }
-  F.ses.kills++; F.ses.gold += g; F.ses.xp += md.xp;
+  F.ses.kills++; F.ses.gold += g; F.ses.xp += md.xp; S.st.goldEarned = (S.st.goldEarned || 0) + g; qEvent('kill', md.n, 1);
+  S.st.mk = S.st.mk || {}; S.st.mk[md.n] = (S.st.mk[md.n] || 0) + 1;
   fx('m', 'kill', g);
   log(`你打倒了${md.n}，获得 ${md.xp} 角色经验、${g} 金币${drops.length ? '，' + drops.join('、') : ''}。`, 'win');
   F.mob = null; F.spawn = F.t + 1.5;
@@ -1079,9 +1200,18 @@ function perform(a) {
     let n = Math.random() < Math.floor(L / 10) * 0.02 ? 2 : 1;
     if (craftB && Math.random() < craftB / 100) n *= 2;
     give(a.id, n); S.st.made[a.id] = (S.st.made[a.id] || 0) + n;
-    addXp(a.sk, 5 + 3 * g.lv); AS.n += n; AS.xp += 5 + 3 * g.lv; fx('a', 'gain', n, a.id);
+    addXp(a.sk, 5 + 3 * g.lv); qEvent('get', a.id, n); AS.n += n; AS.xp += 5 + 3 * g.lv; fx('a', 'gain', n, a.id);
     if (a.sk === 'mine' && Math.random() < 0.02) { const t = rnd(0, ITEMS[a.id].t); give(GEMS[t] + '原石'); log(`你挖到了一块${GEMS[t]}原石！`, 'up'); }
     if (a.sk === 'gath' && ITEMS[a.id + '种子'] && Math.random() < 0.02) { give(a.id + '种子'); log(`你找到了一颗${a.id}种子。`, 'up'); }
+    if (a.sk === 'wood') {
+      if (Math.random() < 0.04) { give('树脂'); fx('a', 'gain', 1, '树脂'); }
+      if (Math.random() < 0.01) { give('鸟巢'); log('你在树上找到了一个鸟巢！', 'up'); }
+    }
+    if (a.sk === 'fish') {
+      if (L >= 30 && Math.random() < 0.01) { give('黑珍珠'); log('你钓到了一颗黑珍珠！', 'up'); }
+      else if (L >= 10 && Math.random() < 0.02) { give('珍珠'); log('你钓到了一颗珍珠！', 'up'); }
+      if (Math.random() < 0.03) { give('药瓶'); fx('a', 'gain', 1, '药瓶'); }
+    }
     checkFlow();
     return;
   }
@@ -1097,7 +1227,7 @@ function perform(a) {
     const p = [0, 15 + over * 2, 3 + over, 0.5 + over * 0.2];
     let q = 0, x = Math.random() * 100;
     if (x < p[3]) q = 3; else if (x < p[3] + p[2]) q = 2; else if (x < p[3] + p[2] + p[1]) q = 1;
-    giveEq(r.out, q); AS.n++; fx('a', 'gain', 1, (q ? QUAL[q].n + ' ' : '') + r.out);
+    giveEq(r.out, q); qEvent('make', r.out, 1); AS.n++; fx('a', 'gain', 1, (q ? QUAL[q].n + ' ' : '') + r.out);
     if (q > S.st.bestCraftQ) S.st.bestCraftQ = q;
     if (['head', 'body', 'legs', 'hands', 'feet'].includes(it.slot)) S.st.firstArmor = true;
     log(`你做出了${q ? QUAL[q].n + '品质的' : ''}${r.out}。`, q >= 2 ? 'up' : '');
@@ -1106,7 +1236,7 @@ function perform(a) {
     let n = r.n;
     if (a.sk === 'ref' && Math.random() < Math.floor(L / 10) * 0.05) n++;
     if (craftB && Math.random() < craftB / 100) n *= 2;
-    give(r.out, n); AS.n += n; fx('a', 'gain', n, r.out);
+    give(r.out, n); qEvent('make', r.out, n); AS.n += n; fx('a', 'gain', n, r.out);
   }
   S.st.made[r.out] = (S.st.made[r.out] || 0) + 1;
   checkFlow();
@@ -1153,7 +1283,9 @@ function buyBag() { const n = S.bagExt + 1, p = 1000 * n * n; if (S.gold < p) re
 // ===== 使用物品 =====
 function useItem(id) {
   const it = ITEMS[id]; if (!has(id)) return;
-  if (it.k === 'food') {
+  if (id === '鸟巢') {
+    take(id); give('羽毛', 5); const sd = pick(MAPS.slice(0, S.maps).flatMap(m => m.seeds)); give(sd); log(`你打开鸟巢，得到 5 根羽毛和 1 颗${sd}。`, 'up');
+  } else if (it.k === 'food') {
     const st = stats(); take(id); if (F) F.hp = Math.min(st.maxHp, (F.hp || 0) + it.heal);
     if (it.buff) S.buff.food = { id, until: nowT() + 600000 };
     log(`你吃了${id}。`, 'heal');
@@ -1202,9 +1334,9 @@ function actLabel() {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let VIEW = null, PAGE = 'fight', renderedV = -1, pressing = false, lastRender = 0;
-const LIFE = ['mine', 'gath', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook', 'enh'];
+const LIFE = ['mine', 'gath', 'wood', 'fish', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook', 'enh'];
 const COMBAT = ['hp', 'mp', 'def', 'spd', 'acc', 'mel', 'rng', 'mag'];
-const LOCKMSG = { cook: '打倒 5 只怪后解锁', mine: '角色 3 级解锁', gath: '角色 3 级解锁', ref: '完成采矿采集目标后解锁', smith: '完成采矿采集目标后解锁', sew: '完成采矿采集目标后解锁', craft: '完成采矿采集目标后解锁', farm: '角色 5 级解锁', enh: '即将开放' };
+const LOCKMSG = { cook: '打倒 5 只怪后解锁', mine: '角色 3 级解锁', gath: '角色 3 级解锁', wood: '角色 3 级解锁', fish: '角色 5 级解锁', ref: '完成采矿采集目标后解锁', smith: '完成采矿采集目标后解锁', sew: '完成采矿采集目标后解锁', craft: '完成采矿采集目标后解锁', farm: '角色 5 级解锁', enh: '即将开放' };
 
 document.body.insertAdjacentHTML('afterbegin', iconDefs());
 const iw = (id, inner, sk) => `<div class="iw"><span class="ib">${sk ? skIcon(id) : iconOf(id)}</span><div>${inner}</div></div>`;
@@ -1220,14 +1352,14 @@ function navHtml() {
       <span class="nm">${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && SKILLS[k].g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
   };
   const pg = (p, n) => `<button class="pg${PAGE === p ? ' on' : ''}" data-a="page" data-v="${p}">${n}</button>`;
-  return `<div class="grp">${pg('fight', '主页')}${pg('maps', '地图')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('set', '存档与设置')}</div>
+  return `<div class="grp">${pg('fight', '主页')}${pg('maps', '地图')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('daily', '每日委托')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('stats', '统计')}${pg('notes', '更新公告')}${pg('set', '存档与设置')}</div>
   <h3>战斗技能</h3><div class="grp sks">${COMBAT.map(sk).join('')}</div>
   <h3>生活技能</h3><div class="grp sks">${LIFE.map(sk).join('')}</div>`;
 }
 
 function render() {
   if (!S) return;
-  const tb = $('#tabbar'); if (tb) tb.innerHTML = [['fight', '主页'], ['skills', '技能'], ['bag', '背包'], ['gear', '装备'], ['more', '更多']].map(([p, n]) => `<button class="${PAGE === p || (p === 'fight' && PAGE === 'maps') || (p === 'skills' && (SKILLS[PAGE] || PAGE === 'combat')) || (p === 'more' && ['shop', 'ach', 'set'].includes(PAGE)) ? 'on' : ''}" data-a="page" data-v="${p}">${n}</button>`).join('');
+  const tb = $('#tabbar'); if (tb) tb.innerHTML = [['fight', '主页'], ['skills', '技能'], ['bag', '背包'], ['gear', '装备'], ['more', '更多']].map(([p, n]) => `<button class="${PAGE === p || (p === 'fight' && PAGE === 'maps') || (p === 'skills' && (SKILLS[PAGE] || PAGE === 'combat')) || (p === 'more' && ['shop', 'ach', 'set', 'daily', 'stats', 'notes'].includes(PAGE)) ? 'on' : ''}" data-a="page" data-v="${p}">${n}</button>`).join('');
   renderedV = S._v; lastRender = Date.now();
   $('#nav').innerHTML = navHtml();
   const P = PAGES[PAGE] || PAGES.fight;
@@ -1272,7 +1404,9 @@ PAGES.fight = () => {
   <div class="card logc"><div class="ch"><h2>战斗记录</h2></div><div id="log2">${logHtml()}</div></div>`
   : S.act && S.act.type === 'do' ? workPanel(S.act)
   : `<div class="card idle"><h2>现在空闲</h2><p>选一张地图和要打的怪物，角色就会一直挂机打下去。也可以去「技能」练采矿、采集这些生活技能。</p><div class="row"><button class="btn hot" data-a="page" data-v="maps">选择地图</button><button class="btn" data-a="page" data-v="skills">生活技能</button></div></div>`;
-  return `<section class="fight">${arena}
+  const D = S.daily, dqd = D ? D.q.filter(q => q.have >= q.n && !q.claimed).length : 0;
+  const dcard = D ? `<button class="card dq" data-a="page" data-v="daily"><span>${skIcon('enh')}每日委托</span><span>${D.q.map(q => `<i class="${q.claimed ? 'c' : q.have >= q.n ? 'r' : ''}">${QTXT[q.type]}${q.id} ${q.have}/${q.n}</i>`).join('')}</span>${dqd ? `<b>${dqd} 个可领奖</b>` : ''}</button>` : '';
+  return `<section class="fight">${arena}${dcard}
   <div class="card"><div class="ch"><h2>补给</h2><span class="tag">生命低于 ${S.set.eat}% 自动进食</span></div>
     <div class="chips">${Object.keys(S.inv).filter(k => (ITEMS[k].k === 'food' || ITEMS[k].k === 'pot') && S.inv[k] > 0).map(k => `<span class="chip">${mi(k)}${k} <b data-cnt="${k}">${fmt(S.inv[k])}</b></span>`).join('') || '<span class="note">背包里没有食物。去烹饪做一些吧。</span>'}</div>
   </div></section>`;
@@ -1289,9 +1423,11 @@ PAGES.maps = () => {
     ${a && a.boss ? '<span class="tag boss">首领战中</span>' : kills >= 30 || (S.st.boss[cur] || 0) > 0 ? `<button class="btn sm hot" data-a="boss" data-v="${cur}">挑战首领</button>` : `<span class="tag">再打 ${30 - kills} 只出现首领</span>`}</div>
     <div class="list">${mons.map(m => { const A = (m.lv + 8) * (m.lv + 64), on = a && a.map === cur && a.target === m.n;
       return `<div class="it mon ${m.r}${on ? ' on' : ''}"><div><b>${m.n}</b> <small>${m.lv} 级 · <span class="t-${m.type}">${TYPEN[m.type]}</span>${m.r === 'e' ? ' · 精英' : m.r === 'b' ? ' · 首领' : ''}</small>
-        <p>生命 ${m.hp} · 伤害 1–${m.max}</p><p>你命中 ${Math.round(hitChance(st.accR, A) * 100)}% · 它命中 ${Math.round(hitChance(A, st.defR) * 100)}%</p></div>
+        <p>生命 ${m.hp} · 伤害 1–${m.max} · 金币 ${m.gold[0]}–${m.gold[1]} · 经验 ${m.xp}</p><p>你命中 ${Math.round(hitChance(st.accR, A) * 100)}% · 它命中 ${Math.round(hitChance(A, st.defR) * 100)}%${(S.st.mk || {})[m.n] ? ' · 已击杀 ' + fmt(S.st.mk[m.n]) : ''}</p></div>
         ${m.r === 'b' ? '' : `<button class="btn sm${on ? ' on' : ''}" data-a="target" data-v="${cur}|${m.n}">${on ? '正在打' : '只打它'}</button>`}</div>`; }).join('')}</div>
     <div class="row"><button class="btn${a && a.map === cur && !a.target && !a.boss ? ' on' : ''}" data-a="target" data-v="${cur}|">${a && a.map === cur && !a.target && !a.boss ? '正在随机打本图怪物' : '随机打本图怪物'}</button></div>
+    <div class="drops"><b>本图掉落</b>${[[HIDES[MAPS[cur].hide], '40%'], [MAPS[cur].meat, '30%'], [MONMAT[cur], '15%'], ...(MAPS[cur].feather ? [['羽毛', '20%']] : []), ...MAPS[cur].seeds.map(x => [x, '3%'])].map(([x, p]) => `<span>${mi(x)}${x} <small>${p}</small></span>`).join('')}
+    <p class="note">精英：掉落翻 3 倍，3% 掉本阶装备。首领：掉落翻 5 倍，必掉一件本阶装备，5% 掉独特饰品「${MAPS[cur].uniq}」。</p></div>
     <p class="note">克制：近战克远程，远程克魔法，魔法克近战（伤害 ×1.15 / ×0.85）。你是${TYPEN[st.type]}。</p>
   </div></section>`;
 };
@@ -1340,7 +1476,8 @@ function skCard(k) {
   const lk = isLocked(k), g = SKILLS[k].g;
   return `<button class="skc${lk ? ' lk' : ''}" data-a="page" data-v="${g === 'c' ? 'combat' : k}"><span>${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
 }
-PAGES.more = () => `<section><h1>更多</h1><div class="grid">${[['shop', '商店'], ['ach', '成就'], ['set', '存档与设置'], ['combat', '战斗技能与职业']].map(([p, n]) => `<button class="skc" data-a="page" data-v="${p}"><span>${n}</span></button>`).join('')}</div></section>`;
+PAGES.more = () => { const dq = S.daily ? S.daily.q.filter(q => q.have >= q.n && !q.claimed).length : 0;
+  return `<section><h1>更多</h1><div class="grid">${[['notes', '更新公告', 'tome', '#ffb08f', '当前 v' + GAME_VER], ['daily', '每日委托', 'star', '#f2c14e', dq ? dq + ' 个可领奖' : '今日 ' + (S.daily ? S.daily.q.filter(q => q.claimed).length : 0) + ' / 3'], ['shop', '商店', 'ingot', '#f2c14e', ''], ['ach', '成就', 'target', '#e8873a', `${ACH.filter(a => S.ach[a.n]).length} / ${ACH.length}`], ['stats', '统计', 'tome', '#8a9ab0', ''], ['combat', '战斗技能与职业', 'sword', '#c8ccd2', ''], ['set', '存档与设置', 'gem', '#7fd6ee', '']].map(([p, n, g, c, sub]) => `<button class="skc${p === 'daily' && dq ? ' hot' : ''}" data-a="page" data-v="${p}"><span><svg class="ic" viewBox="0 0 32 32" style="color:${c}"><use href="#g-${g}"/></svg>${n}</span><small>${sub}</small></button>`).join('')}</div></section>`; };
 
 // ----- 战斗技能页 -----
 PAGES.combat = () => {
@@ -1427,15 +1564,16 @@ PAGES.bag = () => {
   for (const k of order) if (BAGTAB === 'all' || BAGTAB === k) body += sec(k, nm[k], inv.filter(i => kindOf(i) === k).sort((a, b) => ITEMS[a].lv - ITEMS[b].lv).map(cell).join(''));
   return `<section><h1>背包 <small>${bagUsed()} / ${bagCap()} 格 · ${fmt(S.gold)} 金币</small></h1>
   <div class="ftabs">${BAGTABS.map(([k, n]) => `<button class="${BAGTAB === k ? 'on' : ''}" data-a="bagtab" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="bagx"><div><b>背包 ${bagUsed()} / ${bagCap()} 格</b><small>扩容一次 +20 格，花费 ${fmt(1000 * (S.bagExt + 1) ** 2)} 金币</small></div><button class="btn${S.gold >= 1000 * (S.bagExt + 1) ** 2 ? ' hot' : ''}" data-a="bagext">扩容</button></div>
   ${body || '<p class="note">这里是空的。</p>'}
   <p class="note">点格子查看详情、使用或出售。材料同种无限堆叠，装备每件占 1 格。</p></section>`;
 };
 function itemModal(i) {
   const it = ITEMS[i], n = S.inv[i] || 0; if (!n) return;
-  const d = it.k === 'food' ? `回复 ${it.heal} 生命${it.bd ? '，' + it.bd : ''}` : it.k === 'pot' ? it.d : it.k === 'seed' ? `种在农田里，${it.grow} 分钟长成${it.crop}` : it.k === 'tool' ? `${SKILLS[Object.keys(SKILLS).find(k => SKILLS[k].tool === it.tool)]?.n || ''}工具，放在背包里自动生效` : '材料';
-  const use = ['food', 'pot'].includes(it.k);
+  const d = it.k === 'food' ? `回复 ${it.heal} 生命${it.bd ? '，' + it.bd : ''}` : it.k === 'pot' ? it.d : it.k === 'seed' ? `种在农田里，${it.grow} 分钟长成${it.crop}` : it.k === 'tool' ? `${SKILLS[Object.keys(SKILLS).find(k => SKILLS[k].tool === it.tool)]?.n || ''}工具，放在背包里自动生效，等阶越高动作越快` : it.note || (it.fish ? '鱼，可以拿去烹饪' : '材料');
+  const use = ['food', 'pot'].includes(it.k) || i === '鸟巢';
   modal(`<div class="iw"><span class="ib big">${iconOf(i)}</span><div><h2>${i}</h2><p class="note">${it.lv} 级 · 有 ${fmt(n)} 个 · 单价 ${it.sell} 金币</p></div></div>
-    <p>${d}</p>
+    <p>${d}</p>${srcHtml(i)}
     <div class="row">${use ? '<button class="btn hot" data-m="use">使用</button>' : ''}${it.k !== 'tool' ? `<button class="btn" data-m="1">卖 1</button>${n >= 10 ? '<button class="btn" data-m="10">卖 10</button>' : ''}<button class="btn" data-m="all">全卖（${fmt(n * it.sell)} 金币）</button>` : ''}<button class="btn ghost" data-m="x">关闭</button></div>`,
     m => { if (m === 'use') useItem(i); else if (m === '1' || m === '10') sellItem(i, Math.min(+m, S.inv[i] || 0)); else if (m === 'all') sellItem(i, S.inv[i] || 0); render(); });
 }
@@ -1444,7 +1582,7 @@ function eqModal(u) {
   const cur = S.eq[ITEMS[e.id].slot], price = Math.round(ITEMS[e.id].sell * QUAL[e.q].m);
   modal(`<div class="iw"><span class="ib big">${iconOf(e.id)}</span><div><h2 class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</h2><p class="note">${eqDesc(e)}</p></div></div>
     ${cur ? `<p class="note">现在穿着：<span class="${QUAL[cur.q].c}">${QUAL[cur.q].n} ${cur.id}</span> · ${eqDesc(cur)}</p>` : `<p class="note">这个部位现在空着。</p>`}
-    ${canWear(e) ? '' : '<p class="note">现在还不能穿（等级或职业不符）。</p>'}
+    ${canWear(e) ? '' : '<p class="note">现在还不能穿（等级或职业不符）。</p>'}${srcHtml(e.id)}
     <div class="row">${canWear(e) ? '<button class="btn hot" data-m="eq">穿上</button>' : ''}<button class="btn" data-m="sell">卖 ${fmt(price)} 金币</button><button class="btn ghost" data-m="x">关闭</button></div>`,
     m => { if (m === 'eq') equip(u); else if (m === 'sell') sellEq(u); render(); });
 }
@@ -1459,7 +1597,7 @@ PAGES.gear = () => {
 PAGES.shop = () => `<section><h1>商店 <small>${fmt(S.gold)} 金币</small></h1>
   <div class="card"><h2>购买</h2><div class="list">${SHOP.map(x => { const op = shopOpen(x); return `<div class="it${op ? '' : ' lk'}">${iw(x.id, `<b>${x.id}</b> <small>${fmt(x.p)} 金币 · 有 <b data-cnt="${x.id}">${fmt(S.inv[x.id] || 0)}</b>${op ? '' : ' · 击败' + MAPS[x.boss - 1].n + '首领后上架'}</small>`)}
     <div class="bt"><button class="btn" data-a="buy" data-v="${x.id}|1" ${op ? '' : 'disabled'}>买 1</button>${ITEMS[x.id].k === 'tool' ? '' : `<button class="btn" data-a="buy" data-v="${x.id}|10" ${op ? '' : 'disabled'}>买 10</button>`}</div></div>`; }).join('')}
-  <div class="it"><div><b>背包扩容 +10 格</b> <small>${fmt(1000 * (S.bagExt + 1) ** 2)} 金币</small></div><button class="btn" data-a="bagext">扩容</button></div></div></div>
+  <div class="it"><div><b>背包扩容 +20 格</b> <small>${fmt(1000 * (S.bagExt + 1) ** 2)} 金币</small></div><button class="btn" data-a="bagext">扩容</button></div></div></div>
   <p class="note">卖东西在「背包」页。卖价偏低，打怪是主要的金币来源。</p></section>`;
 PAGES.ach = () => {
   const done = ACH.filter(a => S.ach[a.n]).length;
@@ -1467,6 +1605,67 @@ PAGES.ach = () => {
   <div class="list">${ACH.map(a => `<div class="it${S.ach[a.n] ? ' done' : ''}"><div><b>${a.n}</b> <small>${a.g}</small><p>${a.d}</p></div><small>${[a.gold ? fmt(a.gold) + ' 金币' : '', a.title ? '称号「' + a.title + '」' : ''].filter(Boolean).join('，')}${S.ach[a.n] ? ' · 已达成' : ''}</small></div>`).join('')}</div></section>`;
 };
 PAGES.set = () => setPage();
+
+
+// ----- 物品来源与用途 -----
+function itemSources(id) {
+  const out = [];
+  for (const k in GATHER) { const g = GATHER[k].find(x => x.id === id); if (g) out.push(`${SKILLS[k].n} ${g.lv} 级`); }
+  RECIPES.filter(r => r.out === id).forEach(r => out.push(`${SKILLS[r.sk].n} ${r.lv} 级制作`));
+  MAPS.forEach((m, i) => { if (HIDES[m.hide] === id || m.meat === id || (m.feather && id === '羽毛') || MONMAT[i] === id || m.seeds.includes(id)) out.push(`${m.n}怪物掉落`); if (m.uniq === id) out.push(`${m.n}首领 5% 掉落`); });
+  if (ITEMS[id].k === 'eq' && !ITEMS[id].uniq && !RECIPES.some(r => r.out === id)) out.push('首领和精英掉落');
+  if (SHOP.some(x => x.id === id)) out.push('商店');
+  if (id === '树脂' || id === '鸟巢') out.push('伐木时偶尔获得');
+  if (id === '珍珠' || id === '黑珍珠') out.push('钓鱼时偶尔获得');
+  if (id.endsWith('原石')) out.push('采矿时 2% 几率');
+  if (id.endsWith('种子') && ITEMS[ITEMS[id].crop] && HERBS.some(h => h[0] === ITEMS[id].crop)) out.push('采集草药时 2% 几率');
+  if (id === '药瓶') out.push('钓鱼时 3% 几率');
+  return [...new Set(out)];
+}
+function itemUses(id) {
+  const rs = RECIPES.filter(r => r.mats[id] || (id === '药瓶' && r.bottle));
+  return [...new Set(rs.map(r => r.out))];
+}
+function srcHtml(id) {
+  const so = itemSources(id), us = itemUses(id);
+  return `${so.length ? `<p class="note"><b>来源：</b>${so.join('、')}</p>` : ''}${us.length ? `<p class="note"><b>用途：</b>${us.slice(0, 12).map(u => `${mi(u)}${u}`).join('、')}${us.length > 12 ? ` 等 ${us.length} 种` : ''}</p>` : ''}`;
+}
+
+// ----- 每日委托 -----
+PAGES.daily = () => {
+  checkDaily();
+  const D = S.daily, done = D.q.filter(q => q.claimed).length;
+  return `<section><h1>每日委托 <small>${done} / ${D.q.length} · 每天零点刷新</small></h1>
+  <div class="list">${D.q.map((q, i) => { const ok = q.have >= q.n;
+    return `<div class="it${q.claimed ? ' done' : ok ? ' on' : ''}">${iw(q.type === 'kill' ? '狼牙' : q.id, `<b>${QTXT[q.type]} ${q.id} ×${q.n}</b> <small>奖励 ${fmt(q.gold)} 金币</small>${bar('xp', q.have / q.n * 100)}<p>${q.have} / ${q.n}${q.type === 'kill' ? ' · ' + MAPS[MONS.find(m => m.n === q.id).m].n : ''}</p>`)}
+    ${q.claimed ? '<span class="tag">已领取</span>' : `<button class="btn${ok ? ' hot' : ''}" data-a="claim" data-v="${i}" ${ok ? '' : 'disabled'}>${ok ? '领奖励' : '进行中'}</button>`}</div>`; }).join('')}</div>
+  <div class="card"><p>三个委托都领完，额外奖励 <b>${fmt(500 + charLv() * 100)} 金币</b>和 3 颗种子。${D.bonus ? '今天已经拿到了。' : ''}</p><p class="note">委托按你当前的等级和已解锁的内容生成，离线挂机的进度也算。</p></div></section>`;
+};
+
+// ----- 更新公告 -----
+const noteHtml = n => `<div class="card"><div class="ch"><h2>v${n.v} · ${n.t}</h2><span class="tag">${n.d}</span></div><ul class="notes">${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+PAGES.notes = () => `<section><h1>更新公告 <small>当前版本 v${GAME_VER}</small></h1>${NOTES.map(noteHtml).join('')}</section>`;
+function showNotes() {
+  if (!S || S.seenVer === GAME_VER) return;
+  S.seenVer = GAME_VER;
+  const n = NOTES[0];
+  modal(`<h2>版本更新 v${n.v}</h2><p class="note">${n.d} · ${n.t}</p><ul class="notes">${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row"><button class="btn hot" data-m="ok">知道了</button><button class="btn ghost" data-m="all">查看全部公告</button></div>`, m => { if (m === 'all') { PAGE = 'notes'; render(); } });
+}
+
+// ----- 统计 -----
+PAGES.stats = () => {
+  const st = S.st, days = Math.max(1, Math.ceil((Date.now() - S.created) / 86400000));
+  const sum = ids => ids.reduce((a, i) => a + (st.made[i] || 0), 0);
+  const rows = [['游戏天数', days + ' 天'], ['角色等级', charLv() + ' 级'], ['击杀怪物', fmt(st.kills)], ['击杀精英', fmt(st.elite)], ['击败首领', fmt(Object.values(st.boss).reduce((a, b) => a + b, 0))], ['倒下次数', fmt(st.deaths || 0)],
+    ['累计获得金币', fmt(st.goldEarned || 0)], ['卖出物品金币', fmt(st.sold)], ['完成委托', fmt(st.quests || 0)], ['收获作物', fmt(st.harvest)], ['钓到的鱼', fmt(sum(FISH.map(f => f[0])))], ['砍下的木头', fmt(sum(WOODS))],
+    ['挖到的矿石', fmt(sum(GATHER.mine.map(g => g.id)))], ['成就', `${ACH.filter(a => S.ach[a.n]).length} / ${ACH.length}`]];
+  const mk = Object.entries(st.mk || {}).sort((a, b) => b[1] - a[1]);
+  const made = Object.entries(st.made).filter(([k]) => RECIPES.some(r => r.out === k)).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  return `<section><h1>统计</h1><div class="card"><div class="stats">${rows.map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>
+  ${mk.length ? `<div class="card"><h2>怪物击杀</h2><div class="list">${mk.map(([n, c]) => `<div class="it mon"><div><b>${n}</b> <small>${MAPS[MONS.find(m => m.n === n).m].n}</small></div><b>${fmt(c)}</b></div>`).join('')}</div></div>` : ''}
+  ${made.length ? `<div class="card"><h2>做得最多的东西</h2><div class="inv">${made.map(([k, c]) => `<div class="cell">${iconOf(k)}<b>${cntFmt(c)}</b><span>${k}</span></div>`).join('')}</div></div>` : ''}
+  <p class="note">怪物击杀从这个版本开始记录。</p></section>`;
+};
 
 // ----- 实时刷新 -----
 function setBar(el, p) { if (el) el.firstElementChild.style.width = Math.max(0, Math.min(100, p)) + '%'; }
@@ -1532,6 +1731,7 @@ const ACTIONS = {
   do: v => { if (startAct(JSON.parse(v))) render(); },
   cskill: v => { const a = S.set.skills, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (a.length >= 3) return ON.toast('最多装备 3 个职业技能，先卸下一个'); a.push(v); } render(); },
   item: v => itemModal(v), itemeq: v => eqModal(+v), bagtab: v => { BAGTAB = v; render(); },
+  claim: v => { claimQuest(+v); render(); },
   equip: v => { equip(+v); render(); }, uneq: v => { unequip(v); render(); },
   selleq: v => { sellEq(+v); render(); },
   sell: v => { const [id, n] = v.split('|'); sellItem(id, n === 'all' ? S.inv[id] : +n); render(); },
@@ -1571,6 +1771,15 @@ function migrate(o) {
   o.ver = SAVE_VER;
   o.set = Object.assign({ eat: 50, hpPot: 30, mpPot: 25, skills: [], autoBoss: false }, o.set || {});
   o.buff = o.buff || { food: null, pots: {} };
+  if (o.daily === undefined) o.daily = null;
+  // 第二版：新增伐木、钓鱼。木头从采集移到伐木，伐木经验按原采集经验同步
+  for (const k in SKILLS) if (o.sk[k] == null) o.sk[k] = 0;
+  o.unl = o.unl || {};
+  if (o.unl.wood == null) {
+    o.unl.wood = !!o.unl.gath; if (o.unl.gath) { o.sk.wood = Math.max(o.sk.wood || 0, o.sk.gath || 0); o.inv['铜斧头'] = o.inv['铜斧头'] || 1; }
+  }
+  if (o.unl.fish == null) { o.unl.fish = !!o.unl.farm; if (o.unl.farm) o.inv['铜鱼竿'] = o.inv['铜鱼竿'] || 1; }
+  if (o.act && o.act.type === 'do' && o.act.sk === 'gath' && WOODS.includes(o.act.id)) o.act.sk = 'wood';
   o.st = Object.assign({ kills: 0, elite: 0, boss: {}, sold: 0, harvest: 0, bestCraftQ: -1, legend: false, flawless: false, made: {} }, o.st || {});
   return o;
 }
@@ -1752,14 +1961,14 @@ function modal(html, cb) {
   const m = $('#modal'); m.innerHTML = `<div class="box">${html}</div>`; m.hidden = false;
   m.onclick = e => { const b = e.target.closest('[data-m]'); if (!b && e.target !== m) return; m.hidden = true; m.onclick = null; cb && cb(b ? b.dataset.m : null); };
 }
-function showOffline(r) {
+function showOffline(r, after) {
   const h = Math.floor(r.real / 3600e3), mi = Math.round(r.real % 3600e3 / 60000);
   const xs = Object.entries(r.xp).map(([k, v]) => `<li>${k === 'char' ? '角色' : SKILLS[k].n} +${fmt(v)} 经验${r.lv[k] ? `（升到 ${r.lv[k]} 级）` : ''}</li>`).join('');
   const got = Object.entries(r.got).map(([k, v]) => `${k}×${fmt(v)}`).join('、'), used = Object.entries(r.used).map(([k, v]) => `${k}×${fmt(v)}`).join('、');
   modal(`<h2>离线了 ${h ? h + ' 小时 ' : ''}${mi} 分钟</h2><p class="note">按 70% 效率结算，最多 12 小时。离线时在做：${esc(r.act)}。</p>
   ${r.kills ? `<p>打倒 ${fmt(r.kills)} 只怪，获得 ${fmt(r.gold)} 金币${r.deaths ? `，倒下 ${r.deaths} 次` : ''}。</p>` : ''}
   <ul>${xs || '<li>没有获得经验</li>'}</ul>${got ? `<p><b>获得：</b>${got}</p>` : ''}${used ? `<p><b>消耗：</b>${used}</p>` : ''}${r.stopped ? '<p class="note">中途因为材料不够或背包满了停下了。</p>' : ''}
-  <div class="row"><button class="btn" data-m="ok">好的</button></div>`);
+  <div class="row"><button class="btn" data-m="ok">好的</button></div>`, () => after && setTimeout(after, 50));
 }
 function hideBanner() { const b = $('#banner'); if (b) b.hidden = true; }
 function checkBanner() {
@@ -1793,6 +2002,7 @@ function tick() {
   if (!S) return;
   if (dt > 60) { const r = offline(dt * 1000); if (r) showOffline(r); render(); dt = 0; }
   while (dt > 0) { const d = Math.min(0.1, dt); step(d); dt -= d; }
+  if (now - (tick.dq || 0) > 5000) { tick.dq = now; checkDaily(); }
   if (S._v !== renderedV && !pressing && now - lastRender > 400) render();
   if (!document.hidden) live();
   if (now - SAVE.lastLocal > 10000) saveLocal('auto');
@@ -1808,8 +2018,9 @@ async function boot() {
   const rec = await loadLocal();
   if (rec) {
     S = unpack(rec); S._v = 0; resetFight(); showGame();
-    const r = offline(Date.now() - S.t); render(); if (r) showOffline(r);
+    const r = offline(Date.now() - S.t); render(); if (r) showOffline(r, showNotes); else setTimeout(showNotes, 300);
     log(`欢迎回来，${S.name}。`, 'sys');
+
   } else showCreate();
   lastTick = Date.now();
   setInterval(tick, 100);

@@ -75,6 +75,18 @@ return {
   string: C('M8 5H24V8.5H8ZM8 23.5H24V27H8Z', WD) + C('M10.5 8.5H21.5V23.5H10.5Z') + L('M10.5 10.5H21.5M10.5 12.5H21.5M10.5 14.5H21.5M10.5 16.5H21.5M10.5 18.5H21.5M10.5 20.5H21.5', '#000', 0.5, 0.3) + L('M12 9.5V22.5', '#fff', 0.9, 0.5) + `<path d="M21.5 18C26 19 28 23 26.5 29" fill="none" stroke="currentColor" stroke-width="1.2"/>`,
   bottle: `<path d="M12.5 4.5H19.5V10.5C24 12.5 26 16 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 16 8 12.5 12.5 10.5Z" fill="#cfe8f033" stroke="${OL}" stroke-width="1.1"/><path d="M12.5 4.5H19.5V10.5C24 12.5 26 16 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 16 8 12.5 12.5 10.5Z" fill="none" stroke="#dff4ff" stroke-width=".7" stroke-opacity=".7"/>` + L('M9.5 17C9 19 9 22 10.5 24.5', '#fff', 1.2, 0.7) + C('M12 1.5H20V5H12Z', '#a8743f'),
   potion: `<path d="M12.5 4.5H19.5V10.5C24 12.5 26 16 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 16 8 12.5 12.5 10.5Z" fill="#cfe8f02a" stroke="${OL}" stroke-width="1.1"/>` + `<path d="M6.4 18H25.6C25.9 18.6 26 19.3 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 19.3 6.1 18.6 6.4 18Z" fill="currentColor"/><path d="M6.4 18H25.6C25.9 18.6 26 19.3 26 20C26 25.5 21.5 29.5 16 29.5S6 25.5 6 20C6 19.3 6.1 18.6 6.4 18Z" fill="url(#gS)"/>` + L('M6.6 18H25.4', '#fff', 0.8, 0.6) + `<circle cx="13" cy="23" r="1.2" fill="#fff" opacity=".55"/><circle cx="18.5" cy="21" r=".8" fill="#fff" opacity=".55"/><circle cx="17" cy="25.5" r=".6" fill="#fff" opacity=".5"/>` + L('M9.5 15C9 17 9 21 10.5 24.5', '#fff', 1.2, 0.6) + C('M12 1.5H20V5H12Z', '#a8743f') + spark(23, 9, 0.6),
+  rod: T('M4 30L26 3', '#8a5a32', 1.6) + L('M5 28.5L25 4', '#fff', 0.5, 0.4) + F('M3.2 27.6L7.6 22.4L9.2 23.8L4.8 29Z', WRAP) + O(9.8, 21.5, 2.4) + L('M26 3C28.5 9 28.5 16 27 22', '#e8e2d8', 0.7, 0.9) + L('M27 22V25', '#e8e2d8', 0.7, 0.9) + C('M25.8 25H28.2L27 28Z', '#d0463a'),
+  fish: C('M3 16C7 9.5 13 7.5 18.5 8.5C22.5 9.2 25 12 26.5 14L30 10.5V21.5L26.5 18C25 20 22.5 22.8 18.5 23.5C13 24.5 7 22.5 3 16Z') + F('M3 16C7 22.5 13 24.5 18.5 23.5C22.5 22.8 25 20 26.5 18', 'none') + `<path d="M5 16.8C9 21 14 22.6 18.5 22C22 21.5 24.5 19.5 26 17.6" fill="#ffffff22"/>` + C('M13 9C14.5 6 17.5 5 20 5.5L18.5 8.8Z') + `<circle cx="8.6" cy="14.4" r="1.5" fill="#fff"/><circle cx="8.9" cy="14.4" r=".8" fill="${OL}"/>` + L('M12.5 12.5C11.5 14.5 11.5 17.5 12.5 19.5', '#000', 0.8, 0.35) + L('M15.5 14L17.5 15.5M15.5 17L17.5 18.5M19 13.5L21 15M19 16.5L21 18', '#fff', 0.6, 0.4),
+  pearl: `<path d="M3 21C3 14 9 11 16 11S29 14 29 21C26 26 6 26 3 21Z" fill="#8a7a6a" stroke="${OL}" stroke-width="1.1"/><path d="M5 20C8 15 24 15 27 20" fill="none" stroke="#c9b8a6" stroke-width="1"/>` + O(16, 18.5, 5.2) + `<circle cx="14" cy="16.6" r="1.6" fill="#fff" opacity=".85"/>` + spark(23.5, 9.5, 0.7),
+  resin: C('M16 3C12 9 8 13.5 8 19C8 24 11.5 28 16 28S24 24 24 19C24 13.5 20 9 16 3Z') + `<path d="M12 18C12 21.5 13.5 24 16 25" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>` + O(20, 21, 1.2, '#00000033'),
+  salt: C('M3 27L9 15L13 19L17 9L22 17L25 13L29 27Z', '#f2eee8') + `<path d="M9 15L11 27M17 9L15.5 27M22 17L21 27" stroke="#c9c0b4" stroke-width=".8"/>` + spark(17.5, 12.5, 0.6) + spark(10, 19, 0.4),
+  mushroom: C('M12.5 18H19.5L20.5 28.5H11.5Z', '#efe6d6') + C('M3 18C3 9.5 9 4.5 16 4.5S29 9.5 29 18C24 19.5 8 19.5 3 18Z') + `<circle cx="10" cy="11" r="1.8" fill="#fff" opacity=".85"/><circle cx="18" cy="8.5" r="1.4" fill="#fff" opacity=".85"/><circle cx="22.5" cy="13" r="1.6" fill="#fff" opacity=".85"/><circle cx="14.5" cy="14" r="1.1" fill="#fff" opacity=".85"/>`,
+  honey: C('M7 12H25V24C25 27 22 29 16 29S7 27 7 24Z', '#e9e4da55') + `<path d="M7.4 15H24.6V24C24.6 26.8 21.6 28.6 16 28.6S7.4 26.8 7.4 24Z" fill="currentColor"/><path d="M7.4 15H24.6V24C24.6 26.8 21.6 28.6 16 28.6S7.4 26.8 7.4 24Z" fill="url(#gS)"/>` + C('M6 8H26V12.5H6Z', '#c98d5a') + L('M8 10.2H24', '#000', 0.6, 0.3) + `<path d="M12 15V18.5C12 19.5 13.5 19.5 13.5 18.5V15M18 15V20C18 21 19.5 21 19.5 20V15" fill="currentColor" stroke="${OL}" stroke-width=".6"/>` + L('M10 18V25', '#fff', 1, 0.5),
+  nest: C('M2.5 17C3 25 9 28.5 16 28.5S29 25 29.5 17C24 19.5 8 19.5 2.5 17Z', '#8a6a3a') + L('M4 19L12 24M9 18.5L18 26M15 19L24 25.5M21 18.5L28 22M4 22L10 18.5M12 26L22 18.5M20 27L28 19', '#3d2a14', 0.8, 0.6) + `<ellipse cx="11.5" cy="15.5" rx="3.2" ry="3.8" fill="#eef0f2" stroke="${OL}" stroke-width="1"/><ellipse cx="17.5" cy="14.5" rx="3.2" ry="3.8" fill="#d8e8f0" stroke="${OL}" stroke-width="1"/><ellipse cx="22" cy="16.2" rx="2.8" ry="3.3" fill="#eef0f2" stroke="${OL}" stroke-width="1"/>` + `<circle cx="16.4" cy="13" r=".9" fill="#fff"/>`,
+  fang: C('M9 4C14 4 20 6 22.5 11C25 16 24.5 23 20 29C20 22 17.5 16 13 12.5C10.5 10.5 8.5 7.5 9 4Z') + L('M12 6.5C16 7.5 19.5 10 21 13.5', '#fff', 1, 0.6) + C('M7 3H12V7H7Z', '#8a6a4a'),
+  crystal: C('M9 26L7 13L12 5L16 12L15 26Z') + C('M15 26L16 9L20.5 2.5L24 9L21 26Z') + C('M21 26L22.5 15L26 12L28 17L25.5 26Z') + F('M5 26H28V29H5Z', '#c9d6e0') + L('M18.5 5L18 23M10.5 9L10.5 23', '#fff', 0.8, 0.6) + spark(25.5, 5.5, 0.6),
+  core: `<circle cx="16" cy="16" r="12.5" fill="currentColor" opacity=".25"/>` + O(16, 16, 9.5, '#2a1410') + `<path d="M10 14C12 10 15 12 16 9C18 13 21 11 22.5 15C21 19 18 18 16 22.5C14 18.5 11.5 19.5 10 14Z" fill="url(#gF)"/>` + L('M8.5 12C9.5 9.5 11.5 8 13.5 7.4', '#fff', 1, 0.5) + spark(25, 7, 0.6),
+  fishplate: `<ellipse cx="16" cy="22" rx="14.5" ry="6" fill="#e9e1d4" stroke="${OL}" stroke-width="1.1"/><ellipse cx="16" cy="21" rx="10.5" ry="4" fill="#d4c8b5"/>` + C('M4 18C7 13.5 11 12 16 12.6C19.5 13 21.5 15 23 16.4L27.5 13V23L23 20C21.5 21.5 19.5 23 16 23.4C11 24 7 22.5 4 18Z') + L('M10 16L12 20M14 15L16 20.5M18 15.5L19.5 20', '#000', 0.9, 0.35) + `<circle cx="7.6" cy="17" r="1" fill="#fff"/>` + L('M12 8C11 6.5 13 5.5 12 4M18 8C17 6.5 19 5.5 18 4', '#e8e2d8', 1, 0.6),
   // 食物
   steak: `<ellipse cx="16" cy="22" rx="14" ry="6" fill="#e9e1d4" stroke="${OL}" stroke-width="1.1"/><ellipse cx="16" cy="21" rx="10" ry="4" fill="#d4c8b5"/>` + C('M7 18.5C6 13.5 11 10 17 10.5S26.5 14.5 25.5 18.5C24.5 22 9 23 7 18.5Z') + L('M11 14.5L13 17M15 13L17 16M19 13L21 16', '#000', 0.9, 0.35) + `<ellipse cx="11" cy="13.6" rx="2" ry="1" fill="#f5e0c8" opacity=".85"/>` + L('M12 7C11 5.5 13 4.5 12 3M17 7C16 5.5 18 4.5 17 3', '#e8e2d8', 1, 0.6),
   bread: C('M3.5 20C3.5 12.5 9 8 16 8S28.5 12.5 28.5 20C28.5 23 26 25 23 25H9C6 25 3.5 23 3.5 20Z') + F('M3.5 20C3.5 12.5 9 8 16 8S28.5 12.5 28.5 20C28.5 23 26 25 23 25H9C6 25 3.5 23 3.5 20Z', '#ffffff10') + L('M9 13L11 16.5M14.5 11L16 15M20 11.5L21 15.5', '#f8e6b8', 1.4, 0.9) + L('M6 16C7 13 9 11 11.5 10', '#fff', 1, 0.45),
@@ -102,9 +114,9 @@ const COL = {
   土豆: '#c9a26b', 小麦: '#e8c35a', 卷心菜: '#9ccf6a', 番茄: '#e0503a', 南瓜: '#e88a2a', 辣椒: '#d6302a', 金苹果: '#f2c14e', 龙果: '#e04a9a',
 };
 const SKILLICON = { hp: ['heart', '#e0524a'], mp: ['drop', '#4f8fd9'], def: ['shield', '#a7b0ba'], spd: ['wing', '#e8d27a'], acc: ['target', '#e8873a'],
-  mel: ['sword', '#c8ccd2'], rng: ['bow', '#b07a44'], mag: ['staff', '#b58cff'], mine: ['pick', '#a7b0ba'], gath: ['knife', '#9cc46a'], farm: ['sprout', '#7fbf6a'],
+  mel: ['sword', '#c8ccd2'], rng: ['bow', '#b07a44'], mag: ['staff', '#b58cff'], mine: ['pick', '#a7b0ba'], gath: ['knife', '#9cc46a'], wood: ['axe', '#b0773f'], fish: ['rod', '#5aa0d8'], farm: ['sprout', '#7fbf6a'],
   ref: ['furnace', '#9a7a6a'], smith: ['hammer', '#a7b0ba'], sew: ['needle', '#dfe6ee'], craft: ['chisel', '#c9a24a'], cook: ['pot', '#8a8f96'], enh: ['star', '#f2c14e'] };
-const TOOLG = { 镐: 'pick', 采集刀: 'knife', 锄头: 'hoe', 熔炉: 'furnace', 锻锤: 'hammer', 针: 'needle', 刻刀: 'chisel', 厨锅: 'pot' };
+const TOOLG = { 镐: 'pick', 采集刀: 'knife', 斧头: 'axe', 鱼竿: 'rod', 锄头: 'hoe', 熔炉: 'furnace', 锻锤: 'hammer', 针: 'needle', 刻刀: 'chisel', 厨锅: 'pot' };
 const SLOTG = { head: 'helm', body: 'chest', legs: 'legs', hands: 'gloves', feet: 'boots', neck: 'neck', ring: 'ring' };
 const POTC = { 生命: '#e0403a', 魔力: '#3f7fe0', 力量: '#e8873a', 精准: '#7fbf6a', 工匠: '#a8743f', 坚韧: '#9aa3ad', 迅捷: '#f2d24e', 学者: '#b58cff' };
 
@@ -127,11 +139,13 @@ function iconOf(id) {
     else g = SLOTG[it.slot];
     const byCls = { head: { hun: 'cap', mag: 'hood' }, body: { hun: 'vest', mag: 'robe' }, feet: { mag: 'shoes' } };
     if (!it.uniq && byCls[it.slot] && byCls[it.slot][it.cls]) g = byCls[it.slot][it.cls];
-    if (['neck', 'ring'].includes(it.slot) && !it.uniq) c = prefixCol(id);
+    if (['neck', 'ring'].includes(it.slot) && !it.uniq) c = { 狼牙护符: '#efe6d6', 蛛丝戒指: '#e4e8ee', 珍珠项链: '#f4eef8', 冰晶项链: '#8fd0e6', 黑珍珠戒指: '#3a3450', 熔核戒指: '#ff6a2e' }[id] || prefixCol(id);
+    if (id === '狼牙护符') g = 'neck';
   } else if (it.k === 'tool') { g = TOOLG[it.tool]; c = prefixCol(id); }
   else if (it.k === 'seed') { g = 'seed'; c = COL[it.crop] || '#7fbf6a'; }
   else if (it.k === 'food') {
-    if (/盛宴/.test(id)) { g = 'feast'; c = COL.龙果; }
+    if (/鱼|鳗|鲑|鳕|鲈|鳟/.test(id)) { g = /汤/.test(id) ? 'bowl' : /宴/.test(id) ? 'feast' : 'fishplate'; c = /汤/.test(id) ? '#d9c9a8' : /宴/.test(id) ? '#c8553a' : /熔岩/.test(id) ? '#a8402a' : /刺身/.test(id) ? '#f08a6a' : '#c9884a'; }
+    else     if (/盛宴/.test(id)) { g = 'feast'; c = COL.龙果; }
     else if (/串/.test(id)) { g = 'skewer'; c = '#a8452a'; }
     else if (/派/.test(id)) { g = 'pie'; c = /苹果/.test(id) ? COL.金苹果 : COL.南瓜; }
     else if (/面包/.test(id)) { g = 'bread'; c = '#d9a450'; }
@@ -155,6 +169,19 @@ function iconOf(id) {
     else if (id.endsWith('皮')) { g = 'hide'; c = prefixCol(id); }
     else if (id.includes('肉')) { g = 'meat'; c = id.startsWith('上等') ? '#d0463a' : '#b5553a'; }
     else if (id === '羽毛') { g = 'feather'; c = '#e9e4da'; }
+    else if (it.fish) { g = 'fish'; c = { 小河鲫: '#9aa38a', 鳟鱼: '#b08a6a', 鲈鱼: '#6a8a6a', 银鳞鲑: '#c8d0da', 冰鳕: '#a8d8ee', 灯笼鱼: '#6a7aa8', 熔岩鳗: '#d0502a', 龙鳞鱼: '#3fbf9a' }[id]; }
+    else if (id === '珍珠' || id === '黑珍珠') { g = 'pearl'; c = id === '珍珠' ? '#f4eef8' : '#3a3450'; }
+    else if (id === '树脂') { g = 'resin'; c = '#e8a030'; }
+    else if (id === '木炭') { g = 'coal'; }
+    else if (id === '岩盐') { g = 'salt'; }
+    else if (id === '蘑菇') { g = 'mushroom'; c = '#c8402a'; }
+    else if (id === '野蜂蜜') { g = 'honey'; c = '#f2b02e'; }
+    else if (id === '鸟巢') { g = 'nest'; c = '#8a6a3a'; }
+    else if (id === '鱼油') { g = 'bottle'; }
+    else if (id === '狼牙') { g = 'fang'; c = '#efe6d6'; }
+    else if (id === '蛛丝') { g = 'string'; c = '#eef0f4'; }
+    else if (id === '冰晶') { g = 'crystal'; c = '#9fdcf0'; }
+    else if (id === '熔岩核心') { g = 'core'; c = '#ff6a2e'; }
     else if (id === '弓弦') { g = 'string'; c = '#e4d6b0'; }
     else if (id === '药瓶') g = 'bottle';
     else if ({ 小麦: 1, 土豆: 1, 卷心菜: 1, 南瓜: 1, 辣椒: 1, 金苹果: 1, 龙果: 1 }[id]) { g = { 小麦: 'wheat', 土豆: 'potato', 卷心菜: 'cabbage', 南瓜: 'pumpkin', 辣椒: 'chili', 金苹果: 'apple', 龙果: 'dragonfruit' }[id]; c = COL[id]; }

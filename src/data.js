@@ -9,6 +9,7 @@ const SKILLS = {
   hp: { n: '生命', g: 'c' }, mp: { n: '魔力', g: 'c' }, def: { n: '防御', g: 'c' }, spd: { n: '攻速', g: 'c' },
   acc: { n: '命中', g: 'c' }, mel: { n: '近战', g: 'c' }, rng: { n: '远程', g: 'c' }, mag: { n: '魔法', g: 'c' },
   mine: { n: '采矿', g: 'l', tool: '镐', t: 3 }, gath: { n: '采集', g: 'l', tool: '采集刀', t: 3 },
+  wood: { n: '伐木', g: 'l', tool: '斧头', t: 3 }, fish: { n: '钓鱼', g: 'l', tool: '鱼竿', t: 3 },
   farm: { n: '农耕', g: 'l', tool: '锄头' }, ref: { n: '精炼', g: 'l', tool: '熔炉', t: 2 },
   smith: { n: '锻造', g: 'l', tool: '锻锤', t: 3 }, sew: { n: '缝纫', g: 'l', tool: '针', t: 3 },
   craft: { n: '制作', g: 'l', tool: '刻刀', t: 3 }, cook: { n: '烹饪', g: 'l', tool: '厨锅', t: 2.5 },
@@ -59,23 +60,35 @@ const add = (id, o) => (ITEMS[id] = Object.assign({ id, n: id }, o));
 const RAWP = [1, 3, 6, 10], SEMIP = [3, 8, 16, 28], GEMP = [20, 60, 150, 300];
 
 // 采矿
-const ORES = [['铜矿石', 1], ['符文石', 5], ['煤', 10], ['铁矿石', 15], ['银矿石', 20], ['秘银矿石', 25], ['金矿石', 30], ['精金矿石', 35]];
+const ORES = [['铜矿石', 1], ['符文石', 5], ['岩盐', 6], ['煤', 10], ['铁矿石', 15], ['银矿石', 20], ['秘银矿石', 25], ['金矿石', 30], ['精金矿石', 35]];
 ORES.forEach(([n, lv]) => add(n, { k: 'mat', lv, t: tierOf(lv), sell: RAWP[tierOf(lv)] }));
 const GEMS = ['石英', '紫水晶', '蓝宝石', '红宝石'];
 GEMS.forEach((g, t) => { add(g + '原石', { k: 'mat', lv: TIERLV[t], t, sell: GEMP[t] / 2 }); add(g, { k: 'mat', lv: TIERLV[t], t, sell: GEMP[t] }); });
 // 采集
 const WOODS = ['橡木', '枫木', '紫杉木', '白蜡木'], FIBERS = [['亚麻', 3], ['棉花', 17], ['月光棉', 27], ['火绒草', 37]];
 const HERBS = [['宁神草', 5], ['银叶草', 10], ['血棘草', 19], ['霜叶草', 22], ['火焰花', 29], ['墓地苔', 32], ['风暴草', 39]];
+const FORAGE = [['蘑菇', 12], ['野蜂蜜', 18]];
+FORAGE.forEach(([f, lv]) => add(f, { k: 'mat', lv, t: tierOf(lv), sell: RAWP[tierOf(lv)] + 1 }));
+// 钓鱼
+const FISH = [['小河鲫', 1], ['鳟鱼', 8], ['鲈鱼', 15], ['银鳞鲑', 20], ['冰鳕', 25], ['灯笼鱼', 30], ['熔岩鳗', 35], ['龙鳞鱼', 39]];
+FISH.forEach(([f, lv], i) => add(f, { k: 'mat', fish: 1, lv, t: tierOf(lv), sell: [1, 2, 3, 4, 6, 8, 10, 12][i] }));
+add('珍珠', { k: 'mat', lv: 10, t: 1, sell: 40 }); add('黑珍珠', { k: 'mat', lv: 30, t: 3, sell: 160 });
+// 伐木副产物
+add('树脂', { k: 'mat', lv: 1, t: 0, sell: 4 }); add('鸟巢', { k: 'mat', lv: 1, t: 0, sell: 2, note: '在背包里点「使用」打开' });
 WOODS.forEach((w, t) => add(w, { k: 'mat', lv: TIERLV[t], t, sell: RAWP[t] }));
 FIBERS.forEach(([f, lv]) => add(f, { k: 'mat', lv, t: tierOf(lv), sell: RAWP[tierOf(lv)] }));
 HERBS.forEach(([h, lv]) => { add(h, { k: 'mat', lv, t: tierOf(lv), sell: RAWP[tierOf(lv)] }); add(h + '种子', { k: 'seed', lv, t: tierOf(lv), sell: 1, crop: h, grow: Math.round(15 + 75 * (lv - 5) / 34), yld: [2, 4], fx: 10 + 6 * lv }); });
 const GATHER = {
   mine: ORES.map(([id, lv]) => ({ id, lv })),
-  gath: [...WOODS.map((w, t) => ({ id: w, lv: TIERLV[t] })), ...FIBERS.map(([id, lv]) => ({ id, lv })), ...HERBS.map(([id, lv]) => ({ id, lv }))].sort((a, b) => a.lv - b.lv),
+  gath: [...FIBERS.map(([id, lv]) => ({ id, lv })), ...HERBS.map(([id, lv]) => ({ id, lv })), ...FORAGE.map(([id, lv]) => ({ id, lv }))].sort((a, b) => a.lv - b.lv),
+  wood: WOODS.map((w, t) => ({ id: w, lv: TIERLV[t] })),
+  fish: FISH.map(([id, lv]) => ({ id, lv })),
 };
 // 战斗掉落
 const HIDES = ['粗兽皮', '厚兽皮', '雪狼皮', '火蜥皮'], LEATHER = ['粗皮革', '厚皮革', '雪狼皮革', '火蜥皮革'];
 HIDES.forEach((h, t) => add(h, { k: 'mat', lv: TIERLV[t], t, sell: RAWP[t] }));
+const MONMAT = ['狼牙', '蛛丝', '冰晶', '熔岩核心'];
+MONMAT.forEach((m, t) => add(m, { k: 'mat', lv: TIERLV[t], t, sell: [3, 8, 15, 25][t] }));
 add('生肉', { k: 'mat', lv: 1, t: 0, sell: 1 }); add('上等生肉', { k: 'mat', lv: 25, t: 2, sell: 6 }); add('羽毛', { k: 'mat', lv: 1, t: 0, sell: 1 });
 // 农耕
 const CROPS = [['土豆', 1, 5, [3, 6], 15], ['小麦', 5, 10, [3, 6], 40], ['卷心菜', 10, 15, [3, 5], 70], ['番茄', 15, 25, [3, 5], 110], ['南瓜', 20, 40, [2, 4], 160], ['辣椒', 25, 60, [2, 4], 230], ['金苹果', 30, 90, [2, 3], 320], ['龙果', 35, 120, [1, 3], 420]];
@@ -90,6 +103,9 @@ WOODS.forEach((w, t) => { add(w + '板', { k: 'mat', lv: TIERLV[t], t, sell: SEM
 CLOTH.forEach((c, t) => { const [f, lv] = FIBERS[t]; add(c, { k: 'mat', lv, t, sell: SEMIP[t] }); R(c, 'ref', lv, { [f]: 3 }); });
 LEATHER.forEach((l, t) => { add(l, { k: 'mat', lv: TIERLV[t], t, sell: SEMIP[t] }); R(l, 'ref', TIERLV[t], { [HIDES[t]]: 2 }); });
 GEMS.forEach((g, t) => R(g, 'ref', TIERLV[t], { [g + '原石']: 1 }));
+add('木炭', { k: 'mat', lv: 10, t: 0, sell: 2 }); R('木炭', 'ref', 10, { 橡木: 2 });
+R('铁锭', 'ref', 15, { 铁矿石: 1, 木炭: 1 }, { alt: 1 }); R('秘银锭', 'ref', 25, { 秘银矿石: 1, 木炭: 2 }, { alt: 1 }); R('精金锭', 'ref', 35, { 精金矿石: 1, 木炭: 3 }, { alt: 1 });
+add('鱼油', { k: 'mat', lv: 15, t: 1, sell: 8 }); R('鱼油', 'ref', 15, { 鲈鱼: 2 });
 add('弓弦', { k: 'mat', lv: 1, t: 0, sell: 3 });
 R('弓弦', 'sew', 1, { 亚麻: 2 }); R('弓弦', 'sew', 17, { 棉花: 2 }, { alt: 1 });
 add('药瓶', { k: 'mat', lv: 1, t: 0, sell: 1 });
@@ -152,7 +168,7 @@ for (let t = 0; t < 4; t++) {
   eq(GEMS[t] + '项链', { slot: 'neck', t, lv: jlv, st: { pow: J }, sell: semiSell(jm) * 2 }); R(GEMS[t] + '项链', 'craft', jlv, jm);
   eq(GEMS[t] + '戒指', { slot: 'ring', t, lv: jlv, st: { acc: J * 2, hp: J * 5 }, sell: semiSell(jm) * 2 }); R(GEMS[t] + '戒指', 'craft', jlv, jm);
   // 工具
-  ['镐', '采集刀', '锄头', '熔炉', '锻锤', '针', '刻刀', '厨锅'].forEach(tn => {
+  ['镐', '采集刀', '斧头', '鱼竿', '锄头', '熔炉', '锻锤', '针', '刻刀', '厨锅'].forEach(tn => {
     const id = METALS[t] + tn, m = { [METALS[t] + '锭']: 3, [WOODS[t] + '板']: 1 };
     add(id, { k: 'tool', tool: tn, t, lv: TIERLV[t], sell: semiSell(m) * 2 }); R(id, 'smith', TIERLV[t], m);
   });
@@ -161,12 +177,21 @@ for (let t = 0; t < 4; t++) {
 eq('狼王獠牙', { slot: 'neck', t: 0, lv: 12, st: { pow: 3, acc: 6 }, sell: 200, uniq: 1 });
 eq('腐根之戒', { slot: 'ring', t: 1, lv: 22, st: { leech: 1 }, sell: 500, uniq: 1, note: '每次攻击回复 1 生命' });
 eq('霜心项链', { slot: 'neck', t: 2, lv: 32, st: { mp: 60, dmgRed: 5 }, sell: 1000, uniq: 1, note: '受到伤害 −5%' });
+// 怪物材料和珍珠做的饰品
+[['狼牙护符', 'neck', 0, 8, { pow: 2, acc: 4 }, { 狼牙: 5, 粗皮革: 1 }], ['蛛丝戒指', 'ring', 1, 18, { acc: 8, hp: 20 }, { 蛛丝: 5, 银锭: 1 }],
+ ['珍珠项链', 'neck', 1, 20, { mp: 40, pow: 4 }, { 珍珠: 2, 银锭: 2 }], ['冰晶项链', 'neck', 2, 28, { pow: 7, dr: 2 }, { 冰晶: 5, 金锭: 1 }],
+ ['黑珍珠戒指', 'ring', 3, 35, { acc: 20, hp: 60 }, { 黑珍珠: 1, 金锭: 2 }], ['熔核戒指', 'ring', 3, 38, { pow: 9, acc: 16 }, { 熔岩核心: 5, 精金锭: 1 }]]
+  .forEach(([id, slot, t, lv, st, m]) => { eq(id, { slot, t, lv, st, sell: semiSell(m) * 2 }); R(id, 'craft', lv, m); });
 eq('炎魔之心', { slot: 'neck', t: 3, lv: 40, st: { dmgUp: 8 }, sell: 2000, uniq: 1, note: '伤害 +8%' });
 
 // 食物
 [['烤肉', 1, { 生肉: 1 }, 30], ['烤土豆', 3, { 土豆: 2 }, 40], ['面包', 5, { 小麦: 3 }, 50], ['肉汤', 8, { 生肉: 1, 土豆: 2 }, 70],
  ['炖菜', 10, { 生肉: 1, 卷心菜: 2 }, 85], ['香煎肉排', 15, { 生肉: 2 }, 120], ['番茄肉酱面', 15, { 生肉: 1, 小麦: 2, 番茄: 2 }, 120, { acc: 3 }, '精准 +3%'],
  ['南瓜派', 20, { 南瓜: 2, 小麦: 2 }, 165, { dr: 2 }, '减伤 +2%'], ['烤上等肉', 25, { 上等生肉: 1 }, 190], ['辣烤肉串', 25, { 上等生肉: 2, 辣椒: 1 }, 225, { dmg: 3 }, '伤害 +3%'],
+ ['烤鱼', 1, { 小河鲫: 1 }, 32], ['鳟鱼汤', 8, { 鳟鱼: 1, 土豆: 1 }, 75], ['蘑菇炖菜', 12, { 蘑菇: 2, 生肉: 1 }, 100], ['香煎鲈鱼', 15, { 鲈鱼: 1 }, 125],
+ ['蜂蜜面包', 18, { 野蜂蜜: 1, 小麦: 2 }, 150, { spd: 2 }, '攻击间隔 −2%'], ['盐烤鲑鱼', 20, { 银鳞鲑: 1, 岩盐: 1 }, 165, { acc: 3 }, '精准 +3%'],
+ ['冰鳕浓汤', 25, { 冰鳕: 1, 卷心菜: 1 }, 205, { dr: 2 }, '减伤 +2%'], ['灯笼鱼刺身', 30, { 灯笼鱼: 2 }, 290, { spd: 3 }, '攻击间隔 −3%'],
+ ['熔岩烤鳗', 35, { 熔岩鳗: 1, 岩盐: 1, 辣椒: 1 }, 345, { dmg: 4 }, '伤害 +4%'], ['龙鳞鱼宴', 39, { 龙鳞鱼: 2, 金苹果: 1 }, 430, { dmg: 4, dr: 4 }, '伤害 +4%，减伤 +4%'],
  ['金苹果派', 30, { 金苹果: 1, 小麦: 3 }, 300, { spd: 3 }, '攻击间隔 −3%'], ['炭烤肉排', 35, { 上等生肉: 2 }, 330], ['龙果盛宴', 35, { 上等生肉: 2, 龙果: 1 }, 390, { dmg: 5, dr: 3 }, '伤害 +5%，减伤 +3%']]
   .forEach(([id, lv, m, heal, buff, bd]) => { add(id, { k: 'food', lv, t: tierOf(lv), heal, buff, bd, sell: Math.max(1, Math.round(semiSell(m) * 1.2)) }); R(id, 'cook', lv, m); });
 // 药水
@@ -176,6 +201,7 @@ eq('炎魔之心', { slot: 'neck', t: 3, lv: 40, st: { dmgUp: 8 }, sell: 2000, u
  ['中型魔力药水', 23, { 霜叶草: 2 }, { mp: 80 }, '回复 80 魔力'], ['工匠药剂', 29, { 火焰花: 1, 小麦: 2 }, { b: 'craft', v: 5, c: 500, per: 'act' }, '生活技能 5% 几率双倍产出，500 次动作'],
  ['大型生命药水', 30, { 火焰花: 2 }, { hpPct: 50 }, '回复 50% 生命'], ['坚韧药剂', 32, { 墓地苔: 2, 南瓜: 1 }, { b: 'dr', v: 5, c: 300, per: 'hit' }, '减伤 +5%，300 次受击'],
  ['大型魔力药水', 33, { 墓地苔: 2 }, { mp: 150 }, '回复 150 魔力'], ['迅捷药剂', 36, { 墓地苔: 2, 辣椒: 1 }, { b: 'spd', v: 5, c: 300, per: 'atk' }, '攻击间隔 −5%，300 次攻击'],
+ ['树脂药膏', 14, { 树脂: 2, 宁神草: 1 }, { hpPct: 28 }, '回复 28% 生命'], ['学徒灵药', 24, { 鱼油: 1, 银叶草: 1 }, { b: 'xp', v: 5, sec: 1800 }, '全部经验 +5%，30 分钟'],
  ['特级生命药水', 39, { 风暴草: 2 }, { hpPct: 70 }, '回复 70% 生命'], ['学者药剂', 40, { 风暴草: 2, 金苹果: 1 }, { b: 'xp', v: 10, sec: 1800 }, '全部经验 +10%，30 分钟']]
   .forEach(([id, lv, m, fx, d]) => { add(id, { k: 'pot', lv, t: tierOf(lv), fx, d, sell: Math.max(1, Math.round(semiSell(m) * 1.2)) }); R(id, 'craft', lv, Object.assign({}, m), { bottle: 1 }); });
 
@@ -205,7 +231,7 @@ const BOSSQ = [40, 30, 20, 8, 2];
 const SHOP = [
   { id: '土豆种子', p: 5 }, { id: '小麦种子', p: 10 }, { id: '卷心菜种子', p: 30, boss: 1 }, { id: '番茄种子', p: 60, boss: 2 }, { id: '南瓜种子', p: 100, boss: 2 },
   { id: '辣椒种子', p: 200, boss: 3 }, { id: '金苹果种子', p: 400, boss: 3 }, { id: '龙果种子', p: 800, boss: 3 }, { id: '药瓶', p: 2 },
-  ...['镐', '采集刀', '锄头', '熔炉', '锻锤', '针', '刻刀', '厨锅'].map(t => ({ id: '铜' + t, p: 50 })),
+  ...['镐', '采集刀', '斧头', '鱼竿', '锄头', '熔炉', '锻锤', '针', '刻刀', '厨锅'].map(t => ({ id: '铜' + t, p: 50 })),
 ];
 const PLOTP = [500, 2000, 8000, 20000, 50000];
 
@@ -222,6 +248,9 @@ const ACH = [
   ['生活', '第一桶金', '累计卖出 10,000 金币的物品', s => s.st.sold >= 10000, 1000],
   ['生活', '大师工匠', '任意一项生活技能 40 级', s => ['mine', 'gath', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook'].some(k => lvOf(s.sk[k]) >= 40), 10000, '大师'],
   ['生活', '万事通', '八项开放的生活技能全部 40 级', s => ['mine', 'gath', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook'].every(k => lvOf(s.sk[k]) >= 40), 0, '万事通'],
+  ['生活', '渔夫', '钓到 1,000 条鱼', s => FISH.reduce((a, [f]) => a + (s.st.made[f] || 0), 0) >= 1000, 2000],
+  ['生活', '伐木工', '砍下 1,000 根木头', s => WOODS.reduce((a, w) => a + (s.st.made[w] || 0), 0) >= 1000, 2000],
+  ['生活', '勤勉', '完成 30 个每日委托', s => (s.st.quests || 0) >= 30, 3000, '勤勉'],
   ['生活', '丰收', '累计收获 1,000 份作物', s => s.st.harvest >= 1000, 3000],
   ['装备', '精益求精', '做出第一件精良品质装备', s => s.st.bestCraftQ >= 2, 1000],
   ['装备', '史诗之作', '做出第一件史诗品质装备', s => s.st.bestCraftQ >= 3, 5000],
@@ -231,4 +260,23 @@ const ACH = [
 
 function lvOf(xp) { let L = 1; while (L < MAXLV && xp >= XP[L + 1]) L++; return L; }
 
-if (typeof module !== 'undefined') module.exports = { XP, MAXLV, SKILLS, CLASSES, CSKILLS, ITEMS, RECIPES, GATHER, MAPS, MONS, QUAL, BOSSQ, SHOP, PLOTP, ACH, SLOTS, TIERLV, tierOf, lvOf, TYPEN, BEATS, CRAFTSK, METALS, WOODS, GEMS, HIDES, CROPS };
+// ===== 更新公告：每次发新版本都在最前面加一条 =====
+const NOTES = [
+  { v: '0.6', d: '2026-12-16', t: '钓鱼、伐木和大量新物品', items: [
+    '新增生活技能「伐木」：橡木、枫木、紫杉木、白蜡木改由伐木获得，会掉树脂和鸟巢。老存档的伐木等级按原来的采集等级同步，并送一把铜斧头。',
+    '新增生活技能「钓鱼」：8 种鱼（小河鲫到龙鳞鱼），偶尔钓到珍珠、黑珍珠和药瓶。角色 5 级解锁，老存档已解锁农耕的直接开放，并送一根铜鱼竿。',
+    '新材料：岩盐（采矿 6 级）、蘑菇（采集 12 级）、野蜂蜜（采集 18 级）、木炭、鱼油；四张地图的怪物各掉一种材料：狼牙、蛛丝、冰晶、熔岩核心。',
+    '新配方：10 道新菜（烤鱼、盐烤鲑鱼、龙鳞鱼宴等）、树脂药膏、学徒灵药、6 件新饰品（狼牙护符、珍珠项链、熔核戒指等）；木炭可以代替煤炼铁锭、秘银锭、精金锭。',
+    '新增每日委托：每天 3 个任务，完成领金币，全部领完再给额外奖励。主页会显示进度。',
+    '新增统计页：击杀、金币、钓鱼、伐木等数据和各怪物击杀数。',
+    '背包扩容改到背包页，每次 +20 格（花费金币）。',
+    '点开任何物品都能看到它从哪来、能做什么；地图页显示每张图的掉落。',
+    '新增 3 个成就：渔夫、伐木工、勤勉。'] },
+  { v: '0.5', d: '2026-12-15', t: '界面大改', items: [
+    '背包改成图标格子，点格子查看详情、使用、出售、穿戴。',
+    '全部物品和技能都有了图标。',
+    '主页显示当前在做的事；战斗有伤害飘字、受击抖动；地图移到单独的选择地图页。'] },
+];
+const GAME_VER = NOTES[0].v;
+
+if (typeof module !== 'undefined') module.exports = { FISH, MONMAT, XP, MAXLV, SKILLS, CLASSES, CSKILLS, ITEMS, RECIPES, GATHER, MAPS, MONS, QUAL, BOSSQ, SHOP, PLOTP, ACH, SLOTS, TIERLV, tierOf, lvOf, TYPEN, BEATS, CRAFTSK, METALS, WOODS, GEMS, HIDES, CROPS };

@@ -2,9 +2,9 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let VIEW = null, PAGE = 'fight', renderedV = -1, pressing = false, lastRender = 0;
-const LIFE = ['mine', 'gath', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook', 'enh'];
+const LIFE = ['mine', 'gath', 'wood', 'fish', 'farm', 'ref', 'smith', 'sew', 'craft', 'cook', 'enh'];
 const COMBAT = ['hp', 'mp', 'def', 'spd', 'acc', 'mel', 'rng', 'mag'];
-const LOCKMSG = { cook: '打倒 5 只怪后解锁', mine: '角色 3 级解锁', gath: '角色 3 级解锁', ref: '完成采矿采集目标后解锁', smith: '完成采矿采集目标后解锁', sew: '完成采矿采集目标后解锁', craft: '完成采矿采集目标后解锁', farm: '角色 5 级解锁', enh: '即将开放' };
+const LOCKMSG = { cook: '打倒 5 只怪后解锁', mine: '角色 3 级解锁', gath: '角色 3 级解锁', wood: '角色 3 级解锁', fish: '角色 5 级解锁', ref: '完成采矿采集目标后解锁', smith: '完成采矿采集目标后解锁', sew: '完成采矿采集目标后解锁', craft: '完成采矿采集目标后解锁', farm: '角色 5 级解锁', enh: '即将开放' };
 
 document.body.insertAdjacentHTML('afterbegin', iconDefs());
 const iw = (id, inner, sk) => `<div class="iw"><span class="ib">${sk ? skIcon(id) : iconOf(id)}</span><div>${inner}</div></div>`;
@@ -20,14 +20,14 @@ function navHtml() {
       <span class="nm">${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && SKILLS[k].g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
   };
   const pg = (p, n) => `<button class="pg${PAGE === p ? ' on' : ''}" data-a="page" data-v="${p}">${n}</button>`;
-  return `<div class="grp">${pg('fight', '主页')}${pg('maps', '地图')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('set', '存档与设置')}</div>
+  return `<div class="grp">${pg('fight', '主页')}${pg('maps', '地图')}${pg('bag', '背包')}${pg('gear', '装备')}${pg('daily', '每日委托')}${pg('shop', '商店')}${pg('ach', '成就')}${pg('stats', '统计')}${pg('notes', '更新公告')}${pg('set', '存档与设置')}</div>
   <h3>战斗技能</h3><div class="grp sks">${COMBAT.map(sk).join('')}</div>
   <h3>生活技能</h3><div class="grp sks">${LIFE.map(sk).join('')}</div>`;
 }
 
 function render() {
   if (!S) return;
-  const tb = $('#tabbar'); if (tb) tb.innerHTML = [['fight', '主页'], ['skills', '技能'], ['bag', '背包'], ['gear', '装备'], ['more', '更多']].map(([p, n]) => `<button class="${PAGE === p || (p === 'fight' && PAGE === 'maps') || (p === 'skills' && (SKILLS[PAGE] || PAGE === 'combat')) || (p === 'more' && ['shop', 'ach', 'set'].includes(PAGE)) ? 'on' : ''}" data-a="page" data-v="${p}">${n}</button>`).join('');
+  const tb = $('#tabbar'); if (tb) tb.innerHTML = [['fight', '主页'], ['skills', '技能'], ['bag', '背包'], ['gear', '装备'], ['more', '更多']].map(([p, n]) => `<button class="${PAGE === p || (p === 'fight' && PAGE === 'maps') || (p === 'skills' && (SKILLS[PAGE] || PAGE === 'combat')) || (p === 'more' && ['shop', 'ach', 'set', 'daily', 'stats', 'notes'].includes(PAGE)) ? 'on' : ''}" data-a="page" data-v="${p}">${n}</button>`).join('');
   renderedV = S._v; lastRender = Date.now();
   $('#nav').innerHTML = navHtml();
   const P = PAGES[PAGE] || PAGES.fight;
@@ -72,7 +72,9 @@ PAGES.fight = () => {
   <div class="card logc"><div class="ch"><h2>战斗记录</h2></div><div id="log2">${logHtml()}</div></div>`
   : S.act && S.act.type === 'do' ? workPanel(S.act)
   : `<div class="card idle"><h2>现在空闲</h2><p>选一张地图和要打的怪物，角色就会一直挂机打下去。也可以去「技能」练采矿、采集这些生活技能。</p><div class="row"><button class="btn hot" data-a="page" data-v="maps">选择地图</button><button class="btn" data-a="page" data-v="skills">生活技能</button></div></div>`;
-  return `<section class="fight">${arena}
+  const D = S.daily, dqd = D ? D.q.filter(q => q.have >= q.n && !q.claimed).length : 0;
+  const dcard = D ? `<button class="card dq" data-a="page" data-v="daily"><span>${skIcon('enh')}每日委托</span><span>${D.q.map(q => `<i class="${q.claimed ? 'c' : q.have >= q.n ? 'r' : ''}">${QTXT[q.type]}${q.id} ${q.have}/${q.n}</i>`).join('')}</span>${dqd ? `<b>${dqd} 个可领奖</b>` : ''}</button>` : '';
+  return `<section class="fight">${arena}${dcard}
   <div class="card"><div class="ch"><h2>补给</h2><span class="tag">生命低于 ${S.set.eat}% 自动进食</span></div>
     <div class="chips">${Object.keys(S.inv).filter(k => (ITEMS[k].k === 'food' || ITEMS[k].k === 'pot') && S.inv[k] > 0).map(k => `<span class="chip">${mi(k)}${k} <b data-cnt="${k}">${fmt(S.inv[k])}</b></span>`).join('') || '<span class="note">背包里没有食物。去烹饪做一些吧。</span>'}</div>
   </div></section>`;
@@ -89,9 +91,11 @@ PAGES.maps = () => {
     ${a && a.boss ? '<span class="tag boss">首领战中</span>' : kills >= 30 || (S.st.boss[cur] || 0) > 0 ? `<button class="btn sm hot" data-a="boss" data-v="${cur}">挑战首领</button>` : `<span class="tag">再打 ${30 - kills} 只出现首领</span>`}</div>
     <div class="list">${mons.map(m => { const A = (m.lv + 8) * (m.lv + 64), on = a && a.map === cur && a.target === m.n;
       return `<div class="it mon ${m.r}${on ? ' on' : ''}"><div><b>${m.n}</b> <small>${m.lv} 级 · <span class="t-${m.type}">${TYPEN[m.type]}</span>${m.r === 'e' ? ' · 精英' : m.r === 'b' ? ' · 首领' : ''}</small>
-        <p>生命 ${m.hp} · 伤害 1–${m.max}</p><p>你命中 ${Math.round(hitChance(st.accR, A) * 100)}% · 它命中 ${Math.round(hitChance(A, st.defR) * 100)}%</p></div>
+        <p>生命 ${m.hp} · 伤害 1–${m.max} · 金币 ${m.gold[0]}–${m.gold[1]} · 经验 ${m.xp}</p><p>你命中 ${Math.round(hitChance(st.accR, A) * 100)}% · 它命中 ${Math.round(hitChance(A, st.defR) * 100)}%${(S.st.mk || {})[m.n] ? ' · 已击杀 ' + fmt(S.st.mk[m.n]) : ''}</p></div>
         ${m.r === 'b' ? '' : `<button class="btn sm${on ? ' on' : ''}" data-a="target" data-v="${cur}|${m.n}">${on ? '正在打' : '只打它'}</button>`}</div>`; }).join('')}</div>
     <div class="row"><button class="btn${a && a.map === cur && !a.target && !a.boss ? ' on' : ''}" data-a="target" data-v="${cur}|">${a && a.map === cur && !a.target && !a.boss ? '正在随机打本图怪物' : '随机打本图怪物'}</button></div>
+    <div class="drops"><b>本图掉落</b>${[[HIDES[MAPS[cur].hide], '40%'], [MAPS[cur].meat, '30%'], [MONMAT[cur], '15%'], ...(MAPS[cur].feather ? [['羽毛', '20%']] : []), ...MAPS[cur].seeds.map(x => [x, '3%'])].map(([x, p]) => `<span>${mi(x)}${x} <small>${p}</small></span>`).join('')}
+    <p class="note">精英：掉落翻 3 倍，3% 掉本阶装备。首领：掉落翻 5 倍，必掉一件本阶装备，5% 掉独特饰品「${MAPS[cur].uniq}」。</p></div>
     <p class="note">克制：近战克远程，远程克魔法，魔法克近战（伤害 ×1.15 / ×0.85）。你是${TYPEN[st.type]}。</p>
   </div></section>`;
 };
@@ -140,7 +144,8 @@ function skCard(k) {
   const lk = isLocked(k), g = SKILLS[k].g;
   return `<button class="skc${lk ? ' lk' : ''}" data-a="page" data-v="${g === 'c' ? 'combat' : k}"><span>${skIcon(k)}${SKILLS[k].n}</span><b data-lv="${k}">${lk && g === 'l' ? '未开' : lv(k)}</b>${bar('xp', pct(k), `data-xp="${k}"`)}</button>`;
 }
-PAGES.more = () => `<section><h1>更多</h1><div class="grid">${[['shop', '商店'], ['ach', '成就'], ['set', '存档与设置'], ['combat', '战斗技能与职业']].map(([p, n]) => `<button class="skc" data-a="page" data-v="${p}"><span>${n}</span></button>`).join('')}</div></section>`;
+PAGES.more = () => { const dq = S.daily ? S.daily.q.filter(q => q.have >= q.n && !q.claimed).length : 0;
+  return `<section><h1>更多</h1><div class="grid">${[['notes', '更新公告', 'tome', '#ffb08f', '当前 v' + GAME_VER], ['daily', '每日委托', 'star', '#f2c14e', dq ? dq + ' 个可领奖' : '今日 ' + (S.daily ? S.daily.q.filter(q => q.claimed).length : 0) + ' / 3'], ['shop', '商店', 'ingot', '#f2c14e', ''], ['ach', '成就', 'target', '#e8873a', `${ACH.filter(a => S.ach[a.n]).length} / ${ACH.length}`], ['stats', '统计', 'tome', '#8a9ab0', ''], ['combat', '战斗技能与职业', 'sword', '#c8ccd2', ''], ['set', '存档与设置', 'gem', '#7fd6ee', '']].map(([p, n, g, c, sub]) => `<button class="skc${p === 'daily' && dq ? ' hot' : ''}" data-a="page" data-v="${p}"><span><svg class="ic" viewBox="0 0 32 32" style="color:${c}"><use href="#g-${g}"/></svg>${n}</span><small>${sub}</small></button>`).join('')}</div></section>`; };
 
 // ----- 战斗技能页 -----
 PAGES.combat = () => {
@@ -227,15 +232,16 @@ PAGES.bag = () => {
   for (const k of order) if (BAGTAB === 'all' || BAGTAB === k) body += sec(k, nm[k], inv.filter(i => kindOf(i) === k).sort((a, b) => ITEMS[a].lv - ITEMS[b].lv).map(cell).join(''));
   return `<section><h1>背包 <small>${bagUsed()} / ${bagCap()} 格 · ${fmt(S.gold)} 金币</small></h1>
   <div class="ftabs">${BAGTABS.map(([k, n]) => `<button class="${BAGTAB === k ? 'on' : ''}" data-a="bagtab" data-v="${k}">${n}</button>`).join('')}</div>
+  <div class="bagx"><div><b>背包 ${bagUsed()} / ${bagCap()} 格</b><small>扩容一次 +20 格，花费 ${fmt(1000 * (S.bagExt + 1) ** 2)} 金币</small></div><button class="btn${S.gold >= 1000 * (S.bagExt + 1) ** 2 ? ' hot' : ''}" data-a="bagext">扩容</button></div>
   ${body || '<p class="note">这里是空的。</p>'}
   <p class="note">点格子查看详情、使用或出售。材料同种无限堆叠，装备每件占 1 格。</p></section>`;
 };
 function itemModal(i) {
   const it = ITEMS[i], n = S.inv[i] || 0; if (!n) return;
-  const d = it.k === 'food' ? `回复 ${it.heal} 生命${it.bd ? '，' + it.bd : ''}` : it.k === 'pot' ? it.d : it.k === 'seed' ? `种在农田里，${it.grow} 分钟长成${it.crop}` : it.k === 'tool' ? `${SKILLS[Object.keys(SKILLS).find(k => SKILLS[k].tool === it.tool)]?.n || ''}工具，放在背包里自动生效` : '材料';
-  const use = ['food', 'pot'].includes(it.k);
+  const d = it.k === 'food' ? `回复 ${it.heal} 生命${it.bd ? '，' + it.bd : ''}` : it.k === 'pot' ? it.d : it.k === 'seed' ? `种在农田里，${it.grow} 分钟长成${it.crop}` : it.k === 'tool' ? `${SKILLS[Object.keys(SKILLS).find(k => SKILLS[k].tool === it.tool)]?.n || ''}工具，放在背包里自动生效，等阶越高动作越快` : it.note || (it.fish ? '鱼，可以拿去烹饪' : '材料');
+  const use = ['food', 'pot'].includes(it.k) || i === '鸟巢';
   modal(`<div class="iw"><span class="ib big">${iconOf(i)}</span><div><h2>${i}</h2><p class="note">${it.lv} 级 · 有 ${fmt(n)} 个 · 单价 ${it.sell} 金币</p></div></div>
-    <p>${d}</p>
+    <p>${d}</p>${srcHtml(i)}
     <div class="row">${use ? '<button class="btn hot" data-m="use">使用</button>' : ''}${it.k !== 'tool' ? `<button class="btn" data-m="1">卖 1</button>${n >= 10 ? '<button class="btn" data-m="10">卖 10</button>' : ''}<button class="btn" data-m="all">全卖（${fmt(n * it.sell)} 金币）</button>` : ''}<button class="btn ghost" data-m="x">关闭</button></div>`,
     m => { if (m === 'use') useItem(i); else if (m === '1' || m === '10') sellItem(i, Math.min(+m, S.inv[i] || 0)); else if (m === 'all') sellItem(i, S.inv[i] || 0); render(); });
 }
@@ -244,7 +250,7 @@ function eqModal(u) {
   const cur = S.eq[ITEMS[e.id].slot], price = Math.round(ITEMS[e.id].sell * QUAL[e.q].m);
   modal(`<div class="iw"><span class="ib big">${iconOf(e.id)}</span><div><h2 class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</h2><p class="note">${eqDesc(e)}</p></div></div>
     ${cur ? `<p class="note">现在穿着：<span class="${QUAL[cur.q].c}">${QUAL[cur.q].n} ${cur.id}</span> · ${eqDesc(cur)}</p>` : `<p class="note">这个部位现在空着。</p>`}
-    ${canWear(e) ? '' : '<p class="note">现在还不能穿（等级或职业不符）。</p>'}
+    ${canWear(e) ? '' : '<p class="note">现在还不能穿（等级或职业不符）。</p>'}${srcHtml(e.id)}
     <div class="row">${canWear(e) ? '<button class="btn hot" data-m="eq">穿上</button>' : ''}<button class="btn" data-m="sell">卖 ${fmt(price)} 金币</button><button class="btn ghost" data-m="x">关闭</button></div>`,
     m => { if (m === 'eq') equip(u); else if (m === 'sell') sellEq(u); render(); });
 }
@@ -259,7 +265,7 @@ PAGES.gear = () => {
 PAGES.shop = () => `<section><h1>商店 <small>${fmt(S.gold)} 金币</small></h1>
   <div class="card"><h2>购买</h2><div class="list">${SHOP.map(x => { const op = shopOpen(x); return `<div class="it${op ? '' : ' lk'}">${iw(x.id, `<b>${x.id}</b> <small>${fmt(x.p)} 金币 · 有 <b data-cnt="${x.id}">${fmt(S.inv[x.id] || 0)}</b>${op ? '' : ' · 击败' + MAPS[x.boss - 1].n + '首领后上架'}</small>`)}
     <div class="bt"><button class="btn" data-a="buy" data-v="${x.id}|1" ${op ? '' : 'disabled'}>买 1</button>${ITEMS[x.id].k === 'tool' ? '' : `<button class="btn" data-a="buy" data-v="${x.id}|10" ${op ? '' : 'disabled'}>买 10</button>`}</div></div>`; }).join('')}
-  <div class="it"><div><b>背包扩容 +10 格</b> <small>${fmt(1000 * (S.bagExt + 1) ** 2)} 金币</small></div><button class="btn" data-a="bagext">扩容</button></div></div></div>
+  <div class="it"><div><b>背包扩容 +20 格</b> <small>${fmt(1000 * (S.bagExt + 1) ** 2)} 金币</small></div><button class="btn" data-a="bagext">扩容</button></div></div></div>
   <p class="note">卖东西在「背包」页。卖价偏低，打怪是主要的金币来源。</p></section>`;
 PAGES.ach = () => {
   const done = ACH.filter(a => S.ach[a.n]).length;
@@ -267,6 +273,67 @@ PAGES.ach = () => {
   <div class="list">${ACH.map(a => `<div class="it${S.ach[a.n] ? ' done' : ''}"><div><b>${a.n}</b> <small>${a.g}</small><p>${a.d}</p></div><small>${[a.gold ? fmt(a.gold) + ' 金币' : '', a.title ? '称号「' + a.title + '」' : ''].filter(Boolean).join('，')}${S.ach[a.n] ? ' · 已达成' : ''}</small></div>`).join('')}</div></section>`;
 };
 PAGES.set = () => setPage();
+
+
+// ----- 物品来源与用途 -----
+function itemSources(id) {
+  const out = [];
+  for (const k in GATHER) { const g = GATHER[k].find(x => x.id === id); if (g) out.push(`${SKILLS[k].n} ${g.lv} 级`); }
+  RECIPES.filter(r => r.out === id).forEach(r => out.push(`${SKILLS[r.sk].n} ${r.lv} 级制作`));
+  MAPS.forEach((m, i) => { if (HIDES[m.hide] === id || m.meat === id || (m.feather && id === '羽毛') || MONMAT[i] === id || m.seeds.includes(id)) out.push(`${m.n}怪物掉落`); if (m.uniq === id) out.push(`${m.n}首领 5% 掉落`); });
+  if (ITEMS[id].k === 'eq' && !ITEMS[id].uniq && !RECIPES.some(r => r.out === id)) out.push('首领和精英掉落');
+  if (SHOP.some(x => x.id === id)) out.push('商店');
+  if (id === '树脂' || id === '鸟巢') out.push('伐木时偶尔获得');
+  if (id === '珍珠' || id === '黑珍珠') out.push('钓鱼时偶尔获得');
+  if (id.endsWith('原石')) out.push('采矿时 2% 几率');
+  if (id.endsWith('种子') && ITEMS[ITEMS[id].crop] && HERBS.some(h => h[0] === ITEMS[id].crop)) out.push('采集草药时 2% 几率');
+  if (id === '药瓶') out.push('钓鱼时 3% 几率');
+  return [...new Set(out)];
+}
+function itemUses(id) {
+  const rs = RECIPES.filter(r => r.mats[id] || (id === '药瓶' && r.bottle));
+  return [...new Set(rs.map(r => r.out))];
+}
+function srcHtml(id) {
+  const so = itemSources(id), us = itemUses(id);
+  return `${so.length ? `<p class="note"><b>来源：</b>${so.join('、')}</p>` : ''}${us.length ? `<p class="note"><b>用途：</b>${us.slice(0, 12).map(u => `${mi(u)}${u}`).join('、')}${us.length > 12 ? ` 等 ${us.length} 种` : ''}</p>` : ''}`;
+}
+
+// ----- 每日委托 -----
+PAGES.daily = () => {
+  checkDaily();
+  const D = S.daily, done = D.q.filter(q => q.claimed).length;
+  return `<section><h1>每日委托 <small>${done} / ${D.q.length} · 每天零点刷新</small></h1>
+  <div class="list">${D.q.map((q, i) => { const ok = q.have >= q.n;
+    return `<div class="it${q.claimed ? ' done' : ok ? ' on' : ''}">${iw(q.type === 'kill' ? '狼牙' : q.id, `<b>${QTXT[q.type]} ${q.id} ×${q.n}</b> <small>奖励 ${fmt(q.gold)} 金币</small>${bar('xp', q.have / q.n * 100)}<p>${q.have} / ${q.n}${q.type === 'kill' ? ' · ' + MAPS[MONS.find(m => m.n === q.id).m].n : ''}</p>`)}
+    ${q.claimed ? '<span class="tag">已领取</span>' : `<button class="btn${ok ? ' hot' : ''}" data-a="claim" data-v="${i}" ${ok ? '' : 'disabled'}>${ok ? '领奖励' : '进行中'}</button>`}</div>`; }).join('')}</div>
+  <div class="card"><p>三个委托都领完，额外奖励 <b>${fmt(500 + charLv() * 100)} 金币</b>和 3 颗种子。${D.bonus ? '今天已经拿到了。' : ''}</p><p class="note">委托按你当前的等级和已解锁的内容生成，离线挂机的进度也算。</p></div></section>`;
+};
+
+// ----- 更新公告 -----
+const noteHtml = n => `<div class="card"><div class="ch"><h2>v${n.v} · ${n.t}</h2><span class="tag">${n.d}</span></div><ul class="notes">${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+PAGES.notes = () => `<section><h1>更新公告 <small>当前版本 v${GAME_VER}</small></h1>${NOTES.map(noteHtml).join('')}</section>`;
+function showNotes() {
+  if (!S || S.seenVer === GAME_VER) return;
+  S.seenVer = GAME_VER;
+  const n = NOTES[0];
+  modal(`<h2>版本更新 v${n.v}</h2><p class="note">${n.d} · ${n.t}</p><ul class="notes">${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row"><button class="btn hot" data-m="ok">知道了</button><button class="btn ghost" data-m="all">查看全部公告</button></div>`, m => { if (m === 'all') { PAGE = 'notes'; render(); } });
+}
+
+// ----- 统计 -----
+PAGES.stats = () => {
+  const st = S.st, days = Math.max(1, Math.ceil((Date.now() - S.created) / 86400000));
+  const sum = ids => ids.reduce((a, i) => a + (st.made[i] || 0), 0);
+  const rows = [['游戏天数', days + ' 天'], ['角色等级', charLv() + ' 级'], ['击杀怪物', fmt(st.kills)], ['击杀精英', fmt(st.elite)], ['击败首领', fmt(Object.values(st.boss).reduce((a, b) => a + b, 0))], ['倒下次数', fmt(st.deaths || 0)],
+    ['累计获得金币', fmt(st.goldEarned || 0)], ['卖出物品金币', fmt(st.sold)], ['完成委托', fmt(st.quests || 0)], ['收获作物', fmt(st.harvest)], ['钓到的鱼', fmt(sum(FISH.map(f => f[0])))], ['砍下的木头', fmt(sum(WOODS))],
+    ['挖到的矿石', fmt(sum(GATHER.mine.map(g => g.id)))], ['成就', `${ACH.filter(a => S.ach[a.n]).length} / ${ACH.length}`]];
+  const mk = Object.entries(st.mk || {}).sort((a, b) => b[1] - a[1]);
+  const made = Object.entries(st.made).filter(([k]) => RECIPES.some(r => r.out === k)).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  return `<section><h1>统计</h1><div class="card"><div class="stats">${rows.map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>
+  ${mk.length ? `<div class="card"><h2>怪物击杀</h2><div class="list">${mk.map(([n, c]) => `<div class="it mon"><div><b>${n}</b> <small>${MAPS[MONS.find(m => m.n === n).m].n}</small></div><b>${fmt(c)}</b></div>`).join('')}</div></div>` : ''}
+  ${made.length ? `<div class="card"><h2>做得最多的东西</h2><div class="inv">${made.map(([k, c]) => `<div class="cell">${iconOf(k)}<b>${cntFmt(c)}</b><span>${k}</span></div>`).join('')}</div></div>` : ''}
+  <p class="note">怪物击杀从这个版本开始记录。</p></section>`;
+};
 
 // ----- 实时刷新 -----
 function setBar(el, p) { if (el) el.firstElementChild.style.width = Math.max(0, Math.min(100, p)) + '%'; }
@@ -332,6 +399,7 @@ const ACTIONS = {
   do: v => { if (startAct(JSON.parse(v))) render(); },
   cskill: v => { const a = S.set.skills, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (a.length >= 3) return ON.toast('最多装备 3 个职业技能，先卸下一个'); a.push(v); } render(); },
   item: v => itemModal(v), itemeq: v => eqModal(+v), bagtab: v => { BAGTAB = v; render(); },
+  claim: v => { claimQuest(+v); render(); },
   equip: v => { equip(+v); render(); }, uneq: v => { unequip(v); render(); },
   selleq: v => { sellEq(+v); render(); },
   sell: v => { const [id, n] = v.split('|'); sellItem(id, n === 'all' ? S.inv[id] : +n); render(); },

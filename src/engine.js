@@ -28,14 +28,15 @@ function newState(name, cls) {
   for (const k in SKILLS) sk[k] = 0;
   sk.hp = XP[10]; sk.char = 0;
   const s = {
-    ver: SAVE_VER, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
+    ver: SAVE_VER, seenVer: GAME_VER, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
     inv: {}, bag: [], eq: {}, uid: 1, bagExt: 0,
     act: { type: 'fight', map: 0, target: '巨鼠' }, maps: 1, mapKills: {},
-    unl: { cook: false, mine: false, gath: false, ref: false, smith: false, sew: false, craft: false, farm: false },
+    unl: { cook: false, mine: false, gath: false, wood: false, fish: false, ref: false, smith: false, sew: false, craft: false, farm: false },
     flow: 0, st: { kills: 0, elite: 0, boss: {}, sold: 0, harvest: 0, bestCraftQ: -1, legend: false, flawless: false, made: {} },
     ach: {}, title: '', farm: { plots: [null, null], bought: 0 },
     set: { eat: 50, hpPot: 30, mpPot: 25, skills: [], autoBoss: false },
     buff: { food: null, pots: {} }, lastBackup: Date.now(), cloudT: 0,
+    daily: null,
   };
   return s;
 }
@@ -52,7 +53,7 @@ function startChar(name, cls) {
 }
 
 // ===== 背包 =====
-const bagCap = () => 60 + S.bagExt * 10;
+const bagCap = () => 60 + S.bagExt * 20;
 function bagUsed() { return Object.keys(S.inv).filter(k => S.inv[k] > 0).length + S.bag.length; }
 function canAdd(id) { return (S.inv[id] > 0) || bagUsed() < bagCap(); }
 function give(id, n = 1) {
@@ -115,6 +116,42 @@ function sellEq(u) {
 function sellItem(id, n) {
   n = Math.min(n, S.inv[id] || 0); if (n <= 0) return;
   const p = ITEMS[id].sell * n; take(id, n); S.gold += p; S.st.sold += p; bump(); checkAch();
+}
+
+// ===== 每日委托 =====
+function dayKey() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function genDaily() {
+  const L = charLv(), qs = [];
+  const mons = MONS.filter(m => m.r === 'n' && m.m < S.maps && m.lv <= L + 4);
+  const m = pick(mons.length ? mons : MONS.filter(x => x.m === 0 && x.r === 'n').slice(0, 2));
+  const kn = 20 + 10 * rnd(0, 3);
+  qs.push({ type: 'kill', id: m.n, n: kn, have: 0, gold: Math.round(kn * (m.gold[0] + m.gold[1]) / 2 * 1.5) });
+  const gs = ['mine', 'gath', 'wood', 'fish'].filter(k => S.unl[k]).flatMap(k => GATHER[k].filter(g => g.lv <= lv(k)).map(g => ({ k, ...g })));
+  if (gs.length) { const g = pick(gs.slice(-4)), n = 40 + 20 * rnd(0, 3); qs.push({ type: 'get', id: g.id, n, have: 0, gold: Math.round(n * (6 + g.lv * 1.2)) }); }
+  const rs = RECIPES.filter(r => S.unl[r.sk] && r.lv <= lv(r.sk) && ITEMS[r.out].k !== 'eq' && ITEMS[r.out].k !== 'tool');
+  if (rs.length) { const r = pick(rs.slice(-6)), n = 10 + 5 * rnd(0, 3); qs.push({ type: 'make', id: r.out, n, have: 0, gold: Math.round(n * (15 + r.lv * 3)) }); }
+  if (qs.length < 3) { const m2 = pick(MONS.filter(x => x.r === 'n' && x.m < S.maps && x.lv <= L + 8 && x.n !== m.n)) || m; const n = m2 === m ? 30 : 20; qs.push({ type: 'kill', id: m2.n, n, have: 0, gold: Math.round(n * (m2.gold[0] + m2.gold[1]) / 2 * 1.5) }); }
+  S.daily = { day: dayKey(), q: qs, bonus: false };
+}
+function checkDaily() { if (S && (!S.daily || S.daily.day !== dayKey())) { genDaily(); bump(); } }
+function qEvent(type, id, n) {
+  if (!S.daily) return;
+  for (const q of S.daily.q) if (q.type === type && q.id === id && !q.claimed && q.have < q.n) {
+    q.have = Math.min(q.n, q.have + n);
+    if (q.have >= q.n) { log(`委托完成：${QTXT[type]} ${q.id} ×${q.n}，去「委托」页领奖励。`, 'up'); toast('委托完成，可以领奖励了'); bump(); }
+  }
+}
+const QTXT = { kill: '击败', get: '收集', make: '制作' };
+function claimQuest(i) {
+  const q = S.daily && S.daily.q[i]; if (!q || q.claimed || q.have < q.n) return;
+  q.claimed = true; S.gold += q.gold; S.st.goldEarned = (S.st.goldEarned || 0) + q.gold; S.st.quests = (S.st.quests || 0) + 1;
+  log(`领取委托奖励：${fmt(q.gold)} 金币。`, 'win');
+  if (!S.daily.bonus && S.daily.q.every(x => x.claimed)) {
+    S.daily.bonus = true; const b = 500 + charLv() * 100, sd = pick(MAPS.slice(0, S.maps).flatMap(m => m.seeds));
+    S.gold += b; give(sd, 3); log(`今日委托全部完成！额外奖励 ${fmt(b)} 金币和 3 颗${sd}。`, 'up'); toast('今日委托全部完成！');
+  }
+  bump(); checkAch();
 }
 
 // ===== 属性计算 =====
@@ -181,10 +218,10 @@ function addXp(k, n) {
 const FLOW = [
   { fb: 2, goal: '打倒 5 只怪', done: s => s.st.kills >= 5, unlock: ['cook'], gift: ['铜厨锅'], msg: '解锁了烹饪：把打怪掉的生肉烤成烤肉，可以在战斗中自动回血。' },
   { fb: 3, goal: '烤 10 份肉', done: s => (s.st.made['烤肉'] || 0) >= 10, msg: '很好！角色升到 3 级会解锁采矿和采集。' },
-  { goal: '角色升到 3 级', done: () => charLv() >= 3, unlock: ['mine', 'gath'], gift: ['铜镐', '铜采集刀'], msg: '解锁了采矿和采集，送你一把铜镐和一把铜采集刀。' },
-  { fb: 4, goal: '挖 20 块铜矿石、采 20 根橡木', done: s => (s.st.made['铜矿石'] || 0) >= 20 && (s.st.made['橡木'] || 0) >= 20, unlock: ['ref', 'smith', 'sew', 'craft'], gift: ['铜熔炉', '铜锻锤', '铜针', '铜刻刀'], msg: '解锁了精炼、锻造、缝纫、制作。把矿石炼成锭，再做一件护甲吧。' },
+  { goal: '角色升到 3 级', done: () => charLv() >= 3, unlock: ['mine', 'gath', 'wood'], gift: ['铜镐', '铜采集刀', '铜斧头'], msg: '解锁了采矿、采集和伐木，送你铜镐、铜采集刀和铜斧头。' },
+  { fb: 4, goal: '挖 20 块铜矿石、砍 20 根橡木', done: s => (s.st.made['铜矿石'] || 0) >= 20 && (s.st.made['橡木'] || 0) >= 20, unlock: ['ref', 'smith', 'sew', 'craft'], gift: ['铜熔炉', '铜锻锤', '铜针', '铜刻刀'], msg: '解锁了精炼、锻造、缝纫、制作。把矿石炼成锭，再做一件护甲吧。' },
   { fb: 5, goal: '做出第一件 T1 护甲', done: s => s.st.firstArmor, msg: '护甲在「装备」页穿上。角色 5 级会解锁农耕。' },
-  { goal: '角色升到 5 级', done: () => charLv() >= 5, unlock: ['farm'], gift: ['铜锄头'], seeds: 5, msg: '解锁了农耕，送你 5 颗土豆种子。田里的作物按真实时间生长，关掉页面也会长。' },
+  { goal: '角色升到 5 级', done: () => charLv() >= 5, unlock: ['farm', 'fish'], gift: ['铜锄头', '铜鱼竿'], seeds: 5, msg: '解锁了农耕和钓鱼，送你 5 颗土豆种子和一根铜鱼竿。田里的作物按真实时间生长，关掉页面也会长。' },
   { fb: 8, goal: '种下第一块地', done: s => s.farm.plots.some(p => p), msg: '角色 10 级后，可以挑战晨风草原的精英和首领。' },
   { goal: '角色升到 10 级', done: () => charLv() >= 10, msg: '击败灰鬃狼王可以解锁低语森林。15 级就能换 T2 装备了。' },
 ];
@@ -192,6 +229,7 @@ function checkFlow() {
   while (S.flow < FLOW.length && (FLOW[S.flow].done(S) || (FLOW[S.flow].fb && charLv() >= FLOW[S.flow].fb))) {
     const f = FLOW[S.flow];
     (f.unlock || []).forEach(k => (S.unl[k] = true));
+    if (f.unlock && S.daily && S.daily.q.every(q => !q.have && !q.claimed)) genDaily();
     (f.gift || []).forEach(id => give(id, 1));
     if (f.seeds) give('土豆种子', f.seeds);
     log(f.msg, 'sys'); toast(f.msg);
@@ -351,7 +389,7 @@ function die() {
   if (foods[0]) take(foods[0], 1);
   log(`你被${md.n}打倒了${foods[0] ? `，丢失 1 份${foods[0]}` : ''}。10 秒后复活。`, 'bad');
   if (OFF) OFF.deaths++;
-  F.mob = null; F.respawn = F.t + 10; F.hp = 0; F.ses.deaths++; fx('p', 'dead');
+  F.mob = null; F.respawn = F.t + 10; F.hp = 0; F.ses.deaths++; S.st.deaths = (S.st.deaths || 0) + 1; fx('p', 'dead');
   if (S.act.boss) { S.act.boss = false; log('首领战失败，回到普通战斗。', 'sys'); bump(); }
 }
 function kill() {
@@ -363,6 +401,7 @@ function kill() {
   const drops = [];
   if (Math.random() < 0.4) { give(HIDES[mp.hide], mult); drops.push(HIDES[mp.hide]); }
   if (Math.random() < 0.3) { give(mp.meat, mult); drops.push(mp.meat); }
+  if (Math.random() < 0.15) { give(MONMAT[md.m], mult); drops.push(MONMAT[md.m]); }
   if (mp.feather && Math.random() < 0.2) { const n = rnd(2, 4) * mult; give('羽毛', n); drops.push('羽毛×' + n); }
   mp.seeds.forEach(s => { if (Math.random() < 0.03) { give(s, mult); drops.push(s); } });
   if (md.r === 'e') { S.st.elite++; if (Math.random() < 0.03) dropGear(md.m, drops); }
@@ -374,7 +413,8 @@ function kill() {
     if (S.maps < md.m + 2 && md.m < 3) { S.maps = md.m + 2; log(`解锁了新地图：${MAPS[md.m + 1].n}。`, 'up'); toast(`解锁新地图：${MAPS[md.m + 1].n}`); }
     S.act.boss = false; bump();
   }
-  F.ses.kills++; F.ses.gold += g; F.ses.xp += md.xp;
+  F.ses.kills++; F.ses.gold += g; F.ses.xp += md.xp; S.st.goldEarned = (S.st.goldEarned || 0) + g; qEvent('kill', md.n, 1);
+  S.st.mk = S.st.mk || {}; S.st.mk[md.n] = (S.st.mk[md.n] || 0) + 1;
   fx('m', 'kill', g);
   log(`你打倒了${md.n}，获得 ${md.xp} 角色经验、${g} 金币${drops.length ? '，' + drops.join('、') : ''}。`, 'win');
   F.mob = null; F.spawn = F.t + 1.5;
@@ -472,9 +512,18 @@ function perform(a) {
     let n = Math.random() < Math.floor(L / 10) * 0.02 ? 2 : 1;
     if (craftB && Math.random() < craftB / 100) n *= 2;
     give(a.id, n); S.st.made[a.id] = (S.st.made[a.id] || 0) + n;
-    addXp(a.sk, 5 + 3 * g.lv); AS.n += n; AS.xp += 5 + 3 * g.lv; fx('a', 'gain', n, a.id);
+    addXp(a.sk, 5 + 3 * g.lv); qEvent('get', a.id, n); AS.n += n; AS.xp += 5 + 3 * g.lv; fx('a', 'gain', n, a.id);
     if (a.sk === 'mine' && Math.random() < 0.02) { const t = rnd(0, ITEMS[a.id].t); give(GEMS[t] + '原石'); log(`你挖到了一块${GEMS[t]}原石！`, 'up'); }
     if (a.sk === 'gath' && ITEMS[a.id + '种子'] && Math.random() < 0.02) { give(a.id + '种子'); log(`你找到了一颗${a.id}种子。`, 'up'); }
+    if (a.sk === 'wood') {
+      if (Math.random() < 0.04) { give('树脂'); fx('a', 'gain', 1, '树脂'); }
+      if (Math.random() < 0.01) { give('鸟巢'); log('你在树上找到了一个鸟巢！', 'up'); }
+    }
+    if (a.sk === 'fish') {
+      if (L >= 30 && Math.random() < 0.01) { give('黑珍珠'); log('你钓到了一颗黑珍珠！', 'up'); }
+      else if (L >= 10 && Math.random() < 0.02) { give('珍珠'); log('你钓到了一颗珍珠！', 'up'); }
+      if (Math.random() < 0.03) { give('药瓶'); fx('a', 'gain', 1, '药瓶'); }
+    }
     checkFlow();
     return;
   }
@@ -490,7 +539,7 @@ function perform(a) {
     const p = [0, 15 + over * 2, 3 + over, 0.5 + over * 0.2];
     let q = 0, x = Math.random() * 100;
     if (x < p[3]) q = 3; else if (x < p[3] + p[2]) q = 2; else if (x < p[3] + p[2] + p[1]) q = 1;
-    giveEq(r.out, q); AS.n++; fx('a', 'gain', 1, (q ? QUAL[q].n + ' ' : '') + r.out);
+    giveEq(r.out, q); qEvent('make', r.out, 1); AS.n++; fx('a', 'gain', 1, (q ? QUAL[q].n + ' ' : '') + r.out);
     if (q > S.st.bestCraftQ) S.st.bestCraftQ = q;
     if (['head', 'body', 'legs', 'hands', 'feet'].includes(it.slot)) S.st.firstArmor = true;
     log(`你做出了${q ? QUAL[q].n + '品质的' : ''}${r.out}。`, q >= 2 ? 'up' : '');
@@ -499,7 +548,7 @@ function perform(a) {
     let n = r.n;
     if (a.sk === 'ref' && Math.random() < Math.floor(L / 10) * 0.05) n++;
     if (craftB && Math.random() < craftB / 100) n *= 2;
-    give(r.out, n); AS.n += n; fx('a', 'gain', n, r.out);
+    give(r.out, n); qEvent('make', r.out, n); AS.n += n; fx('a', 'gain', n, r.out);
   }
   S.st.made[r.out] = (S.st.made[r.out] || 0) + 1;
   checkFlow();
@@ -546,7 +595,9 @@ function buyBag() { const n = S.bagExt + 1, p = 1000 * n * n; if (S.gold < p) re
 // ===== 使用物品 =====
 function useItem(id) {
   const it = ITEMS[id]; if (!has(id)) return;
-  if (it.k === 'food') {
+  if (id === '鸟巢') {
+    take(id); give('羽毛', 5); const sd = pick(MAPS.slice(0, S.maps).flatMap(m => m.seeds)); give(sd); log(`你打开鸟巢，得到 5 根羽毛和 1 颗${sd}。`, 'up');
+  } else if (it.k === 'food') {
     const st = stats(); take(id); if (F) F.hp = Math.min(st.maxHp, (F.hp || 0) + it.heal);
     if (it.buff) S.buff.food = { id, until: nowT() + 600000 };
     log(`你吃了${id}。`, 'heal');

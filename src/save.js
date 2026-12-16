@@ -18,6 +18,15 @@ function migrate(o) {
   o.ver = SAVE_VER;
   o.set = Object.assign({ eat: 50, hpPot: 30, mpPot: 25, skills: [], autoBoss: false }, o.set || {});
   o.buff = o.buff || { food: null, pots: {} };
+  if (o.daily === undefined) o.daily = null;
+  // 第二版：新增伐木、钓鱼。木头从采集移到伐木，伐木经验按原采集经验同步
+  for (const k in SKILLS) if (o.sk[k] == null) o.sk[k] = 0;
+  o.unl = o.unl || {};
+  if (o.unl.wood == null) {
+    o.unl.wood = !!o.unl.gath; if (o.unl.gath) { o.sk.wood = Math.max(o.sk.wood || 0, o.sk.gath || 0); o.inv['铜斧头'] = o.inv['铜斧头'] || 1; }
+  }
+  if (o.unl.fish == null) { o.unl.fish = !!o.unl.farm; if (o.unl.farm) o.inv['铜鱼竿'] = o.inv['铜鱼竿'] || 1; }
+  if (o.act && o.act.type === 'do' && o.act.sk === 'gath' && WOODS.includes(o.act.id)) o.act.sk = 'wood';
   o.st = Object.assign({ kills: 0, elite: 0, boss: {}, sold: 0, harvest: 0, bestCraftQ: -1, legend: false, flawless: false, made: {} }, o.st || {});
   return o;
 }
@@ -199,14 +208,14 @@ function modal(html, cb) {
   const m = $('#modal'); m.innerHTML = `<div class="box">${html}</div>`; m.hidden = false;
   m.onclick = e => { const b = e.target.closest('[data-m]'); if (!b && e.target !== m) return; m.hidden = true; m.onclick = null; cb && cb(b ? b.dataset.m : null); };
 }
-function showOffline(r) {
+function showOffline(r, after) {
   const h = Math.floor(r.real / 3600e3), mi = Math.round(r.real % 3600e3 / 60000);
   const xs = Object.entries(r.xp).map(([k, v]) => `<li>${k === 'char' ? '角色' : SKILLS[k].n} +${fmt(v)} 经验${r.lv[k] ? `（升到 ${r.lv[k]} 级）` : ''}</li>`).join('');
   const got = Object.entries(r.got).map(([k, v]) => `${k}×${fmt(v)}`).join('、'), used = Object.entries(r.used).map(([k, v]) => `${k}×${fmt(v)}`).join('、');
   modal(`<h2>离线了 ${h ? h + ' 小时 ' : ''}${mi} 分钟</h2><p class="note">按 70% 效率结算，最多 12 小时。离线时在做：${esc(r.act)}。</p>
   ${r.kills ? `<p>打倒 ${fmt(r.kills)} 只怪，获得 ${fmt(r.gold)} 金币${r.deaths ? `，倒下 ${r.deaths} 次` : ''}。</p>` : ''}
   <ul>${xs || '<li>没有获得经验</li>'}</ul>${got ? `<p><b>获得：</b>${got}</p>` : ''}${used ? `<p><b>消耗：</b>${used}</p>` : ''}${r.stopped ? '<p class="note">中途因为材料不够或背包满了停下了。</p>' : ''}
-  <div class="row"><button class="btn" data-m="ok">好的</button></div>`);
+  <div class="row"><button class="btn" data-m="ok">好的</button></div>`, () => after && setTimeout(after, 50));
 }
 function hideBanner() { const b = $('#banner'); if (b) b.hidden = true; }
 function checkBanner() {
@@ -240,6 +249,7 @@ function tick() {
   if (!S) return;
   if (dt > 60) { const r = offline(dt * 1000); if (r) showOffline(r); render(); dt = 0; }
   while (dt > 0) { const d = Math.min(0.1, dt); step(d); dt -= d; }
+  if (now - (tick.dq || 0) > 5000) { tick.dq = now; checkDaily(); }
   if (S._v !== renderedV && !pressing && now - lastRender > 400) render();
   if (!document.hidden) live();
   if (now - SAVE.lastLocal > 10000) saveLocal('auto');
@@ -255,8 +265,9 @@ async function boot() {
   const rec = await loadLocal();
   if (rec) {
     S = unpack(rec); S._v = 0; resetFight(); showGame();
-    const r = offline(Date.now() - S.t); render(); if (r) showOffline(r);
+    const r = offline(Date.now() - S.t); render(); if (r) showOffline(r, showNotes); else setTimeout(showNotes, 300);
     log(`欢迎回来，${S.name}。`, 'sys');
+
   } else showCreate();
   lastTick = Date.now();
   setInterval(tick, 100);
