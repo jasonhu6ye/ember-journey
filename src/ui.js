@@ -312,7 +312,7 @@ PAGES.daily = () => {
 
 // ----- 更新公告 -----
 const noteHtml = n => `<div class="card"><div class="ch"><h2>v${n.v} · ${n.t}</h2><span class="tag">${n.d}</span></div><ul class="notes">${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
-PAGES.notes = () => `<section><h1>更新公告 <small>当前版本 v${GAME_VER}</small></h1>${NOTES.map(noteHtml).join('')}</section>`;
+PAGES.notes = () => `<section><h1>更新公告 <small>${SERVER_TAG} · v${GAME_VER}</small></h1>${NOTES.map(noteHtml).join('')}</section>`;
 function showNotes() {
   if (!S || S.seenVer === GAME_VER) return;
   S.seenVer = GAME_VER;
@@ -340,6 +340,7 @@ function setBar(el, p) { if (el) el.firstElementChild.style.width = Math.max(0, 
 function txt(sel, v) { const e = typeof sel === 'string' ? $(sel) : sel; if (e && e.textContent !== v) e.textContent = v; }
 function live() {
   if (!S) return;
+  txt('#srvtag', SERVER_TAG); txt('#srvtag2', SERVER_TAG + ' · v' + GAME_VER);
   txt('#gold', fmt(S.gold)); txt('#clv', charLv()); txt('#act', actLabel()); setBar($('#cxp'), pct('char'));
   txt('#title', S.title ? '「' + S.title + '」' : '');
   document.querySelectorAll('[data-lv]').forEach(e => { const k = e.dataset.lv; if (!(isLocked(k) && SKILLS[k].g === 'l')) txt(e, String(lv(k))); });

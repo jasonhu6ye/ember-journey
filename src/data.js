@@ -262,6 +262,10 @@ function lvOf(xp) { let L = 1; while (L < MAXLV && xp >= XP[L + 1]) L++; return 
 
 // ===== 更新公告：每次发新版本都在最前面加一条 =====
 const NOTES = [
+  { v: '0.6.1', d: '2026-12-18', t: '内测服 · 40 级版本', items: [
+    '游戏现在是内测服，当前为 40 级版本：角色和所有技能上限 40 级，开放四张地图和 T1–T4 装备。',
+    '界面顶部、创建角色页和更新公告里都会显示「内测服 · 40 级版本」。',
+    '后续版本计划：强化、地下城、附魔和随从，之后再开放 50 级。'] },
   { v: '0.6', d: '2026-12-16', t: '钓鱼、伐木和大量新物品', items: [
     '新增生活技能「伐木」：橡木、枫木、紫杉木、白蜡木改由伐木获得，会掉树脂和鸟巢。老存档的伐木等级按原来的采集等级同步，并送一把铜斧头。',
     '新增生活技能「钓鱼」：8 种鱼（小河鲫到龙鳞鱼），偶尔钓到珍珠、黑珍珠和药瓶。角色 5 级解锁，老存档已解锁农耕的直接开放，并送一根铜鱼竿。',
@@ -278,5 +282,6 @@ const NOTES = [
     '主页显示当前在做的事；战斗有伤害飘字、受击抖动；地图移到单独的选择地图页。'] },
 ];
 const GAME_VER = NOTES[0].v;
+const SERVER_TAG = `内测服 · ${MAXLV} 级版本`;
 
 if (typeof module !== 'undefined') module.exports = { FISH, MONMAT, XP, MAXLV, SKILLS, CLASSES, CSKILLS, ITEMS, RECIPES, GATHER, MAPS, MONS, QUAL, BOSSQ, SHOP, PLOTP, ACH, SLOTS, TIERLV, tierOf, lvOf, TYPEN, BEATS, CRAFTSK, METALS, WOODS, GEMS, HIDES, CROPS };

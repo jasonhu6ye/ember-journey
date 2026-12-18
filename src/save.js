@@ -228,7 +228,7 @@ function checkBanner() {
 // ----- 建角色 -----
 function showCreate() {
   $('#app').hidden = true; $('#create').hidden = false;
-  $('#create').innerHTML = `<div class="cbox"><h1>余烬之旅</h1><p>一款文字放置 RPG。选一个职业，起个名字，开始挂机。</p>
+  $('#create').innerHTML = `<div class="cbox"><h1>余烬之旅</h1><p><span class="srv">${SERVER_TAG} · v${GAME_VER}</span></p><p>一款文字放置 RPG。选一个职业，起个名字，开始挂机。</p>
   <label for="nm">角色名</label><input id="nm" maxlength="12" placeholder="例如：灰烬旅人" autocomplete="off">
   <div class="cls">${Object.entries(CLASSES).map(([k, c]) => `<button class="clsb" data-c="${k}"><b>${c.n}</b><small>${TYPEN[c.type]} · ${c.armor}</small><p>${c.trait}</p></button>`).join('')}</div>
   <p class="note">职业建好后不能更换。存档自动保存在浏览器里，用 Claude 账号打开时还会同步到云端。</p></div>`;

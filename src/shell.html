@@ -92,6 +92,8 @@ h1 .ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:8px}
 .ses{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--ln);font-size:12px;color:var(--dim)}.ses b{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
 .logc #log2{max-height:max(240px,40vh)}
 .idle p{color:var(--dim)}
+.srv{font:600 11px system-ui,sans-serif;color:#1d0f08;background:var(--acc2);border-radius:20px;padding:2px 8px;vertical-align:3px}
+.srvm{display:none}@media(max-width:720px){.srvm{display:block;grid-column:1/-1;font-size:11px;color:var(--acc2)}}
 .notes{padding-left:20px;margin:6px 0;display:grid;gap:6px;font-size:14px}
 .dq{display:grid;gap:6px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}.dq>span:first-child{display:flex;align-items:center;font-weight:600}.dq>span:nth-child(2){display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}.dq i{font-style:normal}.dq i.r{color:var(--ok)}.dq i.c{text-decoration:line-through;opacity:.6}.dq b{color:var(--acc2);font-size:13px}
 .drops{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;align-items:center}.drops>b{width:100%;font-size:13px}.drops small{color:var(--dim)}.drops .note{width:100%}
@@ -183,7 +185,8 @@ input#nm{font-family:inherit}
 <div id="create" hidden></div>
 <div id="app" hidden>
   <header>
-    <span class="brand">余烬之旅</span>
+    <span class="brand">余烬之旅 <small id="srvtag" class="srv"></small></span>
+    <span class="srvm" id="srvtag2"></span>
     <span class="hs">角色 <b id="clv">1</b> 级<span class="bar" id="cxp"><i></i></span><small id="title" class="q3"></small></span>
     <span class="hs hpx">生命<span class="bar hp" id="hHp"><i></i></span><em id="hHpT"></em></span>
     <span class="hs hpx">魔力<span class="bar mp" id="hMp"><i></i></span><em id="hMpT"></em></span>

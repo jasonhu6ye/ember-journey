@@ -92,6 +92,8 @@ h1 .ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:8px}
 .ses{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--ln);font-size:12px;color:var(--dim)}.ses b{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
 .logc #log2{max-height:max(240px,40vh)}
 .idle p{color:var(--dim)}
+.srv{font:600 11px system-ui,sans-serif;color:#1d0f08;background:var(--acc2);border-radius:20px;padding:2px 8px;vertical-align:3px}
+.srvm{display:none}@media(max-width:720px){.srvm{display:block;grid-column:1/-1;font-size:11px;color:var(--acc2)}}
 .notes{padding-left:20px;margin:6px 0;display:grid;gap:6px;font-size:14px}
 .dq{display:grid;gap:6px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}.dq>span:first-child{display:flex;align-items:center;font-weight:600}.dq>span:nth-child(2){display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}.dq i{font-style:normal}.dq i.r{color:var(--ok)}.dq i.c{text-decoration:line-through;opacity:.6}.dq b{color:var(--acc2);font-size:13px}
 .drops{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;align-items:center}.drops>b{width:100%;font-size:13px}.drops small{color:var(--dim)}.drops .note{width:100%}
@@ -183,7 +185,8 @@ input#nm{font-family:inherit}
 <div id="create" hidden></div>
 <div id="app" hidden>
   <header>
-    <span class="brand">余烬之旅</span>
+    <span class="brand">余烬之旅 <small id="srvtag" class="srv"></small></span>
+    <span class="srvm" id="srvtag2"></span>
     <span class="hs">角色 <b id="clv">1</b> 级<span class="bar" id="cxp"><i></i></span><small id="title" class="q3"></small></span>
     <span class="hs hpx">生命<span class="bar hp" id="hHp"><i></i></span><em id="hHpT"></em></span>
     <span class="hs hpx">魔力<span class="bar mp" id="hMp"><i></i></span><em id="hMpT"></em></span>
@@ -466,6 +469,10 @@ function lvOf(xp) { let L = 1; while (L < MAXLV && xp >= XP[L + 1]) L++; return 
 
 // ===== 更新公告：每次发新版本都在最前面加一条 =====
 const NOTES = [
+  { v: '0.6.1', d: '2026-12-18', t: '内测服 · 40 级版本', items: [
+    '游戏现在是内测服，当前为 40 级版本：角色和所有技能上限 40 级，开放四张地图和 T1–T4 装备。',
+    '界面顶部、创建角色页和更新公告里都会显示「内测服 · 40 级版本」。',
+    '后续版本计划：强化、地下城、附魔和随从，之后再开放 50 级。'] },
   { v: '0.6', d: '2026-12-16', t: '钓鱼、伐木和大量新物品', items: [
     '新增生活技能「伐木」：橡木、枫木、紫杉木、白蜡木改由伐木获得，会掉树脂和鸟巢。老存档的伐木等级按原来的采集等级同步，并送一把铜斧头。',
     '新增生活技能「钓鱼」：8 种鱼（小河鲫到龙鳞鱼），偶尔钓到珍珠、黑珍珠和药瓶。角色 5 级解锁，老存档已解锁农耕的直接开放，并送一根铜鱼竿。',
@@ -482,6 +489,7 @@ const NOTES = [
     '主页显示当前在做的事；战斗有伤害飘字、受击抖动；地图移到单独的选择地图页。'] },
 ];
 const GAME_VER = NOTES[0].v;
+const SERVER_TAG = `内测服 · ${MAXLV} 级版本`;
 
 
 
@@ -1644,7 +1652,7 @@ PAGES.daily = () => {
 
 // ----- 更新公告 -----
 const noteHtml = n => `<div class="card"><div class="ch"><h2>v${n.v} · ${n.t}</h2><span class="tag">${n.d}</span></div><ul class="notes">${n.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
-PAGES.notes = () => `<section><h1>更新公告 <small>当前版本 v${GAME_VER}</small></h1>${NOTES.map(noteHtml).join('')}</section>`;
+PAGES.notes = () => `<section><h1>更新公告 <small>${SERVER_TAG} · v${GAME_VER}</small></h1>${NOTES.map(noteHtml).join('')}</section>`;
 function showNotes() {
   if (!S || S.seenVer === GAME_VER) return;
   S.seenVer = GAME_VER;
@@ -1672,6 +1680,7 @@ function setBar(el, p) { if (el) el.firstElementChild.style.width = Math.max(0, 
 function txt(sel, v) { const e = typeof sel === 'string' ? $(sel) : sel; if (e && e.textContent !== v) e.textContent = v; }
 function live() {
   if (!S) return;
+  txt('#srvtag', SERVER_TAG); txt('#srvtag2', SERVER_TAG + ' · v' + GAME_VER);
   txt('#gold', fmt(S.gold)); txt('#clv', charLv()); txt('#act', actLabel()); setBar($('#cxp'), pct('char'));
   txt('#title', S.title ? '「' + S.title + '」' : '');
   document.querySelectorAll('[data-lv]').forEach(e => { const k = e.dataset.lv; if (!(isLocked(k) && SKILLS[k].g === 'l')) txt(e, String(lv(k))); });
@@ -1981,7 +1990,7 @@ function checkBanner() {
 // ----- 建角色 -----
 function showCreate() {
   $('#app').hidden = true; $('#create').hidden = false;
-  $('#create').innerHTML = `<div class="cbox"><h1>余烬之旅</h1><p>一款文字放置 RPG。选一个职业，起个名字，开始挂机。</p>
+  $('#create').innerHTML = `<div class="cbox"><h1>余烬之旅</h1><p><span class="srv">${SERVER_TAG} · v${GAME_VER}</span></p><p>一款文字放置 RPG。选一个职业，起个名字，开始挂机。</p>
   <label for="nm">角色名</label><input id="nm" maxlength="12" placeholder="例如：灰烬旅人" autocomplete="off">
   <div class="cls">${Object.entries(CLASSES).map(([k, c]) => `<button class="clsb" data-c="${k}"><b>${c.n}</b><small>${TYPEN[c.type]} · ${c.armor}</small><p>${c.trait}</p></button>`).join('')}</div>
   <p class="note">职业建好后不能更换。存档自动保存在浏览器里，用 Claude 账号打开时还会同步到云端。</p></div>`;
