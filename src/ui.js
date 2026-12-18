@@ -214,7 +214,12 @@ function eqDesc(e) {
   const parts = Object.keys(st).filter(k => N[k]).map(k => `${N[k]} ${k === 'dr' ? eqStat(e, k) + '%' : '+' + eqStat(e, k)}`);
   if (it.iv) parts.push(`间隔 ${it.iv} 秒`);
   if (it.note) parts.push(it.note);
-  return `${SLOTS[it.slot]}${it.cls ? ' · ' + CLASSES[it.cls].n : ''} · ${it.lv} 级 · ${parts.join('，')}`;
+  return `${SLOTS[it.slot]}${it.cls ? ' · ' + CLASSES[it.cls].n : ''} · ${it.lv} 级 · ${parts.join('，')}${it.set ? ` · ${it.set}` : ''}${afHtml(e)}`;
+}
+function afHtml(e) {
+  const n = AFFN[e.q] || 0; if (!n) return '';
+  const a = e.af || [];
+  return `<span class="afl">${a.map(x => `<i>◆ ${afTxt(x)}</i>`).join('')}${a.length < n ? '<i class="emp">◇ 空词条栏</i>'.repeat(n - a.length) : ''}</span>`;
 }
 let BAGTAB = 'all';
 const BAGTABS = [['all', '全部'], ['eq', '装备'], ['mat', '材料'], ['use', '食物药水'], ['seed', '种子'], ['tool', '工具']];
@@ -233,6 +238,7 @@ PAGES.bag = () => {
   return `<section><h1>背包 <small>${bagUsed()} / ${bagCap()} 格 · ${fmt(S.gold)} 金币</small></h1>
   <div class="ftabs">${BAGTABS.map(([k, n]) => `<button class="${BAGTAB === k ? 'on' : ''}" data-a="bagtab" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="bagx"><div><b>背包 ${bagUsed()} / ${bagCap()} 格</b><small>扩容一次 +20 格，花费 ${fmt(1000 * (S.bagExt + 1) ** 2)} 金币</small></div><button class="btn${S.gold >= 1000 * (S.bagExt + 1) ** 2 ? ' hot' : ''}" data-a="bagext">扩容</button></div>
+  ${(BAGTAB === 'all' || BAGTAB === 'eq') && S.bag.some(e => recipeFor(e.id)) ? `<div class="salvx"><span>批量拆解</span>${[[0, '普通'], [1, '优良及以下'], [2, '精致及以下']].map(([q, n]) => { const c = S.bag.filter(e => e.q <= q && recipeFor(e.id)).length; return `<button class="btn sm" data-a="salvall" data-v="${q}"${c ? '' : ' disabled'}>${n} (${c})</button>`; }).join('')}</div>` : ''}
   ${body || '<p class="note">这里是空的。</p>'}
   <p class="note">点格子查看详情、使用或出售。材料同种无限堆叠，装备每件占 1 格。</p></section>`;
 };
@@ -246,53 +252,53 @@ function itemModal(i) {
     m => { if (m === 'use') useItem(i); else if (m === '1' || m === '10') sellItem(i, Math.min(+m, S.inv[i] || 0)); else if (m === 'all') sellItem(i, S.inv[i] || 0); render(); });
 }
 // ----- 装备对比 / 快速换装 -----
-const CMPK = [['pow', '强度'], ['acc', '精准'], ['def', '防御'], ['dr', '减伤', '%'], ['hp', '生命'], ['mp', '魔力'], ['leech', '吸血'], ['dmgRed', '受伤降低', '%'], ['dmgUp', '伤害提升', '%']];
+const CMPK = [['pow', '强度'], ['acc', '精准'], ['def', '防御'], ['dr', '减伤', '%'], ['hp', '生命'], ['mp', '魔力'], ['leech', '吸血'], ['dmgRed', '受伤降低', '%'], ['dmgUp', '伤害提升', '%'], ['xpP', '战斗经验', '%'], ['goldP', '金币', '%']];
 const r1 = v => Math.round(v * 10) / 10;
 const eqLbl = e => `<span class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</span>`;
 const findEq = u => S.bag.find(x => x.u === u) || Object.values(S.eq).find(x => x && x.u === u);
 const isWorn = e => Object.values(S.eq).includes(e);
 function eqScore(e) {
   if (!e) return 0;
-  const g = k => eqStat(e, k), iv = ITEMS[e.id].iv;
-  const s = g('pow') * 3 + g('acc') + g('def') + g('dr') * 8 + g('hp') * 0.3 + g('mp') * 0.2 + g('leech') * 10 + g('dmgRed') * 15 + g('dmgUp') * 20;
+  const g = k => eqAll(e, k), iv = ivEff(e);
+  const s = g('pow') * 3 + g('acc') + g('def') + g('dr') * 8 + g('hp') * 0.3 + g('mp') * 0.2 + g('leech') * 10 + g('dmgRed') * 15 + g('dmgUp') * 20 + g('xpP') * 3 + g('goldP') * 2;
   return iv ? s * 2.4 / iv : s;
 }
 function slotItems(s) { return S.bag.filter(e => ITEMS[e.id] && ITEMS[e.id].slot === s); }
 function slotBetter(s) { const cur = eqScore(S.eq[s]); return slotItems(s).filter(e => canWear(e) && eqScore(e) > cur + 0.01).length; }
 function diffLine(a, b) {
-  const p = CMPK.map(([k, n, u = '']) => { const d = r1(eqStat(a, k) - (b ? eqStat(b, k) : 0)); return d ? `<i class="${d > 0 ? 'up' : 'dn'}">${n} ${d > 0 ? '+' : ''}${d}${u}</i>` : ''; }).filter(Boolean);
-  const ia = ITEMS[a.id].iv, ib = b && ITEMS[b.id].iv;
+  const p = CMPK.map(([k, n, u = '']) => { const d = r1(eqAll(a, k) - eqAll(b, k)); return d ? `<i class="${d > 0 ? 'up' : 'dn'}">${n} ${d > 0 ? '+' : ''}${d}${u}</i>` : ''; }).filter(Boolean);
+  const ia = ivEff(a), ib = ivEff(b);
   if (ia && ib && ia !== ib) { const d = Math.round((ia - ib) * 100) / 100; p.push(`<i class="${d < 0 ? 'up' : 'dn'}">间隔 ${d > 0 ? '+' : ''}${d}秒</i>`); }
   return p.length ? p.join('') : '<i>属性相同</i>';
 }
 function cmpHtml(a, b, la, lb) {
   const cell = (d, u, lowGood) => `<td class="${d ? ((d > 0) !== !!lowGood ? 'up' : 'dn') : ''}">${d ? (d > 0 ? '+' : '') + d + u : '—'}</td>`;
   const rows = CMPK.map(([k, n, u = '']) => {
-    const x = a ? eqStat(a, k) : 0, y = b ? eqStat(b, k) : 0; if (!x && !y) return '';
+    const x = r1(eqAll(a, k)), y = r1(eqAll(b, k)); if (!x && !y) return '';
     return `<tr><td>${n}</td><td>${x ? x + u : '—'}</td><td>${y ? y + u : '—'}</td>${cell(r1(x - y), u)}</tr>`;
   });
-  const ia = a && ITEMS[a.id].iv, ib = b && ITEMS[b.id].iv;
+  const ia = ivEff(a), ib = ivEff(b);
   if (ia || ib) rows.push(`<tr><td>攻击间隔</td><td>${ia ? ia + '秒' : '—'}</td><td>${ib ? ib + '秒' : '—'}</td>${ia && ib ? cell(Math.round((ia - ib) * 100) / 100, '秒', 1) : '<td>—</td>'}</tr>`);
   const la2 = a ? ITEMS[a.id].lv : 0, lb2 = b ? ITEMS[b.id].lv : 0;
   rows.unshift(`<tr><td>需要等级</td><td>${a ? la2 : '—'}</td><td>${b ? lb2 : '—'}</td><td>${a && b && la2 !== lb2 ? (la2 > lb2 ? '+' : '') + (la2 - lb2) : '—'}</td></tr>`);
   const sa = Math.round(eqScore(a)), sb = Math.round(eqScore(b));
   rows.push(`<tr class="tot"><td>综合评分</td><td>${sa}</td><td>${sb}</td>${cell(sa - sb, '')}</tr>`);
-  return `<div class="cmpw"><p class="cmph"><span><b>A</b> ${a ? eqLbl(a) : '空着'}${la ? ` <small>${la}</small>` : ''}</span><span><b>B</b> ${b ? eqLbl(b) : '空着'}${lb ? ` <small>${lb}</small>` : ''}</span></p>
-  <table class="cmp"><thead><tr><th>属性</th><th>A</th><th>B</th><th>A−B</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  return `<div class="cmpw"><p class="cmph"><span><b>A</b> ${a ? eqLbl(a) : '空着'}${la ? ` <small>${la}</small>` : ''}${a ? afHtml(a) : ''}</span><span><b>B</b> ${b ? eqLbl(b) : '空着'}${lb ? ` <small>${lb}</small>` : ''}${b ? afHtml(b) : ''}</span></p>
+  <table class="cmp"><thead><tr><th>属性</th><th>A</th><th>B</th><th>A−B</th></tr></thead><caption>数值已包含词条</caption><tbody>${rows.join('')}</tbody></table></div>`;
 }
 function eqModal(u, vsU) {
   const e = findEq(u); if (!e) return;
   const it = ITEMS[e.id], worn = isWorn(e), cur = S.eq[it.slot];
   const vs = vsU ? findEq(vsU) : (worn ? null : cur);
   const others = slotItems(it.slot).filter(x => x !== e).length + (cur && cur !== e ? 1 : 0);
-  const price = Math.round(it.sell * QUAL[e.q].s);
+  const price = Math.round(it.sell * QUAL[e.q].s), salv = salvageGain(e);
   const tag = x => x && isWorn(x) ? '身上' : '背包';
   modal(`<div class="iw"><span class="ib big">${iconOf(e.id)}</span><div><h2 class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</h2><p class="note">${eqDesc(e)}${worn ? ' · <b>穿着中</b>' : ''}</p></div></div>
     ${vs ? cmpHtml(e, vs, tag(e), tag(vs)) : worn ? '' : cmpHtml(e, null, '背包', '')}
-    ${worn || canWear(e) ? '' : '<p class="note">现在还不能穿（等级或职业不符）。</p>'}${worn ? '' : srcHtml(e.id)}
-    <div class="row">${worn ? '<button class="btn" data-m="uneq">卸下</button>' : canWear(e) ? '<button class="btn hot" data-m="eq">穿上</button>' : ''}${others ? '<button class="btn" data-m="cmp">和其他装备对比</button>' : ''}${worn ? '' : `<button class="btn" data-m="sell">卖 ${fmt(price)} 金币</button>`}<button class="btn ghost" data-m="x">关闭</button></div>`,
+    ${worn || canWear(e) ? '' : '<p class="note">现在还不能穿（等级或职业不符）。</p>'}${!worn && salv ? `<p class="note">拆解可得：${Object.entries(salv).map(([k, v]) => k + '×' + v).join('、')}（返还 ${SALVP[e.q]}% 材料）</p>` : ''}${worn ? '' : srcHtml(e.id)}
+    <div class="row">${worn ? '<button class="btn" data-m="uneq">卸下</button>' : canWear(e) ? '<button class="btn hot" data-m="eq">穿上</button>' : ''}${others ? '<button class="btn" data-m="cmp">和其他装备对比</button>' : ''}${worn ? '' : `<button class="btn" data-m="sell">卖 ${fmt(price)} 金币</button>`}${!worn && salv ? '<button class="btn" data-m="salv">拆解</button>' : ''}<button class="btn ghost" data-m="x">关闭</button></div>`,
     m => {
-      if (m === 'eq') equip(u); else if (m === 'uneq') unequip(it.slot); else if (m === 'sell') sellEq(u);
+      if (m === 'eq') equip(u); else if (m === 'uneq') unequip(it.slot); else if (m === 'sell') sellEq(u); else if (m === 'salv') salvage(u);
       else if (m === 'cmp') return cmpPick(u);
       render();
     });
@@ -327,10 +333,16 @@ function bestGear() {
   toast(n ? `换上了 ${n} 件更好的装备` : '身上已经是最好的装备了');
   render();
 }
+function setHtml() {
+  const sets = setInfo(), ks = Object.keys(sets);
+  if (!ks.length) return '<div class="card sets"><h2>套装</h2><p class="note">同一阶、本职业的 5 件护甲（头、身、腿、手、脚）凑齐 3 件和 5 件各有一档套装效果。</p></div>';
+  return `<div class="card sets"><h2>套装</h2>${ks.map(n => { const x = sets[n], f = SETFX[x.cls]; return `<div class="setr"><b>${n} ${x.n}/5</b><span class="${x.n >= 3 ? 'on' : ''}">3 件：${f.n3}</span><span class="${x.n >= 5 ? 'on' : ''}">5 件：${f.n5(x.t)}</span></div>`; }).join('')}</div>`;
+}
 PAGES.gear = () => {
   const st = stats();
   return `<section><h1>装备</h1>
   <div class="card"><div class="gtop"><p class="note">点任意部位可快速更换，并查看属性对比。</p><button class="btn sm hot" data-a="bestgear"${Object.keys(SLOTS).some(slotBetter) ? '' : ' disabled'}>一键换上最好装备</button></div><div class="slots">${Object.keys(SLOTS).map(s => { const e = S.eq[s]; return `<div class="slot${e ? '' : ' empty'}" data-a="slotpick" data-v="${s}"><small>${SLOTS[s]}${(() => { const n = slotItems(s).length, b = slotBetter(s); return n ? `<em class="sb${b ? ' up' : ''}">${b ? `↑ ${b} 件更好` : `可换 ${n}`}</em>` : ''; })()}</small>${e ? `${iw(e.id, `<b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p>`)}<button class="btn sm ghost" data-a="uneq" data-v="${s}">卸下</button>` : `<div class="iw"><span class="ib none"><svg class="ic" viewBox="0 0 32 32"><use href="#g-${SLOTG[s] || (s === 'weapon' ? 'sword' : 'shield')}"/></svg></span><p class="note">空着</p></div>`}</div>`; }).join('')}</div></div>
+  ${setHtml()}
   <div class="card"><h2>属性</h2><div class="stats">
   ${[['最大生命', st.maxHp], ['最大魔力', st.maxMp], ['强度', st.pow.toFixed(1)], ['最大伤害', st.maxHit.toFixed(1)], ['攻击评分', fmt(st.accR)], ['防御评分', fmt(st.defR)], ['减伤', Math.min(60, st.dr).toFixed(1) + '%'], ['攻击间隔', st.iv.toFixed(2) + ' 秒']].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>
   <p class="note">穿戴看角色等级（现在 ${charLv()} 级）。护甲、副手只能穿本职业的。</p></section>`;
@@ -474,7 +486,7 @@ const ACTIONS = {
   cskill: v => { const a = S.set.skills, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (a.length >= 3) return ON.toast('最多装备 3 个职业技能，先卸下一个'); a.push(v); } render(); },
   item: v => itemModal(v), itemeq: v => eqModal(+v), bagtab: v => { BAGTAB = v; render(); },
   claim: v => { claimQuest(+v); render(); },
-  equip: v => { equip(+v); render(); }, uneq: v => { unequip(v); render(); }, slotpick: v => slotPick(v), bestgear: () => bestGear(),
+  equip: v => { equip(+v); render(); }, uneq: v => { unequip(v); render(); }, slotpick: v => slotPick(v), salvall: v => { const q = +v, c = S.bag.filter(e => e.q <= q && recipeFor(e.id)).length; modal(`<h2>批量拆解</h2><p>把背包里 ${c} 件${QUAL[q].n}${q ? '及以下' : ''}品质的装备全部拆成材料？身上穿着的不会拆。</p><div class="row"><button class="btn hot" data-m="ok">拆解</button><button class="btn ghost" data-m="x">取消</button></div>`, m => { if (m === 'ok') { const n = salvageAll(q); toast(`拆解了 ${n} 件装备`); render(); } }); }, bestgear: () => bestGear(),
   selleq: v => { sellEq(+v); render(); },
   sell: v => { const [id, n] = v.split('|'); sellItem(id, n === 'all' ? S.inv[id] : +n); render(); },
   use: v => { useItem(v); render(); },

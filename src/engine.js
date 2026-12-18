@@ -28,7 +28,7 @@ function newState(name, cls) {
   for (const k in SKILLS) sk[k] = 0;
   sk.hp = XP[10]; sk.char = 0;
   const s = {
-    ver: SAVE_VER, seenVer: GAME_VER, qv: 2, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
+    ver: SAVE_VER, seenVer: GAME_VER, qv: 2, afv: 1, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
     inv: {}, bag: [], eq: {}, uid: 1, bagExt: 0,
     act: { type: 'fight', map: 0, target: '巨鼠' }, maps: 1, mapKills: {},
     unl: { cook: false, mine: false, gath: false, wood: false, fish: false, ref: false, smith: false, sew: false, craft: false, farm: false },
@@ -78,6 +78,7 @@ function has(id, n = 1) { return (S.inv[id] || 0) >= n; }
 function giveEq(id, q) {
   if (bagUsed() >= bagCap()) { log(`背包满了，${QUAL[q].n}${id} 没有拿到。`, 'bad'); return null; }
   const e = { u: S.uid++, id, q };
+  rollAffix(e);
   S.bag.push(e);
   if (q >= 5) S.st.legend = true;
   if (q >= 6) S.st.myth = true;
@@ -90,6 +91,50 @@ function eqStat(e, k) {
   if (!v) return 0;
   if (['leech', 'dmgRed', 'dmgUp'].includes(k)) return v;
   return Math.round(v * QUAL[e.q].m * 10) / 10;
+}
+// ===== 词条 / 套装 / 拆解 =====
+function rollAffix(e) {
+  const it = ITEMS[e.id], n = AFFN[e.q] || 0;
+  e.af = [];
+  if (!n || !it || !SLOTCODE[it.slot]) return e;
+  const t = Math.min(3, it.t || 0), pool = Object.keys(AFFIX).filter(k => AFFIX[k].s.includes(SLOTCODE[it.slot]));
+  for (let i = 0; i < n && pool.length; i++) {
+    const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], [a, b] = AFFIX[k].r[t];
+    e.af.push({ k, v: AFFIX[k].f ? Math.round((a + Math.random() * (b - a)) * 2) / 2 : rnd(a, b) });
+  }
+  return e;
+}
+function affStat(e, k) { let v = 0; if (e && e.af) for (const a of e.af) if (a.k === k) v += a.v; return v; }
+function eqAll(e, k) { return e ? eqStat(e, k) + affStat(e, k) : 0; }
+function ivEff(e) { const iv = e && ITEMS[e.id].iv; return iv ? Math.round(iv * (1 - affStat(e, 'ivp') / 100) * 100) / 100 : 0; }
+function setInfo() {
+  const cnt = {};
+  for (const s in S.eq) { const e = S.eq[s], it = e && ITEMS[e.id]; if (it && it.set) { const c = cnt[it.set] || (cnt[it.set] = { n: 0, cls: it.cls, t: it.t }); c.n++; } }
+  return cnt;
+}
+function recipeFor(id) { return RECIPES.find(r => r.out === id && ITEMS[id].k === 'eq'); }
+function salvageGain(e) {
+  const r = recipeFor(e.id); if (!r) return null;
+  const p = SALVP[e.q] / 100, got = {};
+  for (const m in r.mats) got[m] = Math.max(1, Math.floor(r.mats[m] * p));
+  return got;
+}
+function salvage(u, quiet) {
+  const i = S.bag.findIndex(e => e.u === u); if (i < 0) return false;
+  const e = S.bag[i], got = salvageGain(e); if (!got) { if (!quiet) toast('这件装备没有配方，不能拆解'); return false; }
+  S.bag.splice(i, 1);
+  for (const m in got) give(m, got[m]);
+  addXp('ref', ITEMS[e.id].lv * 3);
+  S.st.salv = (S.st.salv || 0) + 1;
+  if (!quiet) { log(`拆解了${QUAL[e.q].n}${e.id}，得到 ${Object.entries(got).map(([k, v]) => k + '×' + v).join('、')}。`, 'sys'); bump(); checkAch(); }
+  return got;
+}
+function salvageAll(maxQ) {
+  const list = S.bag.filter(e => e.q <= maxQ && recipeFor(e.id)), tot = {};
+  list.forEach(e => { const g = salvage(e.u, true); for (const m in g) tot[m] = (tot[m] || 0) + g[m]; });
+  if (list.length) log(`批量拆解了 ${list.length} 件装备，得到 ${Object.entries(tot).map(([k, v]) => k + '×' + v).join('、')}。`, 'sys');
+  bump(); checkAch();
+  return list.length;
 }
 function craftQ(over) {
   // 超出配方等级越多，高品质越容易；制作最高到传说，神话只能从首领身上掉
@@ -168,25 +213,34 @@ function stats() {
   if (statCache) return statCache;
   const C = CLASSES[S.cls], L = charLv(), g = C.g;
   const gr = k => k === 'hp' && S.cls === 'mag' ? Math.round(g[k][0] + g[k][1] * (L - 1)) : Math.floor(g[k][0] + g[k][1] * (L - 1) + 1e-9);
-  const sum = { pow: 0, acc: 0, def: 0, dr: 0, mp: 0, hp: 0, leech: 0, dmgRed: 0, dmgUp: 0 };
-  for (const s in S.eq) { const e = S.eq[s]; for (const k in sum) sum[k] += eqStat(e, k); }
+  const sum = { pow: 0, acc: 0, def: 0, dr: 0, mp: 0, hp: 0, leech: 0, dmgRed: 0, dmgUp: 0, ivp: 0, xpP: 0, goldP: 0 };
+  for (const s in S.eq) { const e = S.eq[s]; if (e) for (const k in sum) sum[k] += eqAll(e, k); }
+  // 套装
+  let setDef = 1, setAcc = 1, setMp = 1, setIv = 1, skDmg = 0;
+  const sets = setInfo();
+  for (const n in sets) {
+    const x = sets[n]; if (x.n >= 5) S.st.fullSet = true;
+    if (x.cls === 'war') { if (x.n >= 3) setDef = 1.05; if (x.n >= 5) sum.dmgRed += 3 + x.t; }
+    if (x.cls === 'hun') { if (x.n >= 3) setAcc = 1.05; if (x.n >= 5) setIv = 1 - (2 + x.t) / 100; }
+    if (x.cls === 'mag') { if (x.n >= 3) setMp = 1.1; if (x.n >= 5) skDmg = 6 + 2 * x.t; }
+  }
   const w = S.eq.weapon ? ITEMS[S.eq.weapon.id] : null;
   const t = Math.floor(L / 10); // 天赋数
-  let pow = gr('pow') + sum.pow, acc = gr('acc') + sum.acc, defA = gr('def') + sum.def;
+  let pow = gr('pow') + sum.pow, acc = (gr('acc') + sum.acc) * setAcc, defA = (gr('def') + sum.def) * setDef;
   if (S.cls === 'hun') { acc *= 1.10; pow *= 1.05; if (t >= 1) acc *= 1.05; if (t >= 2) pow *= 1.05; }
   if (S.cls === 'mag') { pow *= 1.10; if (t >= 2) pow *= 1.05; }
   if (S.cls === 'war' && t >= 2) pow *= 1.05;
   let maxHp = lv('hp') * 10 + gr('hp') + sum.hp;
   if (S.cls === 'war') { maxHp *= 1.1; if (t >= 1) maxHp *= 1.05; }
-  const maxMp = 20 + lv('mp') * 5 + gr('mp') + sum.mp;
+  const maxMp = (20 + lv('mp') * 5 + gr('mp') + sum.mp) * setMp;
   let regenMp = 1 + lv('mp') / 6;
   if (S.cls === 'mag') { regenMp *= 1.2; if (t >= 1) regenMp *= 1.2; }
   let dr = lv('def') * 0.375 + sum.dr + (S.cls === 'war' && t >= 3 ? 3 : 0);
-  let iv = (w ? w.iv : 2.4) * (1 - lv('spd') * 0.0075) * (t >= 4 && S.cls !== 'mag' ? 0.95 : 1);
+  let iv = (w ? w.iv : 2.4) * (1 - lv('spd') * 0.0075) * (t >= 4 && S.cls !== 'mag' ? 0.95 : 1) * (1 - Math.min(20, sum.ivp) / 100) * setIv;
   const dmgSk = C.dmg;
   statCache = {
     pow, acc, defA, maxHp: Math.round(maxHp), maxMp: Math.round(maxMp), regenMp, dr, iv,
-    dmgSk, type: C.type, leech: sum.leech, dmgRed: sum.dmgRed, dmgUp: sum.dmgUp,
+    dmgSk, type: C.type, leech: sum.leech, dmgRed: Math.min(40, sum.dmgRed), dmgUp: sum.dmgUp, xpP: sum.xpP, goldP: sum.goldP, skDmg, sets,
     maxHit: (lv(dmgSk) + 8) * (pow + 64) / 64,
     accR: (lv('acc') + 8) * (acc + 64), defR: (lv('def') + 8) * (defA + 64),
     talents: t,
@@ -293,7 +347,7 @@ function playerHit(mult, opt = {}) {
   let d = rnd(1, Math.max(1, Math.floor(max))) * mult;
   const dr = mobDR() * (1 - (opt.pierce || 0));
   d *= (1 - dr) * counter(st.type, md.type);
-  d *= 1 + (foodBuff('dmg') + st.dmgUp) / 100;
+  d *= 1 + (foodBuff('dmg') + st.dmgUp + (opt.name ? st.skDmg : 0)) / 100;
   if (F.b.cry > F.t) d *= 1.2;
   let crit = mult >= 2;
   if (S.cls === 'hun' && st.talents >= 3 && Math.random() < 0.1) { d *= 2; crit = true; }
@@ -404,8 +458,9 @@ function kill() {
   const md = F.mob.d, mp = MAPS[md.m], mult = md.r === 'b' ? 5 : md.r === 'e' ? 3 : 1;
   S.st.kills++; S.mapKills[md.m] = (S.mapKills[md.m] || 0) + 1;
   if (OFF) OFF.kills++;
-  addXp('char', md.xp);
-  const g = rnd(md.gold[0], md.gold[1]); S.gold += g; if (OFF) OFF.gold += g;
+  const st0 = stats(), cx = Math.round(md.xp * (1 + st0.xpP / 100));
+  addXp('char', cx);
+  const g = Math.round(rnd(md.gold[0], md.gold[1]) * (1 + st0.goldP / 100)); S.gold += g; if (OFF) OFF.gold += g;
   const drops = [];
   if (Math.random() < 0.4) { give(HIDES[mp.hide], mult); drops.push(HIDES[mp.hide]); }
   if (Math.random() < 0.3) { give(mp.meat, mult); drops.push(mp.meat); }
@@ -421,10 +476,10 @@ function kill() {
     if (S.maps < md.m + 2 && md.m < 3) { S.maps = md.m + 2; log(`解锁了新地图：${MAPS[md.m + 1].n}。`, 'up'); toast(`解锁新地图：${MAPS[md.m + 1].n}`); }
     S.act.boss = false; bump();
   }
-  F.ses.kills++; F.ses.gold += g; F.ses.xp += md.xp; S.st.goldEarned = (S.st.goldEarned || 0) + g; qEvent('kill', md.n, 1);
+  F.ses.kills++; F.ses.gold += g; F.ses.xp += cx; S.st.goldEarned = (S.st.goldEarned || 0) + g; qEvent('kill', md.n, 1);
   S.st.mk = S.st.mk || {}; S.st.mk[md.n] = (S.st.mk[md.n] || 0) + 1;
   fx('m', 'kill', g);
-  log(`你打倒了${md.n}，获得 ${md.xp} 角色经验、${g} 金币${drops.length ? '，' + drops.join('、') : ''}。`, 'win');
+  log(`你打倒了${md.n}，获得 ${cx} 角色经验、${g} 金币${drops.length ? '，' + drops.join('、') : ''}。`, 'win');
   F.mob = null; F.spawn = F.t + 1.5;
   checkFlow(); if (S.st.kills % 10 === 0 || md.r !== 'n') checkAch();
 }

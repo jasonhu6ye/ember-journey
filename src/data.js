@@ -161,7 +161,7 @@ for (let t = 0; t < 4; t++) {
     const st = {};
     for (const k in tot) st[k] = k === 'dr' ? Math.round(tot[k] * SHARE[slot] * 10) / 10 : Math.round(tot[k] * SHARE[slot]);
     const id = pre + pn, lv = TIERLV[t] + LOFF[slot], mats = { [mat]: MATN[slot] };
-    eq(id, { slot, cls: c, t, lv, st, sell: semiSell(mats) * 2 }); R(id, sk, lv, mats);
+    eq(id, { slot, cls: c, t, lv, st, set: pre + { war: '甲', hun: '皮', mag: '布' }[c] + '套装', sell: semiSell(mats) * 2 }); R(id, sk, lv, mats);
   }));
   // 饰品
   const J = [1, 3, 6, 10][t], jlv = TIERLV[t] + 5, jm = { [(t < 2 ? '银锭' : '金锭')]: 2, [GEMS[t]]: 1 };
@@ -233,6 +233,34 @@ const QUAL = [
   { n: '传说', c: 'q5', col: '金', m: 1.52, s: 7, cap: 10 },
   { n: '神话', c: 'q6', col: '红', m: 1.70, s: 15, cap: 12 },
 ];
+// ===== 装备词条（v0.6.5）=====
+// 词条栏数按品质：灰白绿 0，蓝 1，紫 2，金 3，红 4。数值只看装备阶数，不随品质放大。
+// s：能出现的部位 w 武器 o 副手 a 护甲 n 项链 r 戒指
+const AFFN = [0, 0, 0, 1, 2, 3, 4];
+const AFFIX = {
+  pow: { n: '强度', r: [[1, 2], [2, 4], [3, 6], [5, 9]], s: 'wonr' },
+  acc: { n: '精准', r: [[3, 6], [6, 12], [10, 18], [15, 26]], s: 'wonr' },
+  def: { n: '防御', r: [[2, 4], [4, 8], [7, 12], [10, 17]], s: 'ao' },
+  hp: { n: '生命', r: [[8, 15], [15, 30], [25, 45], [40, 70]], s: 'aonr' },
+  mp: { n: '魔力', r: [[5, 10], [10, 20], [18, 32], [28, 50]], s: 'aonr' },
+  dr: { n: '减伤', u: '%', f: 1, r: [[0.5, 1], [1, 1.5], [1.5, 2.5], [2, 3]], s: 'a' },
+  ivp: { n: '攻击间隔', u: '%', neg: 1, r: [[1, 2], [2, 3], [2, 4], [3, 5]], s: 'w' },
+  dmgUp: { n: '伤害', u: '%', r: [[1, 2], [2, 3], [2, 4], [3, 5]], s: 'wnr' },
+  dmgRed: { n: '受到伤害', u: '%', neg: 1, r: [[1, 2], [1, 2], [2, 3], [2, 4]], s: 'an' },
+  leech: { n: '吸血', r: [[1, 1], [1, 1], [1, 2], [2, 3]], s: 'wr' },
+  xpP: { n: '战斗经验', u: '%', r: [[1, 2], [1, 3], [2, 4], [3, 5]], s: 'nr' },
+  goldP: { n: '金币', u: '%', r: [[2, 4], [3, 6], [4, 8], [5, 10]], s: 'nr' },
+};
+const SLOTCODE = { weapon: 'w', off: 'o', head: 'a', body: 'a', legs: 'a', hands: 'a', feet: 'a', neck: 'n', ring: 'r' };
+const afTxt = a => { const d = AFFIX[a.k]; return `${d.n} ${d.neg ? '−' : '+'}${a.v}${d.u || ''}`; };
+// 套装：同阶同职业护甲 3 件 / 5 件
+const SETFX = {
+  war: { n3: '防御 +5%', n5: t => `受到伤害 −${3 + t}%` },
+  hun: { n3: '精准 +5%', n5: t => `攻击间隔 −${2 + t}%` },
+  mag: { n3: '魔力上限 +10%', n5: t => `技能伤害 +${6 + 2 * t}%` },
+};
+const SALVP = [25, 30, 35, 40, 45, 50, 50];  // 拆解返还配方材料的百分比（按品质）
+
 // 掉落品质概率（%）：精英怪、首领；制作见 engine.js craftQ()
 const ELITEQ = [40.05, 30, 17, 9, 3.4, 0.55, 0];  // 神话暂不开放获取
 const BOSSQ = [20.4, 28, 24, 16, 9.0, 2.6, 0];
@@ -263,6 +291,8 @@ const ACH = [
   ['生活', '丰收', '累计收获 1,000 份作物', s => s.st.harvest >= 1000, 3000],
   ['装备', '精益求精', '做出第一件精致品质装备', s => s.st.bestCraftQ >= 2, 1000],
   ['装备', '史诗之作', '做出第一件史诗品质装备', s => s.st.bestCraftQ >= 4, 5000],
+  ['装备', '物尽其用', '累计拆解 100 件装备', s => (s.st.salv || 0) >= 100, 3000],
+  ['装备', '全副武装', '凑齐一套 5 件套装', s => s.st.fullSet, 2000],
   ['装备', '巧夺天工', '做出第一件传说品质装备', s => s.st.bestCraftQ >= 5, 20000],
   ['装备', '传说降临', '获得第一件传说品质装备', s => s.st.legend, 0, '天选'],
   ['装备', '全副武装', '穿戴一整套 T4 装备', s => ['weapon', 'off', 'head', 'body', 'legs', 'hands', 'feet', 'neck', 'ring'].every(k => s.eq[k] && ITEMS[s.eq[k].id].t === 3), 10000],
@@ -272,6 +302,15 @@ function lvOf(xp) { let L = 1; while (L < MAXLV && xp >= XP[L + 1]) L++; return 
 
 // ===== 更新公告：每次发新版本都在最前面加一条 =====
 const NOTES = [
+  { v: '0.6.5', d: '2026-12-18', t: '装备词条、拆解与套装', items: [
+    '装备新增随机词条栏：蓝色（优秀）1 条、紫色（史诗）2 条、金色（传说）3 条；灰、白、绿没有词条。神话 4 条，等神话开放后生效。',
+    '词条共 12 种：强度、精准、防御、生命、魔力、减伤、攻击间隔、伤害、受到伤害、吸血、战斗经验、金币。数值按装备阶数随机，不随品质放大。',
+    '旧存档里蓝色及以上的装备已自动送了一次随机词条，去装备页看看吧。',
+    '新增拆解：装备详情里可以拆解，背包里可以按品质批量拆解，返还 25%–50% 的配方材料，并获得精炼经验。',
+    '新增套装：同一阶、本职业的护甲凑齐 3 件和 5 件各有一档效果。战士减伤、猎人攻速、法师技能伤害，装备页可以看到当前套装进度。',
+    '装备对比表现在会把词条算进去，还多了战斗经验和金币两行。',
+    '新增成就：物尽其用（累计拆解 100 件）、全副武装（凑齐一套 5 件套装）。',
+  ] },
   { v: '0.6.4', d: '2026-12-18', t: '神话品质暂不开放', items: [
     '神话（红）品质暂时没有获取方式，精英和首领都不会再掉落，以后版本再开放。',
     '原本神话的掉率并入普通品质，其他品质掉率不变。',
@@ -313,4 +352,4 @@ const NOTES = [
 const GAME_VER = NOTES[0].v;
 const SERVER_TAG = `内测服 · ${MAXLV} 级版本`;
 
-if (typeof module !== 'undefined') module.exports = { FISH, MONMAT, XP, MAXLV, SKILLS, CLASSES, CSKILLS, ITEMS, RECIPES, GATHER, MAPS, MONS, QUAL, BOSSQ, ELITEQ, SHOP, PLOTP, ACH, SLOTS, TIERLV, tierOf, lvOf, TYPEN, BEATS, CRAFTSK, METALS, WOODS, GEMS, HIDES, CROPS };
+if (typeof module !== 'undefined') module.exports = { FISH, MONMAT, XP, MAXLV, SKILLS, CLASSES, CSKILLS, ITEMS, RECIPES, GATHER, MAPS, MONS, QUAL, BOSSQ, ELITEQ, AFFIX, AFFN, SHOP, PLOTP, ACH, SLOTS, TIERLV, tierOf, lvOf, TYPEN, BEATS, CRAFTSK, METALS, WOODS, GEMS, HIDES, CROPS };

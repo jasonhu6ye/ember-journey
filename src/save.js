@@ -35,6 +35,11 @@ function migrate(o) {
     if (o.st.bestCraftQ > 0) o.st.bestCraftQ = QM[o.st.bestCraftQ] ?? o.st.bestCraftQ;
     o.qv = 2;
   }
+  // v0.6.5：蓝色及以上的旧装备按品质送一次随机词条
+  if (!o.afv) {
+    (o.bag || []).forEach(e => { if (!e.af) rollAffix(e); }); Object.values(o.eq || {}).forEach(e => { if (e && !e.af) rollAffix(e); });
+    o.afv = 1;
+  }
   return o;
 }
 
