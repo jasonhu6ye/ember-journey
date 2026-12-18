@@ -224,9 +224,18 @@ const MONS = [
 ].map(([m, n, lv, type, hp, max, iv, gold, r]) => ({ m, n, lv, type, hp, max, iv, gold, r: r || 'n', xp: Math.round(5.5 * (5 + 3 * lv) * (r === 'e' ? 3 : r === 'b' ? 10 : 1)) }));
 
 const QUAL = [
-  { n: '普通', c: 'q0', m: 1 }, { n: '优良', c: 'q1', m: 1.1 }, { n: '精良', c: 'q2', m: 1.2 }, { n: '史诗', c: 'q3', m: 1.35 }, { n: '传说', c: 'q4', m: 1.5 },
+  // m = 属性倍率，s = 卖价倍率，cap = 强化上限（v0.7 强化开放后生效）
+  { n: '普通', c: 'q0', col: '灰', m: 1, s: 1, cap: 5 },
+  { n: '优良', c: 'q1', col: '白', m: 1.08, s: 1.3, cap: 6 },
+  { n: '精致', c: 'q2', col: '绿', m: 1.16, s: 1.8, cap: 7 },
+  { n: '优秀', c: 'q3', col: '蓝', m: 1.26, s: 2.6, cap: 8 },
+  { n: '史诗', c: 'q4', col: '紫', m: 1.38, s: 4, cap: 9 },
+  { n: '传说', c: 'q5', col: '金', m: 1.52, s: 7, cap: 10 },
+  { n: '神话', c: 'q6', col: '红', m: 1.70, s: 15, cap: 12 },
 ];
-const BOSSQ = [40, 30, 20, 8, 2];
+// 掉落品质概率（%）：精英怪、首领；制作见 engine.js craftQ()
+const ELITEQ = [40, 30, 17, 9, 3.4, 0.55, 0.05];
+const BOSSQ = [20, 28, 24, 16, 9.0, 2.6, 0.4];
 
 const SHOP = [
   { id: '土豆种子', p: 5 }, { id: '小麦种子', p: 10 }, { id: '卷心菜种子', p: 30, boss: 1 }, { id: '番茄种子', p: 60, boss: 2 }, { id: '南瓜种子', p: 100, boss: 2 },
@@ -252,9 +261,11 @@ const ACH = [
   ['生活', '伐木工', '砍下 1,000 根木头', s => WOODS.reduce((a, w) => a + (s.st.made[w] || 0), 0) >= 1000, 2000],
   ['生活', '勤勉', '完成 30 个每日委托', s => (s.st.quests || 0) >= 30, 3000, '勤勉'],
   ['生活', '丰收', '累计收获 1,000 份作物', s => s.st.harvest >= 1000, 3000],
-  ['装备', '精益求精', '做出第一件精良品质装备', s => s.st.bestCraftQ >= 2, 1000],
-  ['装备', '史诗之作', '做出第一件史诗品质装备', s => s.st.bestCraftQ >= 3, 5000],
+  ['装备', '精益求精', '做出第一件精致品质装备', s => s.st.bestCraftQ >= 2, 1000],
+  ['装备', '史诗之作', '做出第一件史诗品质装备', s => s.st.bestCraftQ >= 4, 5000],
+  ['装备', '巧夺天工', '做出第一件传说品质装备', s => s.st.bestCraftQ >= 5, 20000],
   ['装备', '传说降临', '获得第一件传说品质装备', s => s.st.legend, 0, '天选'],
+  ['装备', '神话再临', '获得第一件神话品质装备', s => s.st.myth, 50000],
   ['装备', '全副武装', '穿戴一整套 T4 装备', s => ['weapon', 'off', 'head', 'body', 'legs', 'hands', 'feet', 'neck', 'ring'].every(k => s.eq[k] && ITEMS[s.eq[k].id].t === 3), 10000],
 ].map(([g, n, d, f, gold, title]) => ({ g, n, d, f, gold, title }));
 
@@ -262,6 +273,15 @@ function lvOf(xp) { let L = 1; while (L < MAXLV && xp >= XP[L + 1]) L++; return 
 
 // ===== 更新公告：每次发新版本都在最前面加一条 =====
 const NOTES = [
+  { v: '0.6.3', d: '2026-12-18', t: '装备七品质', items: [
+    '装备品质从 5 档扩充为 7 档：普通（灰）、优良（白）、精致（绿）、优秀（蓝）、史诗（紫）、传说（金）、神话（红）。',
+    '属性倍率：普通 ×1.00、优良 ×1.08、精致 ×1.16、优秀 ×1.26、史诗 ×1.38、传说 ×1.52、神话 ×1.70。',
+    '卖价倍率按品质提高：优良 ×1.3 到神话 ×15。',
+    '制作最高能做出传说品质，配方等级超出越多越容易出好品质；神话只会从精英怪和首领身上掉落。',
+    '首领掉落品质整体提高；掉到传说或神话会全屏提示。',
+    '旧存档自动转换：原「精良」变成「精致」，原史诗、传说保持不变。',
+    '新增成就：巧夺天工（做出传说装备）、神话再临（获得神话装备）。',
+  ] },
   { v: '0.6.2', d: '2026-12-18', t: '快速换装与装备对比', items: [
     '装备页每个部位都可以直接点开，列出背包里能换的装备，一键「穿上」。',
     '部位角标提示「↑ N 件更好」，顶部新增「一键换上最好装备」。',
@@ -290,4 +310,4 @@ const NOTES = [
 const GAME_VER = NOTES[0].v;
 const SERVER_TAG = `内测服 · ${MAXLV} 级版本`;
 
-if (typeof module !== 'undefined') module.exports = { FISH, MONMAT, XP, MAXLV, SKILLS, CLASSES, CSKILLS, ITEMS, RECIPES, GATHER, MAPS, MONS, QUAL, BOSSQ, SHOP, PLOTP, ACH, SLOTS, TIERLV, tierOf, lvOf, TYPEN, BEATS, CRAFTSK, METALS, WOODS, GEMS, HIDES, CROPS };
+if (typeof module !== 'undefined') module.exports = { FISH, MONMAT, XP, MAXLV, SKILLS, CLASSES, CSKILLS, ITEMS, RECIPES, GATHER, MAPS, MONS, QUAL, BOSSQ, ELITEQ, SHOP, PLOTP, ACH, SLOTS, TIERLV, tierOf, lvOf, TYPEN, BEATS, CRAFTSK, METALS, WOODS, GEMS, HIDES, CROPS };

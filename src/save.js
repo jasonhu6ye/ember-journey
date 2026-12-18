@@ -28,6 +28,13 @@ function migrate(o) {
   if (o.unl.fish == null) { o.unl.fish = !!o.unl.farm; if (o.unl.farm) o.inv['铜鱼竿'] = o.inv['铜鱼竿'] || 1; }
   if (o.act && o.act.type === 'do' && o.act.sk === 'gath' && WOODS.includes(o.act.id)) o.act.sk = 'wood';
   o.st = Object.assign({ kills: 0, elite: 0, boss: {}, sold: 0, harvest: 0, bestCraftQ: -1, legend: false, flawless: false, made: {} }, o.st || {});
+  // v0.6.3：品质从 5 档改为 7 档（普通/优良/精致/优秀/史诗/传说/神话）。旧的 精良→精致、史诗→史诗、传说→传说
+  if (!o.qv) {
+    const QM = [0, 1, 2, 4, 5], fix = e => { if (e && e.q != null) e.q = QM[e.q] ?? e.q; };
+    (o.bag || []).forEach(fix); Object.values(o.eq || {}).forEach(fix);
+    if (o.st.bestCraftQ > 0) o.st.bestCraftQ = QM[o.st.bestCraftQ] ?? o.st.bestCraftQ;
+    o.qv = 2;
+  }
   return o;
 }
 

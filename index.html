@@ -107,7 +107,7 @@ h1 .ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:8px}
 .cell b{position:absolute;top:3px;right:5px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink);text-shadow:0 1px 2px #000}
 .cell span{font-size:11px;line-height:1.2;color:var(--dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell .nw{position:absolute;top:3px;left:5px;font-style:normal;font-size:10px;color:#ff8a80}
-.cell.q1b{border-color:#7fd36a66}.cell.q2b{border-color:#6ab0ff77}.cell.q3b{border-color:#c38cff88}.cell.q4b{border-color:#ff9c3d99}
+.cell.q1b{border-color:#f2e8dc55}.cell.q2b{border-color:#7fd36a77}.cell.q3b{border-color:#6ab0ff88}.cell.q4b{border-color:#c38cff99}.cell.q5b{border-color:#ffc23daa}.cell.q6b{border-color:#ff4d4dcc;box-shadow:0 0 8px #ff4d4d55}
 .ib.big{width:54px;height:54px}.ib.big .ic{width:38px;height:38px}
 #modal .iw h2{margin:0 0 4px}
 .fc.wk{gap:8px}.fc.wk .mats{font-size:13px}.fc.wk .mats small{color:var(--dim)}.arh small{color:var(--dim)}.arh .ic{width:1.1em;height:1.1em}
@@ -144,7 +144,7 @@ tr.e td:first-child b{color:var(--acc2)}tr.b td:first-child b{color:var(--acc)}t
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.slot{background:var(--pn2);border-radius:10px;padding:10px;display:grid;gap:4px;align-content:start}.slot p{font-size:12px;color:var(--dim)}.slot small{color:var(--dim)}.slot .btn{justify-self:start}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.stats div{background:var(--pn2);border-radius:10px;padding:8px 10px;display:grid}.stats small{color:var(--dim);font-size:12px}.stats b{font-size:18px}
 .plots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:12px 0}.plot{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start}.plot.ready{border-color:var(--ok)}.plot small{color:var(--dim)}
-.q0{color:var(--ink)}.q1{color:#7fd36a}.q2{color:#6ab0ff}.q3{color:#c38cff}.q4{color:#ff9c3d}
+.q0,.cell span.q0{color:#9a8f85}.q1,.cell span.q1{color:#f2e8dc}.q2,.cell span.q2{color:#7fd36a}.q3,.cell span.q3{color:#6ab0ff}.q4,.cell span.q4{color:#c38cff}.q5,.cell span.q5{color:#ffc23d}.q6,.cell span.q6{color:#ff4d4d;text-shadow:0 0 6px #ff4d4d66}
 .rng{display:grid;grid-template-columns:1fr minmax(120px,200px) 48px;gap:10px;align-items:center;margin:8px 0}
 textarea,input{width:100%;font:16px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:10px;margin-top:10px}
 input#nm{font-family:inherit}
@@ -440,9 +440,18 @@ const MONS = [
 ].map(([m, n, lv, type, hp, max, iv, gold, r]) => ({ m, n, lv, type, hp, max, iv, gold, r: r || 'n', xp: Math.round(5.5 * (5 + 3 * lv) * (r === 'e' ? 3 : r === 'b' ? 10 : 1)) }));
 
 const QUAL = [
-  { n: '普通', c: 'q0', m: 1 }, { n: '优良', c: 'q1', m: 1.1 }, { n: '精良', c: 'q2', m: 1.2 }, { n: '史诗', c: 'q3', m: 1.35 }, { n: '传说', c: 'q4', m: 1.5 },
+  // m = 属性倍率，s = 卖价倍率，cap = 强化上限（v0.7 强化开放后生效）
+  { n: '普通', c: 'q0', col: '灰', m: 1, s: 1, cap: 5 },
+  { n: '优良', c: 'q1', col: '白', m: 1.08, s: 1.3, cap: 6 },
+  { n: '精致', c: 'q2', col: '绿', m: 1.16, s: 1.8, cap: 7 },
+  { n: '优秀', c: 'q3', col: '蓝', m: 1.26, s: 2.6, cap: 8 },
+  { n: '史诗', c: 'q4', col: '紫', m: 1.38, s: 4, cap: 9 },
+  { n: '传说', c: 'q5', col: '金', m: 1.52, s: 7, cap: 10 },
+  { n: '神话', c: 'q6', col: '红', m: 1.70, s: 15, cap: 12 },
 ];
-const BOSSQ = [40, 30, 20, 8, 2];
+// 掉落品质概率（%）：精英怪、首领；制作见 engine.js craftQ()
+const ELITEQ = [40, 30, 17, 9, 3.4, 0.55, 0.05];
+const BOSSQ = [20, 28, 24, 16, 9.0, 2.6, 0.4];
 
 const SHOP = [
   { id: '土豆种子', p: 5 }, { id: '小麦种子', p: 10 }, { id: '卷心菜种子', p: 30, boss: 1 }, { id: '番茄种子', p: 60, boss: 2 }, { id: '南瓜种子', p: 100, boss: 2 },
@@ -468,9 +477,11 @@ const ACH = [
   ['生活', '伐木工', '砍下 1,000 根木头', s => WOODS.reduce((a, w) => a + (s.st.made[w] || 0), 0) >= 1000, 2000],
   ['生活', '勤勉', '完成 30 个每日委托', s => (s.st.quests || 0) >= 30, 3000, '勤勉'],
   ['生活', '丰收', '累计收获 1,000 份作物', s => s.st.harvest >= 1000, 3000],
-  ['装备', '精益求精', '做出第一件精良品质装备', s => s.st.bestCraftQ >= 2, 1000],
-  ['装备', '史诗之作', '做出第一件史诗品质装备', s => s.st.bestCraftQ >= 3, 5000],
+  ['装备', '精益求精', '做出第一件精致品质装备', s => s.st.bestCraftQ >= 2, 1000],
+  ['装备', '史诗之作', '做出第一件史诗品质装备', s => s.st.bestCraftQ >= 4, 5000],
+  ['装备', '巧夺天工', '做出第一件传说品质装备', s => s.st.bestCraftQ >= 5, 20000],
   ['装备', '传说降临', '获得第一件传说品质装备', s => s.st.legend, 0, '天选'],
+  ['装备', '神话再临', '获得第一件神话品质装备', s => s.st.myth, 50000],
   ['装备', '全副武装', '穿戴一整套 T4 装备', s => ['weapon', 'off', 'head', 'body', 'legs', 'hands', 'feet', 'neck', 'ring'].every(k => s.eq[k] && ITEMS[s.eq[k].id].t === 3), 10000],
 ].map(([g, n, d, f, gold, title]) => ({ g, n, d, f, gold, title }));
 
@@ -478,6 +489,15 @@ function lvOf(xp) { let L = 1; while (L < MAXLV && xp >= XP[L + 1]) L++; return 
 
 // ===== 更新公告：每次发新版本都在最前面加一条 =====
 const NOTES = [
+  { v: '0.6.3', d: '2026-12-18', t: '装备七品质', items: [
+    '装备品质从 5 档扩充为 7 档：普通（灰）、优良（白）、精致（绿）、优秀（蓝）、史诗（紫）、传说（金）、神话（红）。',
+    '属性倍率：普通 ×1.00、优良 ×1.08、精致 ×1.16、优秀 ×1.26、史诗 ×1.38、传说 ×1.52、神话 ×1.70。',
+    '卖价倍率按品质提高：优良 ×1.3 到神话 ×15。',
+    '制作最高能做出传说品质，配方等级超出越多越容易出好品质；神话只会从精英怪和首领身上掉落。',
+    '首领掉落品质整体提高；掉到传说或神话会全屏提示。',
+    '旧存档自动转换：原「精良」变成「精致」，原史诗、传说保持不变。',
+    '新增成就：巧夺天工（做出传说装备）、神话再临（获得神话装备）。',
+  ] },
   { v: '0.6.2', d: '2026-12-18', t: '快速换装与装备对比', items: [
     '装备页每个部位都可以直接点开，列出背包里能换的装备，一键「穿上」。',
     '部位角标提示「↑ N 件更好」，顶部新增「一键换上最好装备」。',
@@ -739,7 +759,7 @@ function newState(name, cls) {
   for (const k in SKILLS) sk[k] = 0;
   sk.hp = XP[10]; sk.char = 0;
   const s = {
-    ver: SAVE_VER, seenVer: GAME_VER, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
+    ver: SAVE_VER, seenVer: GAME_VER, qv: 2, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
     inv: {}, bag: [], eq: {}, uid: 1, bagExt: 0,
     act: { type: 'fight', map: 0, target: '巨鼠' }, maps: 1, mapKills: {},
     unl: { cook: false, mine: false, gath: false, wood: false, fish: false, ref: false, smith: false, sew: false, craft: false, farm: false },
@@ -790,7 +810,8 @@ function giveEq(id, q) {
   if (bagUsed() >= bagCap()) { log(`背包满了，${QUAL[q].n}${id} 没有拿到。`, 'bad'); return null; }
   const e = { u: S.uid++, id, q };
   S.bag.push(e);
-  if (q === 4) S.st.legend = true;
+  if (q >= 5) S.st.legend = true;
+  if (q >= 6) S.st.myth = true;
   if (OFF) { const k = QUAL[q].n + '·' + id; OFF.got[k] = (OFF.got[k] || 0) + 1; }
   bump();
   return e;
@@ -800,6 +821,13 @@ function eqStat(e, k) {
   if (!v) return 0;
   if (['leech', 'dmgRed', 'dmgUp'].includes(k)) return v;
   return Math.round(v * QUAL[e.q].m * 10) / 10;
+}
+function craftQ(over) {
+  // 超出配方等级越多，高品质越容易；制作最高到传说，神话只能从首领身上掉
+  const p = [0, 15 + over * 2, 6 + over, 2 + over * 0.4, 0.5 + over * 0.15, 0.05 + over * 0.03];
+  let x = Math.random() * 100;
+  for (let q = p.length - 1; q > 0; q--) { if ((x -= p[q]) < 0) return q; }
+  return 0;
 }
 function canWear(e) {
   const it = ITEMS[e.id];
@@ -821,7 +849,7 @@ function unequip(slot) {
 }
 function sellEq(u) {
   const i = S.bag.findIndex(e => e.u === u); if (i < 0) return;
-  const e = S.bag[i], p = Math.round(ITEMS[e.id].sell * QUAL[e.q].m);
+  const e = S.bag[i], p = Math.round(ITEMS[e.id].sell * QUAL[e.q].s);
   S.bag.splice(i, 1); S.gold += p; S.st.sold += p; bump(); checkAch();
 }
 function sellItem(id, n) {
@@ -1115,11 +1143,11 @@ function kill() {
   if (Math.random() < 0.15) { give(MONMAT[md.m], mult); drops.push(MONMAT[md.m]); }
   if (mp.feather && Math.random() < 0.2) { const n = rnd(2, 4) * mult; give('羽毛', n); drops.push('羽毛×' + n); }
   mp.seeds.forEach(s => { if (Math.random() < 0.03) { give(s, mult); drops.push(s); } });
-  if (md.r === 'e') { S.st.elite++; if (Math.random() < 0.03) dropGear(md.m, drops); }
+  if (md.r === 'e') { S.st.elite++; if (Math.random() < 0.03) dropGear(md.m, drops, ELITEQ); }
   if (md.r === 'b') {
     S.st.boss[md.m] = (S.st.boss[md.m] || 0) + 1;
     if (F.startHpFull && !F.tookDmg) S.st.flawless = true;
-    dropGear(md.m, drops);
+    dropGear(md.m, drops, BOSSQ);
     if (Math.random() < 0.05) { const q = rollQ(BOSSQ); giveEq(mp.uniq, q); drops.push(QUAL[q].n + mp.uniq); log(`首领掉落了独特装备「${mp.uniq}」！`, 'up'); }
     if (S.maps < md.m + 2 && md.m < 3) { S.maps = md.m + 2; log(`解锁了新地图：${MAPS[md.m + 1].n}。`, 'up'); toast(`解锁新地图：${MAPS[md.m + 1].n}`); }
     S.act.boss = false; bump();
@@ -1132,10 +1160,11 @@ function kill() {
   checkFlow(); if (S.st.kills % 10 === 0 || md.r !== 'n') checkAch();
 }
 function rollQ(tab) { let r = Math.random() * 100; for (let i = 0; i < tab.length; i++) { if ((r -= tab[i]) < 0) return i; } return 0; }
-function dropGear(m, drops) {
+function dropGear(m, drops, tab) {
   const pool = Object.values(ITEMS).filter(i => i.k === 'eq' && !i.uniq && i.t === m && (!i.cls || i.cls === S.cls));
-  const it = pool[Math.floor(Math.random() * pool.length)], q = rollQ(BOSSQ);
+  const it = pool[Math.floor(Math.random() * pool.length)], q = rollQ(tab);
   giveEq(it.id, q); drops.push(QUAL[q].n + it.id);
+  if (q >= 5) { log(`${QUAL[q].n}装备「${it.id}」掉落了！`, 'boss'); toast(`${QUAL[q].n}掉落：${it.id}`); }
 }
 function fightStep(dt) {
   const st = stats();
@@ -1247,13 +1276,11 @@ function perform(a) {
   if (a.sk === 'cook' && Math.random() < Math.max(0, 0.30 - (L - r.lv) * 0.02)) { log(`${r.out}烤焦了。`, 'miss'); fx('a', 'miss', 0, '烤焦了'); return; }
   if (it.k === 'eq') {
     const over = Math.min(15, L - r.lv);
-    const p = [0, 15 + over * 2, 3 + over, 0.5 + over * 0.2];
-    let q = 0, x = Math.random() * 100;
-    if (x < p[3]) q = 3; else if (x < p[3] + p[2]) q = 2; else if (x < p[3] + p[2] + p[1]) q = 1;
+    const q = craftQ(over);
     giveEq(r.out, q); qEvent('make', r.out, 1); AS.n++; fx('a', 'gain', 1, (q ? QUAL[q].n + ' ' : '') + r.out);
     if (q > S.st.bestCraftQ) S.st.bestCraftQ = q;
     if (['head', 'body', 'legs', 'hands', 'feet'].includes(it.slot)) S.st.firstArmor = true;
-    log(`你做出了${q ? QUAL[q].n + '品质的' : ''}${r.out}。`, q >= 2 ? 'up' : '');
+    log(`你做出了${q ? QUAL[q].n + '品质的' : ''}${r.out}。`, q >= 3 ? 'up' : '');
     checkAch();
   } else {
     let n = r.n;
@@ -1640,7 +1667,7 @@ function eqModal(u, vsU) {
   const it = ITEMS[e.id], worn = isWorn(e), cur = S.eq[it.slot];
   const vs = vsU ? findEq(vsU) : (worn ? null : cur);
   const others = slotItems(it.slot).filter(x => x !== e).length + (cur && cur !== e ? 1 : 0);
-  const price = Math.round(it.sell * QUAL[e.q].m);
+  const price = Math.round(it.sell * QUAL[e.q].s);
   const tag = x => x && isWorn(x) ? '身上' : '背包';
   modal(`<div class="iw"><span class="ib big">${iconOf(e.id)}</span><div><h2 class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</h2><p class="note">${eqDesc(e)}${worn ? ' · <b>穿着中</b>' : ''}</p></div></div>
     ${vs ? cmpHtml(e, vs, tag(e), tag(vs)) : worn ? '' : cmpHtml(e, null, '背包', '')}
@@ -1878,6 +1905,13 @@ function migrate(o) {
   if (o.unl.fish == null) { o.unl.fish = !!o.unl.farm; if (o.unl.farm) o.inv['铜鱼竿'] = o.inv['铜鱼竿'] || 1; }
   if (o.act && o.act.type === 'do' && o.act.sk === 'gath' && WOODS.includes(o.act.id)) o.act.sk = 'wood';
   o.st = Object.assign({ kills: 0, elite: 0, boss: {}, sold: 0, harvest: 0, bestCraftQ: -1, legend: false, flawless: false, made: {} }, o.st || {});
+  // v0.6.3：品质从 5 档改为 7 档（普通/优良/精致/优秀/史诗/传说/神话）。旧的 精良→精致、史诗→史诗、传说→传说
+  if (!o.qv) {
+    const QM = [0, 1, 2, 4, 5], fix = e => { if (e && e.q != null) e.q = QM[e.q] ?? e.q; };
+    (o.bag || []).forEach(fix); Object.values(o.eq || {}).forEach(fix);
+    if (o.st.bestCraftQ > 0) o.st.bestCraftQ = QM[o.st.bestCraftQ] ?? o.st.bestCraftQ;
+    o.qv = 2;
+  }
   return o;
 }
 

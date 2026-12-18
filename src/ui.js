@@ -285,7 +285,7 @@ function eqModal(u, vsU) {
   const it = ITEMS[e.id], worn = isWorn(e), cur = S.eq[it.slot];
   const vs = vsU ? findEq(vsU) : (worn ? null : cur);
   const others = slotItems(it.slot).filter(x => x !== e).length + (cur && cur !== e ? 1 : 0);
-  const price = Math.round(it.sell * QUAL[e.q].m);
+  const price = Math.round(it.sell * QUAL[e.q].s);
   const tag = x => x && isWorn(x) ? '身上' : '背包';
   modal(`<div class="iw"><span class="ib big">${iconOf(e.id)}</span><div><h2 class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</h2><p class="note">${eqDesc(e)}${worn ? ' · <b>穿着中</b>' : ''}</p></div></div>
     ${vs ? cmpHtml(e, vs, tag(e), tag(vs)) : worn ? '' : cmpHtml(e, null, '背包', '')}

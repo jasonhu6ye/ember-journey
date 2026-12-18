@@ -28,7 +28,7 @@ function newState(name, cls) {
   for (const k in SKILLS) sk[k] = 0;
   sk.hp = XP[10]; sk.char = 0;
   const s = {
-    ver: SAVE_VER, seenVer: GAME_VER, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
+    ver: SAVE_VER, seenVer: GAME_VER, qv: 2, created: Date.now(), t: Date.now(), name, cls, gold: 0, sk,
     inv: {}, bag: [], eq: {}, uid: 1, bagExt: 0,
     act: { type: 'fight', map: 0, target: '巨鼠' }, maps: 1, mapKills: {},
     unl: { cook: false, mine: false, gath: false, wood: false, fish: false, ref: false, smith: false, sew: false, craft: false, farm: false },
@@ -79,7 +79,8 @@ function giveEq(id, q) {
   if (bagUsed() >= bagCap()) { log(`背包满了，${QUAL[q].n}${id} 没有拿到。`, 'bad'); return null; }
   const e = { u: S.uid++, id, q };
   S.bag.push(e);
-  if (q === 4) S.st.legend = true;
+  if (q >= 5) S.st.legend = true;
+  if (q >= 6) S.st.myth = true;
   if (OFF) { const k = QUAL[q].n + '·' + id; OFF.got[k] = (OFF.got[k] || 0) + 1; }
   bump();
   return e;
@@ -89,6 +90,13 @@ function eqStat(e, k) {
   if (!v) return 0;
   if (['leech', 'dmgRed', 'dmgUp'].includes(k)) return v;
   return Math.round(v * QUAL[e.q].m * 10) / 10;
+}
+function craftQ(over) {
+  // 超出配方等级越多，高品质越容易；制作最高到传说，神话只能从首领身上掉
+  const p = [0, 15 + over * 2, 6 + over, 2 + over * 0.4, 0.5 + over * 0.15, 0.05 + over * 0.03];
+  let x = Math.random() * 100;
+  for (let q = p.length - 1; q > 0; q--) { if ((x -= p[q]) < 0) return q; }
+  return 0;
 }
 function canWear(e) {
   const it = ITEMS[e.id];
@@ -110,7 +118,7 @@ function unequip(slot) {
 }
 function sellEq(u) {
   const i = S.bag.findIndex(e => e.u === u); if (i < 0) return;
-  const e = S.bag[i], p = Math.round(ITEMS[e.id].sell * QUAL[e.q].m);
+  const e = S.bag[i], p = Math.round(ITEMS[e.id].sell * QUAL[e.q].s);
   S.bag.splice(i, 1); S.gold += p; S.st.sold += p; bump(); checkAch();
 }
 function sellItem(id, n) {
@@ -404,11 +412,11 @@ function kill() {
   if (Math.random() < 0.15) { give(MONMAT[md.m], mult); drops.push(MONMAT[md.m]); }
   if (mp.feather && Math.random() < 0.2) { const n = rnd(2, 4) * mult; give('羽毛', n); drops.push('羽毛×' + n); }
   mp.seeds.forEach(s => { if (Math.random() < 0.03) { give(s, mult); drops.push(s); } });
-  if (md.r === 'e') { S.st.elite++; if (Math.random() < 0.03) dropGear(md.m, drops); }
+  if (md.r === 'e') { S.st.elite++; if (Math.random() < 0.03) dropGear(md.m, drops, ELITEQ); }
   if (md.r === 'b') {
     S.st.boss[md.m] = (S.st.boss[md.m] || 0) + 1;
     if (F.startHpFull && !F.tookDmg) S.st.flawless = true;
-    dropGear(md.m, drops);
+    dropGear(md.m, drops, BOSSQ);
     if (Math.random() < 0.05) { const q = rollQ(BOSSQ); giveEq(mp.uniq, q); drops.push(QUAL[q].n + mp.uniq); log(`首领掉落了独特装备「${mp.uniq}」！`, 'up'); }
     if (S.maps < md.m + 2 && md.m < 3) { S.maps = md.m + 2; log(`解锁了新地图：${MAPS[md.m + 1].n}。`, 'up'); toast(`解锁新地图：${MAPS[md.m + 1].n}`); }
     S.act.boss = false; bump();
@@ -421,10 +429,11 @@ function kill() {
   checkFlow(); if (S.st.kills % 10 === 0 || md.r !== 'n') checkAch();
 }
 function rollQ(tab) { let r = Math.random() * 100; for (let i = 0; i < tab.length; i++) { if ((r -= tab[i]) < 0) return i; } return 0; }
-function dropGear(m, drops) {
+function dropGear(m, drops, tab) {
   const pool = Object.values(ITEMS).filter(i => i.k === 'eq' && !i.uniq && i.t === m && (!i.cls || i.cls === S.cls));
-  const it = pool[Math.floor(Math.random() * pool.length)], q = rollQ(BOSSQ);
+  const it = pool[Math.floor(Math.random() * pool.length)], q = rollQ(tab);
   giveEq(it.id, q); drops.push(QUAL[q].n + it.id);
+  if (q >= 5) { log(`${QUAL[q].n}装备「${it.id}」掉落了！`, 'boss'); toast(`${QUAL[q].n}掉落：${it.id}`); }
 }
 function fightStep(dt) {
   const st = stats();
@@ -536,13 +545,11 @@ function perform(a) {
   if (a.sk === 'cook' && Math.random() < Math.max(0, 0.30 - (L - r.lv) * 0.02)) { log(`${r.out}烤焦了。`, 'miss'); fx('a', 'miss', 0, '烤焦了'); return; }
   if (it.k === 'eq') {
     const over = Math.min(15, L - r.lv);
-    const p = [0, 15 + over * 2, 3 + over, 0.5 + over * 0.2];
-    let q = 0, x = Math.random() * 100;
-    if (x < p[3]) q = 3; else if (x < p[3] + p[2]) q = 2; else if (x < p[3] + p[2] + p[1]) q = 1;
+    const q = craftQ(over);
     giveEq(r.out, q); qEvent('make', r.out, 1); AS.n++; fx('a', 'gain', 1, (q ? QUAL[q].n + ' ' : '') + r.out);
     if (q > S.st.bestCraftQ) S.st.bestCraftQ = q;
     if (['head', 'body', 'legs', 'hands', 'feet'].includes(it.slot)) S.st.firstArmor = true;
-    log(`你做出了${q ? QUAL[q].n + '品质的' : ''}${r.out}。`, q >= 2 ? 'up' : '');
+    log(`你做出了${q ? QUAL[q].n + '品质的' : ''}${r.out}。`, q >= 3 ? 'up' : '');
     checkAch();
   } else {
     let n = r.n;
