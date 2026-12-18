@@ -245,19 +245,92 @@ function itemModal(i) {
     <div class="row">${use ? '<button class="btn hot" data-m="use">使用</button>' : ''}${it.k !== 'tool' ? `<button class="btn" data-m="1">卖 1</button>${n >= 10 ? '<button class="btn" data-m="10">卖 10</button>' : ''}<button class="btn" data-m="all">全卖（${fmt(n * it.sell)} 金币）</button>` : ''}<button class="btn ghost" data-m="x">关闭</button></div>`,
     m => { if (m === 'use') useItem(i); else if (m === '1' || m === '10') sellItem(i, Math.min(+m, S.inv[i] || 0)); else if (m === 'all') sellItem(i, S.inv[i] || 0); render(); });
 }
-function eqModal(u) {
-  const e = S.bag.find(x => x.u === u); if (!e) return;
-  const cur = S.eq[ITEMS[e.id].slot], price = Math.round(ITEMS[e.id].sell * QUAL[e.q].m);
-  modal(`<div class="iw"><span class="ib big">${iconOf(e.id)}</span><div><h2 class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</h2><p class="note">${eqDesc(e)}</p></div></div>
-    ${cur ? `<p class="note">现在穿着：<span class="${QUAL[cur.q].c}">${QUAL[cur.q].n} ${cur.id}</span> · ${eqDesc(cur)}</p>` : `<p class="note">这个部位现在空着。</p>`}
-    ${canWear(e) ? '' : '<p class="note">现在还不能穿（等级或职业不符）。</p>'}${srcHtml(e.id)}
-    <div class="row">${canWear(e) ? '<button class="btn hot" data-m="eq">穿上</button>' : ''}<button class="btn" data-m="sell">卖 ${fmt(price)} 金币</button><button class="btn ghost" data-m="x">关闭</button></div>`,
-    m => { if (m === 'eq') equip(u); else if (m === 'sell') sellEq(u); render(); });
+// ----- 装备对比 / 快速换装 -----
+const CMPK = [['pow', '强度'], ['acc', '精准'], ['def', '防御'], ['dr', '减伤', '%'], ['hp', '生命'], ['mp', '魔力'], ['leech', '吸血'], ['dmgRed', '受伤降低', '%'], ['dmgUp', '伤害提升', '%']];
+const r1 = v => Math.round(v * 10) / 10;
+const eqLbl = e => `<span class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</span>`;
+const findEq = u => S.bag.find(x => x.u === u) || Object.values(S.eq).find(x => x && x.u === u);
+const isWorn = e => Object.values(S.eq).includes(e);
+function eqScore(e) {
+  if (!e) return 0;
+  const g = k => eqStat(e, k), iv = ITEMS[e.id].iv;
+  const s = g('pow') * 3 + g('acc') + g('def') + g('dr') * 8 + g('hp') * 0.3 + g('mp') * 0.2 + g('leech') * 10 + g('dmgRed') * 15 + g('dmgUp') * 20;
+  return iv ? s * 2.4 / iv : s;
+}
+function slotItems(s) { return S.bag.filter(e => ITEMS[e.id] && ITEMS[e.id].slot === s); }
+function slotBetter(s) { const cur = eqScore(S.eq[s]); return slotItems(s).filter(e => canWear(e) && eqScore(e) > cur + 0.01).length; }
+function diffLine(a, b) {
+  const p = CMPK.map(([k, n, u = '']) => { const d = r1(eqStat(a, k) - (b ? eqStat(b, k) : 0)); return d ? `<i class="${d > 0 ? 'up' : 'dn'}">${n} ${d > 0 ? '+' : ''}${d}${u}</i>` : ''; }).filter(Boolean);
+  const ia = ITEMS[a.id].iv, ib = b && ITEMS[b.id].iv;
+  if (ia && ib && ia !== ib) { const d = Math.round((ia - ib) * 100) / 100; p.push(`<i class="${d < 0 ? 'up' : 'dn'}">间隔 ${d > 0 ? '+' : ''}${d}秒</i>`); }
+  return p.length ? p.join('') : '<i>属性相同</i>';
+}
+function cmpHtml(a, b, la, lb) {
+  const cell = (d, u, lowGood) => `<td class="${d ? ((d > 0) !== !!lowGood ? 'up' : 'dn') : ''}">${d ? (d > 0 ? '+' : '') + d + u : '—'}</td>`;
+  const rows = CMPK.map(([k, n, u = '']) => {
+    const x = a ? eqStat(a, k) : 0, y = b ? eqStat(b, k) : 0; if (!x && !y) return '';
+    return `<tr><td>${n}</td><td>${x ? x + u : '—'}</td><td>${y ? y + u : '—'}</td>${cell(r1(x - y), u)}</tr>`;
+  });
+  const ia = a && ITEMS[a.id].iv, ib = b && ITEMS[b.id].iv;
+  if (ia || ib) rows.push(`<tr><td>攻击间隔</td><td>${ia ? ia + '秒' : '—'}</td><td>${ib ? ib + '秒' : '—'}</td>${ia && ib ? cell(Math.round((ia - ib) * 100) / 100, '秒', 1) : '<td>—</td>'}</tr>`);
+  const la2 = a ? ITEMS[a.id].lv : 0, lb2 = b ? ITEMS[b.id].lv : 0;
+  rows.unshift(`<tr><td>需要等级</td><td>${a ? la2 : '—'}</td><td>${b ? lb2 : '—'}</td><td>${a && b && la2 !== lb2 ? (la2 > lb2 ? '+' : '') + (la2 - lb2) : '—'}</td></tr>`);
+  const sa = Math.round(eqScore(a)), sb = Math.round(eqScore(b));
+  rows.push(`<tr class="tot"><td>综合评分</td><td>${sa}</td><td>${sb}</td>${cell(sa - sb, '')}</tr>`);
+  return `<div class="cmpw"><p class="cmph"><span><b>A</b> ${a ? eqLbl(a) : '空着'}${la ? ` <small>${la}</small>` : ''}</span><span><b>B</b> ${b ? eqLbl(b) : '空着'}${lb ? ` <small>${lb}</small>` : ''}</span></p>
+  <table class="cmp"><thead><tr><th>属性</th><th>A</th><th>B</th><th>A−B</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function eqModal(u, vsU) {
+  const e = findEq(u); if (!e) return;
+  const it = ITEMS[e.id], worn = isWorn(e), cur = S.eq[it.slot];
+  const vs = vsU ? findEq(vsU) : (worn ? null : cur);
+  const others = slotItems(it.slot).filter(x => x !== e).length + (cur && cur !== e ? 1 : 0);
+  const price = Math.round(it.sell * QUAL[e.q].m);
+  const tag = x => x && isWorn(x) ? '身上' : '背包';
+  modal(`<div class="iw"><span class="ib big">${iconOf(e.id)}</span><div><h2 class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</h2><p class="note">${eqDesc(e)}${worn ? ' · <b>穿着中</b>' : ''}</p></div></div>
+    ${vs ? cmpHtml(e, vs, tag(e), tag(vs)) : worn ? '' : cmpHtml(e, null, '背包', '')}
+    ${worn || canWear(e) ? '' : '<p class="note">现在还不能穿（等级或职业不符）。</p>'}${worn ? '' : srcHtml(e.id)}
+    <div class="row">${worn ? '<button class="btn" data-m="uneq">卸下</button>' : canWear(e) ? '<button class="btn hot" data-m="eq">穿上</button>' : ''}${others ? '<button class="btn" data-m="cmp">和其他装备对比</button>' : ''}${worn ? '' : `<button class="btn" data-m="sell">卖 ${fmt(price)} 金币</button>`}<button class="btn ghost" data-m="x">关闭</button></div>`,
+    m => {
+      if (m === 'eq') equip(u); else if (m === 'uneq') unequip(it.slot); else if (m === 'sell') sellEq(u);
+      else if (m === 'cmp') return cmpPick(u);
+      render();
+    });
+}
+function cmpPick(u) {
+  const e = findEq(u); if (!e) return;
+  const s = ITEMS[e.id].slot, cur = S.eq[s];
+  const list = [cur, ...slotItems(s).sort((a, b) => eqScore(b) - eqScore(a))].filter(x => x && x !== e);
+  modal(`<h2>选一件和 ${eqLbl(e)} 对比</h2><div class="list pick">${list.map(x => `<button class="it pk" data-m="c${x.u}">${iw(x.id, `<b class="${QUAL[x.q].c}">${QUAL[x.q].n} ${x.id}</b>${isWorn(x) ? ' <small class="worn">穿着中</small>' : ''}<p class="dl">${diffLine(x, e)}</p>`)}</button>`).join('')}</div>
+    <div class="row"><button class="btn ghost" data-m="back">返回</button></div>`,
+    m => { if (m && m[0] === 'c') eqModal(u, +m.slice(1)); else if (m === 'back') eqModal(u); });
+}
+function slotPick(s) {
+  const cur = S.eq[s], list = slotItems(s).sort((a, b) => (canWear(b) - canWear(a)) || (eqScore(b) - eqScore(a)));
+  modal(`<h2>更换${SLOTS[s]}</h2>
+    <div class="it on">${cur ? iw(cur.id, `<b class="${QUAL[cur.q].c}">${QUAL[cur.q].n} ${cur.id}</b> <small class="worn">穿着中</small><p>${eqDesc(cur)}</p>`) : '<p class="note">这个部位现在空着。</p>'}</div>
+    ${list.length ? `<p class="note">背包里有 ${list.length} 件可换，绿色是比身上好的属性，红色是变差的。</p><div class="list pick">${list.map(x => { const ok = canWear(x); return `<div class="it pk${ok ? '' : ' lk'}">${iw(x.id, `<b class="${QUAL[x.q].c}">${QUAL[x.q].n} ${x.id}</b> <small>${ITEMS[x.id].lv} 级</small><p class="dl">${ok ? diffLine(x, cur) : '<i class="dn">等级或职业不符</i>'}</p>`)}<span class="bt">${ok ? `<button class="btn sm hot" data-m="e${x.u}">穿上</button>` : ''}<button class="btn sm" data-m="c${x.u}">对比</button></span></div>`; }).join('')}</div>` : '<p class="note">背包里没有这个部位的装备。</p>'}
+    <div class="row">${cur ? '<button class="btn" data-m="uneq">卸下</button>' : ''}<button class="btn ghost" data-m="x">关闭</button></div>`,
+    m => {
+      if (!m) return;
+      if (m[0] === 'e') { equip(+m.slice(1)); render(); }
+      else if (m[0] === 'c') eqModal(+m.slice(1));
+      else if (m === 'uneq') { unequip(s); render(); }
+    });
+}
+function bestGear() {
+  let n = 0;
+  Object.keys(SLOTS).forEach(s => {
+    const best = slotItems(s).filter(canWear).sort((a, b) => eqScore(b) - eqScore(a))[0];
+    if (best && eqScore(best) > eqScore(S.eq[s]) + 0.01) { equip(best.u); n++; }
+  });
+  toast(n ? `换上了 ${n} 件更好的装备` : '身上已经是最好的装备了');
+  render();
 }
 PAGES.gear = () => {
   const st = stats();
   return `<section><h1>装备</h1>
-  <div class="card"><div class="slots">${Object.keys(SLOTS).map(s => { const e = S.eq[s]; return `<div class="slot${e ? '' : ' empty'}"><small>${SLOTS[s]}</small>${e ? `${iw(e.id, `<b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p>`)}<button class="btn sm ghost" data-a="uneq" data-v="${s}">卸下</button>` : `<div class="iw"><span class="ib none"><svg class="ic" viewBox="0 0 32 32"><use href="#g-${SLOTG[s] || (s === 'weapon' ? 'sword' : 'shield')}"/></svg></span><p class="note">空着</p></div>`}</div>`; }).join('')}</div></div>
+  <div class="card"><div class="gtop"><p class="note">点任意部位可快速更换，并查看属性对比。</p><button class="btn sm hot" data-a="bestgear"${Object.keys(SLOTS).some(slotBetter) ? '' : ' disabled'}>一键换上最好装备</button></div><div class="slots">${Object.keys(SLOTS).map(s => { const e = S.eq[s]; return `<div class="slot${e ? '' : ' empty'}" data-a="slotpick" data-v="${s}"><small>${SLOTS[s]}${(() => { const n = slotItems(s).length, b = slotBetter(s); return n ? `<em class="sb${b ? ' up' : ''}">${b ? `↑ ${b} 件更好` : `可换 ${n}`}</em>` : ''; })()}</small>${e ? `${iw(e.id, `<b class="${QUAL[e.q].c}">${QUAL[e.q].n} ${e.id}</b><p>${eqDesc(e)}</p>`)}<button class="btn sm ghost" data-a="uneq" data-v="${s}">卸下</button>` : `<div class="iw"><span class="ib none"><svg class="ic" viewBox="0 0 32 32"><use href="#g-${SLOTG[s] || (s === 'weapon' ? 'sword' : 'shield')}"/></svg></span><p class="note">空着</p></div>`}</div>`; }).join('')}</div></div>
   <div class="card"><h2>属性</h2><div class="stats">
   ${[['最大生命', st.maxHp], ['最大魔力', st.maxMp], ['强度', st.pow.toFixed(1)], ['最大伤害', st.maxHit.toFixed(1)], ['攻击评分', fmt(st.accR)], ['防御评分', fmt(st.defR)], ['减伤', Math.min(60, st.dr).toFixed(1) + '%'], ['攻击间隔', st.iv.toFixed(2) + ' 秒']].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>
   <p class="note">穿戴看角色等级（现在 ${charLv()} 级）。护甲、副手只能穿本职业的。</p></section>`;
@@ -401,7 +474,7 @@ const ACTIONS = {
   cskill: v => { const a = S.set.skills, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else { if (a.length >= 3) return ON.toast('最多装备 3 个职业技能，先卸下一个'); a.push(v); } render(); },
   item: v => itemModal(v), itemeq: v => eqModal(+v), bagtab: v => { BAGTAB = v; render(); },
   claim: v => { claimQuest(+v); render(); },
-  equip: v => { equip(+v); render(); }, uneq: v => { unequip(v); render(); },
+  equip: v => { equip(+v); render(); }, uneq: v => { unequip(v); render(); }, slotpick: v => slotPick(v), bestgear: () => bestGear(),
   selleq: v => { sellEq(+v); render(); },
   sell: v => { const [id, n] = v.split('|'); sellItem(id, n === 'all' ? S.inv[id] : +n); render(); },
   use: v => { useItem(v); render(); },

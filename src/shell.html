@@ -115,6 +115,15 @@ h1 .ic{width:.9em;height:.9em;vertical-align:-.1em;margin-right:8px}
 .fl.gain{color:var(--ok);font-size:16px}
 .arb{display:flex;gap:6px;margin-top:10px}.arb .btn{flex:1}
 .slot.empty{opacity:.7}
+.slot[data-a]{cursor:pointer;border:1px solid transparent;transition:border-color .15s}.slot[data-a]:hover,.slot[data-a]:active{border-color:var(--acc)}
+.slot small{display:flex;justify-content:space-between;align-items:center;gap:6px}.sb{font-style:normal;font-size:11px;padding:0 6px;border-radius:8px;background:var(--ln);color:var(--dim)}.sb.up{background:#7fbf6a33;color:var(--ok)}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.gtop .note{margin:0}
+.cmpw{margin:10px 0}.cmph{display:grid;gap:2px;font-size:13px;margin:0 0 6px}.cmph b{display:inline-block;width:18px;color:var(--acc2)}.cmph small{color:var(--dim)}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}table.cmp th{color:var(--dim);font-weight:500;text-align:right;padding:4px 6px;border-bottom:1px solid var(--ln)}table.cmp th:first-child,table.cmp td:first-child{text-align:left;color:var(--dim)}table.cmp td{text-align:right;padding:4px 6px;border-bottom:1px solid #4a372d66}table.cmp tr.tot td{font-weight:600;border-bottom:0;color:var(--ink)}
+.cmp .up,.dl .up{color:var(--ok)}.cmp .dn,.dl .dn{color:#ff8a80}
+.dl{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;margin:2px 0 0}.dl i{font-style:normal;color:var(--dim)}.dl i.up{color:var(--ok)}.dl i.dn{color:#ff8a80}
+.list.pick{max-height:55vh;overflow:auto;display:grid;gap:6px}.it.pk{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.it.pk .bt{display:flex;gap:6px;flex-shrink:0}.worn{color:var(--ok);font-size:11px}
+
 .fight .card .tabs{margin:-4px -6px 10px}
 
 .srow{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--ln)}.srow:first-child{border-top:0}.srow .bar{grid-column:1/-1;height:5px}.srow p{grid-column:1/-1;font-size:13px;color:var(--dim)}.srow small{justify-self:end;color:var(--dim);font-size:12px}.srow.lk{opacity:.45}
