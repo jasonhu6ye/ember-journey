@@ -262,7 +262,7 @@ function tick() {
   if (dt > 60) { const r = offline(dt * 1000); if (r) showOffline(r); render(); dt = 0; }
   while (dt > 0) { const d = Math.min(0.1, dt); step(d); dt -= d; }
   if (now - (tick.dq || 0) > 5000) { tick.dq = now; checkDaily(); }
-  if (S._v !== renderedV && !pressing && now - lastRender > 400) render();
+  if (S._v !== renderedV && !pressing && PAGE !== 'cheat' && PAGE !== 'dummy' && now - lastRender > 400) render();
   if (!document.hidden) live();
   if (now - SAVE.lastLocal > 10000) saveLocal('auto');
   if (SAVE.cloud && now - SAVE.lastCloud > 120000) saveCloud();

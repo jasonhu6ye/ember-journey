@@ -263,6 +263,7 @@ const nowT = () => CLOCK;
 // ===== 经验 =====
 function addXp(k, n) {
   if (n <= 0) return;
+  if (S.act && S.act.dummy && (k === 'char' || (SKILLS[k] && SKILLS[k].g === 'c'))) return;  // 打稻草人不涨战斗经验
   const xb = potBuff('xp'); if (xb) n *= 1 + xb / 100;
   const before = lvOf(S.sk[k] || 0);
   S.sk[k] = Math.min(XP[MAXLV], (S.sk[k] || 0) + n);
@@ -318,7 +319,22 @@ function resetFight() {
   if (S) { const st = stats(); F.hp = st.maxHp; F.mp = st.maxMp; }
 }
 function mapMons(m) { return MONS.filter(x => x.m === m); }
+// ===== 训练稻草人 =====
+const DUMMY0 = { lv: 10, hp: 0, type: 'mel', atk: 0, iv: 3, dr: -1 };
+function dummyCfg() { return S.dmy = Object.assign({}, DUMMY0, S.dmy || {}); }
+function dummyDef() {
+  const c = dummyCfg();
+  return { m: 0, n: '训练稻草人', lv: c.lv, type: c.type, hp: c.hp > 0 ? c.hp : 1e9, max: c.atk, iv: c.iv, gold: [0, 0], r: 'd', xp: 0, dr: c.dr };
+}
+function dpsReset() { F.dps = { dmg: 0, hits: 0, miss: 0, max: 0, sk: 0, dot: 0, t0: F.t, kills: 0, ttk: [] }; }
+function startDummy() {
+  S.act = { type: 'fight', map: 0, dummy: true };
+  resetFight(); dpsReset(); F.spawn = F.t + 0.3;
+  log('你走到训练稻草人面前，开始测试伤害。', 'sys');
+  bump();
+}
 function pickMob() {
+  if (S.act.dummy) return dummyDef();
   const a = S.act, list = mapMons(a.map);
   if (a.boss) return list.find(x => x.r === 'b');
   if (a.target) return list.find(x => x.n === a.target) || list[0];
@@ -328,12 +344,12 @@ function pickMob() {
 }
 function spawn() {
   const m = pickMob();
-  F.mob = { d: m, hp: m.hp, max: m.hp, at: m.iv * 0.6, frz: 0, dots: [] };
+  F.mob = { d: m, hp: m.hp, max: m.hp, at: m.iv * 0.6, frz: 0, dots: [], t0: F.t };
   F.startHpFull = F.hp >= stats().maxHp;
   F.tookDmg = false;
   log(`${m.r === 'b' ? '首领' : m.r === 'e' ? '精英' : ''}${m.n}（${m.lv} 级）出现了。`, m.r === 'b' ? 'boss' : '');
 }
-function mobDR() { const m = F.mob; return Math.max(0, m.d.lv * 0.005 - (F.b.brk > F.t ? 0.3 : 0)); }
+function mobDR() { const m = F.mob; if (m.d.r === 'd' && m.d.dr >= 0) return Math.max(0, m.d.dr / 100 - (F.b.brk > F.t ? 0.3 : 0)); return Math.max(0, m.d.lv * 0.005 - (F.b.brk > F.t ? 0.3 : 0)); }
 function counter(att, def) { return BEATS[att] === def ? 1.15 : BEATS[def] === att ? 0.85 : 1; }
 function hitChance(A, D) { return Math.min(0.95, Math.max(0.05, A / (A + D) * 1.3)); }
 function playerHit(mult, opt = {}) {
@@ -342,7 +358,7 @@ function playerHit(mult, opt = {}) {
   let A = st.accR * (1 + potBuff('acc') / 100) * (1 + foodBuff('acc') / 100);
   let ch = hitChance(A, mR) + (F.b.eye > F.t ? 0.3 : 0);
   addXp('spd', 0.8 * (5 + 3 * md.lv));
-  if (!opt.sure && Math.random() > Math.min(0.95, ch)) { if (!opt.quiet) log(`你的攻击没有命中${md.n}。`, 'miss'); fx('m', 'miss'); return 0; }
+  if (!opt.sure && Math.random() > Math.min(0.95, ch)) { if (!opt.quiet) log(`你的攻击没有命中${md.n}。`, 'miss'); fx('m', 'miss'); if (F.dps) F.dps.miss++; return 0; }
   let max = st.maxHit * (1 + potBuff('pow') / 100);
   let d = rnd(1, Math.max(1, Math.floor(max))) * mult;
   const dr = mobDR() * (1 - (opt.pierce || 0));
@@ -359,6 +375,7 @@ function playerHit(mult, opt = {}) {
   if (!opt.quiet) log(`${opt.name ? opt.name + '：' : ''}你对${md.n}造成 ${d} 点伤害。`);
   fx('m', crit ? 'crit' : opt.name ? 'skill' : 'hit', d, opt.name);
   F.ses.dmg += d;
+  if (F.dps) { F.dps.dmg += d; F.dps.hits++; if (opt.name) F.dps.sk++; if (d > F.dps.max) F.dps.max = d; }
   return d;
 }
 function castSkill(sk) {
@@ -400,6 +417,7 @@ function playerAct() {
 }
 function mobAct() {
   const st = stats(), md = F.mob.d;
+  if (md.r === 'd' && !md.max) return;
   const mult = md.r === 'b' ? 1.6 : md.r === 'e' ? 1.3 : 1;
   const A = (md.lv + 8) * (md.lv + 64);
   if (F.b.roll > F.t && !F.rollUsed) { F.rollUsed = true; F.rollNext = true; log(`你翻滚躲开了${md.n}的攻击。`, 'miss'); fx('p', 'miss', 0, '翻滚'); return; }
@@ -447,6 +465,7 @@ function autoHeal() {
 }
 function die() {
   const md = F.mob.d;
+  if (S.act.dummy) { log('你被训练稻草人打倒了，10 秒后复活，不会丢失食物。', 'bad'); F.mob = null; F.respawn = F.t + 10; F.hp = 0; fx('p', 'dead'); return; }
   const foods = Object.keys(S.inv).filter(k => ITEMS[k].k === 'food').sort((a, b) => ITEMS[b].heal - ITEMS[a].heal);
   if (foods[0]) take(foods[0], 1);
   log(`你被${md.n}打倒了${foods[0] ? `，丢失 1 份${foods[0]}` : ''}。10 秒后复活。`, 'bad');
@@ -455,6 +474,7 @@ function die() {
   if (S.act.boss) { S.act.boss = false; log('首领战失败，回到普通战斗。', 'sys'); bump(); }
 }
 function kill() {
+  if (S.act.dummy) { const m = F.mob; if (F.dps) { F.dps.kills++; F.dps.ttk.push(F.t - m.t0); } log(`训练稻草人被打倒了，用时 ${(F.t - m.t0).toFixed(1)} 秒，马上重新立起来。`, 'win'); F.mob = null; F.spawn = F.t + 0.5; return; }
   const md = F.mob.d, mp = MAPS[md.m], mult = md.r === 'b' ? 5 : md.r === 'e' ? 3 : 1;
   S.st.kills++; S.mapKills[md.m] = (S.mapKills[md.m] || 0) + 1;
   if (OFF) OFF.kills++;
@@ -505,7 +525,7 @@ function fightStep(dt) {
   for (const d of m.dots) while (d.next <= F.t && d.next <= d.end && m.hp > 0) {
     d.next += 1; const v = Math.max(1, Math.round(rnd(1, Math.floor(st.maxHit)) * d.m * (1 - mobDR())));
     m.hp -= Math.min(v, m.hp); addXp(st.dmgSk, v * 3.75); addXp('hp', v * 3.75);
-    fx('m', 'dot', v);
+    fx('m', 'dot', v); if (F.dps) { F.dps.dmg += v; F.dps.dot += v; }
   }
   m.dots = m.dots.filter(d => d.end > F.t);
   if (m.hp <= 0) return kill();
@@ -680,7 +700,7 @@ function step(dt) {
 // 离线：按 70% 效率最多结算 12 小时，用同一套规则快速模拟
 function offline(ms) {
   const real = Math.min(ms, 12 * 3600e3), sim = real * 0.7 / 1000;
-  if (!S.act || sim < 30) return null;
+  if (!S.act || sim < 30 || S.act.dummy) return null;  // 稻草人不做离线结算
   OFF = { real, sim, xp: {}, lv: {}, got: {}, used: {}, kills: 0, gold: 0, deaths: 0, act: actLabel() };
   QUIET = true;
   const startClock = CLOCK; CLOCK = Date.now() - real;
@@ -698,6 +718,7 @@ function offline(ms) {
 }
 function actLabel() {
   const a = S && S.act; if (!a) return '空闲';
+  if (a.type === 'fight' && a.dummy) return '训练稻草人';
   if (a.type === 'fight') return `${a.boss ? '挑战首领' : '战斗'} · ${MAPS[a.map].n}`;
   return `${SKILLS[a.sk].n} · ${a.r != null ? RECIPES[a.r].out : a.id}`;
 }
